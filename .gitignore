@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+.next/
+.astro/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+backups/
+shots/
+.DS_Store
+Thumbs.db
+
+# Arquivos locais do processo (não publicar)
+agent_context/projeto/SKILLS.md
+agent_context/metricas.jsonl

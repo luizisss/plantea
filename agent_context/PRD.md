@@ -1,0 +1,85 @@
+# PRD — LP Ortopedia (marca fictícia "Plantea")
+
+> Projeto de portfólio e estudo. Marca e produto fictícios. Fonte das decisões: `agent_context/projeto/BRIEFING.md`.
+> **Status: aprovado pelo Luiz em 2026-12-16, com ajustes** (registrados em `agent_context/CHANGELOG.md`).
+
+## Objetivo
+Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob medida (escaneamento do pé pelo celular em casa, modelagem e impressão 3D), a adultos que passam o dia em pé ou correm, e leva o visitante a pedir a palmilha. A promessa é apoio, conforto e ajuste ao pé, nunca tratar ou eliminar dor. Como portfólio, a página demonstra três competências: 3D interativo, performance e copy de conversão.
+
+## Features
+1. **Topo (hero):** título, subtítulo, botão "Quero a minha" visível sem rolar no celular, um aviso curto e visível de que é um projeto de portfólio com produto fictício, e o modelo 3D da palmilha. A página abre com uma imagem estática do modelo; o 3D interativo (girar e zoom) substitui a imagem depois, sem travar a abertura.
+2. **Modelo 3D da palmilha gerado em código:** relevo real (arco plantar, concha do calcanhar, espessura variável de 3 mm na frente a 6 mm no calcanhar) e três camadas separáveis (base, amortecimento, cobertura) que acompanham essa curva.
+3. **Vista explodida por rolagem:** ao rolar, as camadas se afastam e cada uma ganha um rótulo com o seu papel; ao voltar, elas se juntam.
+4. **Para quem é:** o contexto de quem passa o dia em pé, corre ou sente desconforto ao caminhar, descrito sem promessa de tratamento e ilustrado com renders ou ilustrações simples criadas no projeto.
+5. **Mapa de apoio do pé:** onde a palmilha dá apoio (arco, calcanhar, antepé), com uma explicação curta de cada zona. Nunca vira mapa de dores nem associa uma área do pé a uma doença.
+6. **Como funciona, em três passos:** escanear o pé pelo celular, a palmilha é modelada e impressa em 3D, e ela chega pelo correio.
+7. **Bloco do produto, único:** três atributos curtos, as especificações e a garantia de ajuste, tudo marcado como fictício.
+   - Base: TPU impresso em 3D, com arco e concha do calcanhar.
+   - Amortecimento: espuma de EVA.
+   - Cobertura: tecido respirável.
+   - Espessura: 3 mm na frente e 6 mm no calcanhar.
+   - Tamanhos: do 34 ao 46.
+   - Produção: até 10 dias úteis após o escaneamento.
+   - Garantia de ajuste: 60 dias para refazer a palmilha se ela não encaixar bem no pé ou no calçado. É garantia de ajuste, nunca de resultado.
+8. **Perguntas frequentes:** respondem às objeções do briefing (preço, "funciona?", "preciso de receita?") e às dúvidas sobre o escaneamento. "Preciso de receita?" tem resposta neutra, sem orientação médica inventada: o projeto é fictício, e dor persistente deve ser avaliada por um profissional de saúde.
+9. **Chamada final** com o botão "Quero a minha".
+10. **Formulário de demonstração:** nome, e-mail, tamanho do calçado (34 a 46) e uso (dia a dia, corrida ou trabalho). É validado no navegador e leva à página de obrigado. Junto ao formulário, antes do botão de envio, um aviso diz que o produto é fictício e que nenhum dado é enviado nem guardado.
+11. **Página de obrigado:** confirma o pedido de demonstração e oferece a volta à página.
+12. **Rodapé:** "Projeto de portfólio, marca e produto fictícios" e o link do portfólio do Luiz (https://github.com/luizisss), definido num único lugar fácil de trocar. Contatos fictícios, só se marcados como tais.
+13. **Identidade:** logotipo de texto "Plantea" com um símbolo simples, criado no projeto.
+14. **Imagens:** sem fotos de banco. Só renders do próprio modelo 3D, em ângulos, recortes e camadas diferentes, e ilustrações simples criadas no projeto.
+15. **Página 404** simples, no mesmo visual, com link para o início.
+
+## Fluxo de UX & notas de design
+- **Caminho do visitante:** chega pelo portfólio, LinkedIn ou GitHub → vê o aviso de portfólio e entende a proposta no topo em até 5 segundos, e gira o modelo → rola e vê as camadas se separando com rótulos → entende para quem é, onde a palmilha apoia e como funciona → lê o bloco do produto e as perguntas frequentes → clica em "Quero a minha" (no topo, no meio ou no fim) → preenche o formulário de demonstração → página de obrigado.
+- **Ação única:** todos os botões levam ao mesmo formulário. Menu mínimo ou nenhum.
+- **Comportamento no celular:** o visualizador 3D não prende a rolagem. Arrastar na vertical rola a página; girar o modelo exige um gesto deliberado. A decisão exata de interação fica no SDD.
+- **Sem WebGL ou em celular fraco:** fica a imagem estática do modelo, e a vista explodida vira uma sequência de renders, ou um render com os rótulos, para o conteúdo continuar inteiro.
+- **Movimento reduzido:** com `prefers-reduced-motion`, sem animação contínua; a vista explodida aparece já aberta e com rótulos.
+- **Tom:** próximo e confiável, com explicação técnica simples, em português do Brasil.
+- **Sensação:** confiança, tecnologia e conforto. Tema claro e animações moderadas, com o 3D como atração principal.
+- **Referências de estrutura e interação** (sem copiar textos, imagens ou identidade): iyo.ai (vista explodida com rótulos, a referência principal), ethnocare.ca, organimo.com/seamoss, pessemdor.com.br, upstep.com, myfeetid.com, superfeet.com, e páginas de produto da Apple e da Allbirds.
+- **Evitar:** excesso de promoção no topo, aparência de loja com muitos produtos e promessa de resolver a dor.
+
+## Requerimentos sistêmicos
+- **Desempenho:** Lighthouse de performance 90 ou mais no celular; LCP até 2,5 s, INP até 200 ms e CLS até 0,1. O 3D não entra no LCP (a imagem estática é o LCP). O 3D roda a 60 fps num celular comum; **o SDD define como isso é medido** (aparelho real ou simulação, e em qual trecho da página), para o critério de aceite ser verificável.
+- **Acessibilidade:** WCAG 2.2 AA nos pontos essenciais: um `h1`, títulos em ordem, contraste, teclado, `label` em cada campo, erro em texto, `lang="pt-BR"` e respeito ao movimento reduzido. O modelo 3D tem descrição em texto; os rótulos das camadas existem também como texto na página.
+- **Compatibilidade:** versões atuais de Chrome, Safari (iOS), Firefox e Edge; larguras de 390, 768, 1024 e 1440 px.
+- **LGPD:** o formulário não envia nem guarda dados e não há rastreamento, então não há aviso de cookies. Isso fica explícito no aviso junto ao formulário.
+- **Regras do nicho (saúde e dispositivo médico):** sem promessa de cura ou de resultado; sem "aprovado por médicos"; sem antes e depois; nenhum depoimento, nota ou número inventado; sem escassez falsa; sem orientação médica inventada; nenhuma área do pé associada a doença. O aviso de portfólio aparece no topo, junto ao formulário e no rodapé.
+- **SEO básico:** título, meta descrição, Open Graph com imagem (um render) e dados estruturados `Organization`. Sem `Product`/`Offer`, porque não há preço.
+- **Idioma:** só português.
+- **Disponibilidade:** a do GitHub Pages. Não há meta de SLA.
+
+## Premissas, restrições e dependências
+- **Natureza:** portfólio e estudo. Marca e produto fictícios. A palmilha ortopédica é dispositivo médico para a ANVISA, por isso nada sugere que exista um produto à venda de verdade.
+- **Nome da marca:** Plantea (escolha do Luiz). O domínio plantea.com.br está livre e nenhuma marca igual foi encontrada na busca de 2026-12-16; a busca no INPI não foi feita. Pisara foi descartada pela semelhança com a Pisato (pisato.com.br).
+- **Hospedagem:** GitHub Pages da conta do Luiz, em luizisss.github.io/plantea. O caminho base `/plantea/` vale para todos os links e arquivos. O repositório público já existe: https://github.com/luizisss/plantea (remoto `origin`, branch `main`). A ativação do Pages fica para a Etapa 7, com aprovação do Luiz.
+- **Custo:** R$ 0 por mês. Nenhum serviço pago.
+- **Prazo:** sem data fixa.
+- **Conteúdo:** textos escritos pelo Claude e aprovados pelo Luiz antes do visual. Especificações e garantia aprovadas pelo Luiz e marcadas como fictícias (feature 7). Imagens só de renders do modelo e ilustrações criadas no projeto.
+- **Repositório:** os arquivos de processo (`agent_context/`, `.agents/`) ficam visíveis no repositório público. Commit e push ao fim de cada etapa aprovada; nunca push forçado.
+- **Aprovação:** Luiz, nesta conversa.
+- Execução: nativo, sem container — decisão do usuário (F2 do briefing).
+- Gerenciamento de conteúdo: não, conteúdo fixo — decisão do usuário (F1 do briefing).
+- Redefinição de senha: n/a — sem gerenciamento de conteúdo.
+
+## Fora de escopo
+- Envio real do formulário, armazenamento de dados, e-mail ou integração com CRM.
+- Checkout, pagamento, preço, carrinho, login ou área do cliente.
+- Escaneamento real do pé pelo celular (a página só explica o processo).
+- Troca de cor e de tamanho no visualizador 3D (fica para depois).
+- Botão de WhatsApp, agendamento, mapa, Instagram, blog e avaliações do Google.
+- Rastreamento (GA4, pixel) e aviso de cookies.
+- Domínio próprio e e-mail profissional.
+- Fotos de banco de imagens, vídeo, anúncios pagos e outros idiomas.
+- Depoimentos, números e selos (não existem dados reais).
+- Orientação médica de qualquer tipo.
+- Painel de edição de conteúdo.
+
+## Critérios de release
+- **Funcionalidade:** todas as features de 1 a 15 presentes; o modelo 3D com relevo e as três camadas; a vista explodida abre e fecha pela rolagem com os rótulos; todos os botões levam ao formulário; o formulário valida os campos e chega à página de obrigado sem enviar nada; o fluxo de ponta a ponta passa no celular (390) e no computador, com roteiro automatizado; nenhum link quebrado com o caminho base `/plantea/`.
+- **Usabilidade:** a proposta se entende no topo; o botão aparece sem rolar no celular; o visualizador não prende a rolagem no celular; as objeções do briefing respondidas; a acessibilidade WCAG 2.2 AA nos pontos essenciais aprovada; o visual aprovado nas quatro larguras, sem nada cortado e sem rolagem lateral; a copy aprovada pelo Luiz e idêntica na página.
+- **Confiabilidade:** sem WebGL, ou com falha ao carregar o 3D, a página continua completa com os renders; sem erros no console; nenhuma afirmação sem origem no briefing; aviso de portfólio visível no topo, junto ao formulário e no rodapé; checklist do nicho de saúde aprovado; nenhum `[[PREENCHER]]` visível sem a ciência do Luiz.
+- **Desempenho:** Lighthouse de performance 90 ou mais no celular; LCP até 2,5 s, INP até 200 ms e CLS até 0,1; o 3D a 60 fps pelo método de medição definido no SDD; renders em WebP ou AVIF no tamanho certo.
+- **Portabilidade & Manutenção:** site estático publicado no GitHub Pages (luizisss.github.io/plantea) pela conta do Luiz; build reproduzível com um comando documentado no README; nenhum segredo no repositório; dependências sem vulnerabilidade grave conhecida; link do portfólio num único lugar; mantido pelo próprio Luiz.
