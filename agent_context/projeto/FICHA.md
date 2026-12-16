@@ -6,7 +6,7 @@
 - Etapa atual: 5. Construção (em andamento)
 - Última etapa concluída: 4. Plano (2026-12-16, aprovado sem ajustes)
 - Fase do plano em andamento (Etapa 5): fundacao
-- Próximo passo: Luiz aprova (ou ajusta) agent_context/PLAN.md; aprovado, commit e push da Etapa 4 e início da Etapa 5 (Construção) por fundacao/estrutura-projeto. SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh do orquestrador não roda aqui (falta Python); a retomada lê a ficha e os documentos direto
+- Próximo passo: fundacao/identidade-visual (paralelas possíveis: modelo-3d/gerar-modelo-palmilha e conteudo/copy-paginas); depois parar em ajustes/aprovacao-identidade-visual (Luiz aprova o design). SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh do orquestrador não roda aqui (falta Python); a retomada lê a ficha e os documentos direto
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 
