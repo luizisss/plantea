@@ -6,7 +6,7 @@
 - Etapa atual: 3. SDD (não iniciada; abrir em sessão nova)
 - Última etapa concluída: 2. PRD (2026-12-16, aprovado com ajustes)
 - Fase do plano em andamento (Etapa 5): nenhuma
-- Próximo passo: primeiro envio ao GitHub (aguardando o ok do Luiz para a lista de arquivos); depois, em sessão nova, Etapa 3 (SDD): definir tecnologia, caminho base /plantea/, link do portfólio em um único ponto e o método de medição dos 60 fps
+- Próximo passo: em sessão nova, Etapa 3 (SDD): definir tecnologia, caminho base /plantea/, link do portfólio em um único ponto e o método de medição dos 60 fps. Primeiro envio feito em 2026-12-16 (commit 6872524); SKILLS.md e metricas.jsonl ficam só no computador (.gitignore)
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 
