@@ -16,3 +16,7 @@ Thumbs.db
 # Arquivos locais do processo (não publicar)
 agent_context/projeto/SKILLS.md
 agent_context/metricas.jsonl
+
+# Estado local da skill de design
+.taste-skill/
+.serena/

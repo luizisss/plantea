@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Amostra de identidade visual — Plantea</title>
+    <link rel="stylesheet" href="../src/estilos/base.css" />
+    <link rel="stylesheet" href="./identidade.css" />
+  </head>
+  <body>
+    <main class="amostra">
+      <header class="amostra__topo">
+        <img src="../public/logotipo.svg" alt="Plantea" width="196" height="48" />
+        <img src="../public/logotipo-simbolo.svg" alt="Símbolo da Plantea" width="48" height="48" />
+      </header>
+
+      <section aria-labelledby="paleta">
+        <h2 id="paleta">Paleta</h2>
+        <ul class="paleta">
+          <li><span class="cor" style="background: var(--cor-fundo)"></span>Fundo<code>#f7f7f7</code></li>
+          <li><span class="cor" style="background: var(--cor-superficie)"></span>Superfície<code>#ebebeb</code></li>
+          <li><span class="cor" style="background: var(--cor-cartao)"></span>Cartão<code>#ffffff</code></li>
+          <li><span class="cor" style="background: var(--cor-texto)"></span>Texto e ação<code>#0d2a1c</code></li>
+          <li><span class="cor" style="background: var(--cor-texto-suave)"></span>Texto suave<code>#5f6b64</code></li>
+          <li><span class="cor" style="background: var(--cor-destaque)"></span>Destaque<code>#f6e016</code></li>
+          <li><span class="cor" style="background: var(--cor-acao-hover)"></span>Ação (hover)<code>#1c3629</code></li>
+          <li><span class="cor" style="background: var(--cor-erro)"></span>Erro<code>#a3201a</code></li>
+          <li><span class="cor" style="background: var(--cor-borda-campo)"></span>Borda de campo<code>#767f79</code></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="tipografia">
+        <h2 id="tipografia">Tipografia (Hanken Grotesk)</h2>
+        <h1>Título h1 de amostra</h1>
+        <h2>Título h2 de amostra</h2>
+        <h3>Título h3 de amostra</h3>
+        <p>Parágrafo de amostra com acentuação: ação, coração, órtese, pé, você. Texto neutro, sem afirmações reais.</p>
+        <p class="legenda">Legenda de amostra, tamanho pequeno.</p>
+      </section>
+
+      <section aria-labelledby="componentes">
+        <h2 id="componentes">Botões, cartão e campo</h2>
+        <div class="linha">
+          <a class="botao botao--primario" href="#componentes">Quero a minha</a>
+          <a class="botao botao--secundario" href="#componentes">Saber mais</a>
+        </div>
+
+        <article class="cartao">
+          <h3>Cartão de exemplo</h3>
+          <p>Texto de amostra dentro de um cartão sobre o fundo do tema.</p>
+        </article>
+
+        <form class="campo" novalidate>
+          <label for="nome">Nome</label>
+          <input id="nome" type="text" aria-invalid="true" aria-describedby="nome-erro" />
+          <p id="nome-erro" class="campo__erro" role="alert">Informe o seu nome.</p>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

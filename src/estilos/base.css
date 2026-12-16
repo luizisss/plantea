@@ -1,3 +1,6 @@
+@import './fonte.css';
+@import './tokens.css';
+
 *,
 *::before,
 *::after {
@@ -6,6 +9,41 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-texto);
+  line-height: var(--altura-linha-texto);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--peso-titulo);
+  line-height: var(--altura-linha-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+
+h1 { font-size: var(--texto-h1); }
+h2 { font-size: var(--texto-h2); }
+h3 { font-size: var(--texto-h3); }
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
 }

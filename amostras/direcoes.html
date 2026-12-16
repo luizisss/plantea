@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Plantea — quatro direções visuais (protótipo)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./direcoes.css">
+</head>
+<body>
+  <header class="abertura">
+    <p class="abertura__olho">Plantea · protótipo descartável</p>
+    <h1 class="abertura__titulo">Quatro direções visuais para escolher</h1>
+    <p>Mesmo conteúdo, mesma palmilha, tudo em tema claro, inspirado em marcas reais de saúde e tecnologia. Muda a tipografia, a cor e o jeito de compor; a cor forte aparece em um só lugar por tela. Role para ver cada uma.</p>
+    <nav class="abertura__nav" aria-label="Direções">
+      <a href="#direcao-a">A · Editorial quente</a>
+      <a href="#direcao-b">B · Desafiante</a>
+      <a href="#direcao-c">C · Precisão</a>
+      <a href="#direcao-d">D · Cuidado não-clínico</a>
+    </nav>
+  </header>
+  <main>
+
+  <section class="direcao direcao--a" id="direcao-a" aria-labelledby="rotulo-a">
+    <header class="direcao__rotulo">
+      <h2 id="rotulo-a">Direção A — Editorial quente</h2>
+      <p>Revista, calor, confiança.</p>
+      <p class="direcao__refs">Referências: Oura, Amperos, Pendant</p>
+    </header>
+
+    <div class="topo">
+      <div class="topo__barra">
+        <span class="logo">Plantea</span>
+        <span class="selo">Projeto de portfólio · produto fictício</span>
+      </div>
+      <div class="topo__corpo">
+        <div class="topo__texto">
+          <h1 class="titulo">Uma palmilha feita a partir do <span class="realce">seu pé.</span></h1>
+          <p class="subtitulo">Você escaneia o pé pelo celular. A gente modela e imprime em 3D.</p>
+          <a class="botao" href="#direcao-a">Quero a minha <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="topo__figura">
+          <div class="figura__palco" aria-hidden="false">
+            <span class="figura__forma" aria-hidden="true"></span>
+            <svg class="palmilha" viewBox="0 0 330 540" role="img" aria-labelledby="t-a">
+  <title id="t-a">Palmilha em três camadas, vista de cima: base de TPU, amortecimento de EVA e cobertura de tecido</title>
+  <defs>
+    <path id="pe-a" d="M100 448C128 448 141 426 141 396C141 352 150 302 159 246C166 202 176 166 173 124C170 86 146 56 116 34C94 18 62 6 42 20C22 36 22 86 29 128C35 168 60 200 69 246C77 290 60 334 60 382C60 426 74 448 100 448Z"/>
+    <pattern id="trelica-a" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" class="trama-tpu-fundo"/>
+      <path d="M0 0H14M0 0V14" class="trama-tpu"/>
+    </pattern>
+    <pattern id="malha-a" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="7" height="7" class="trama-tecido-fundo"/>
+      <path d="M0 3.5H7" class="trama-tecido"/>
+    </pattern>
+  </defs>
+  <g class="palmilha__camadas">
+    <g transform="translate(118 74)">
+      <use href="#pe-a" class="camada-espessura" transform="translate(0 7)"/>
+      <use href="#pe-a" fill="url(#trelica-a)" class="camada-borda"/>
+    </g>
+    <g transform="translate(70 44)">
+      <use href="#pe-a" class="camada-espessura" transform="translate(0 9)"/>
+      <use href="#pe-a" class="camada-eva camada-borda"/>
+    </g>
+    <g transform="translate(22 14)">
+      <use href="#pe-a" class="camada-espessura" transform="translate(0 5)"/>
+      <use href="#pe-a" fill="url(#malha-a)" class="camada-borda"/>
+      <path d="M74 412C92 392 112 392 126 410M60 132C80 112 140 112 160 140" class="costura"/>
+    </g>
+  </g>
+  <g class="rotulos-tecnicos">
+    <path d="M196 164H338M230 294H338M260 450H338"/>
+    <circle cx="196" cy="164" r="4"/><circle cx="230" cy="294" r="4"/><circle cx="260" cy="450" r="4"/>
+    <text x="346" y="169">TECIDO · 0,8 mm</text>
+    <text x="346" y="299">EVA · 4 mm</text>
+    <text x="346" y="455">BASE · TPU · 3,5 mm</text>
+  </g>
+</svg>
+          </div>
+          <figcaption class="legenda">
+            <span><i class="legenda__cor legenda__cor--tecido"></i>Tecido</span>
+            <span><i class="legenda__cor legenda__cor--eva"></i>EVA</span>
+            <span><i class="legenda__cor legenda__cor--tpu"></i>TPU</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="faixa">
+      <ul class="paleta" aria-label="Paleta da direção A">
+          <li class="chip"><span class="chip__cor" style="background:#F3ECE1"></span><span class="chip__nome">Areia</span><code class="chip__hex">#F3ECE1</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#2B1E18"></span><span class="chip__nome">Mogno</span><code class="chip__hex">#2B1E18</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#B8321F"></span><span class="chip__nome">Tijolo</span><code class="chip__hex">#B8321F</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#FBF7F0"></span><span class="chip__nome">Creme</span><code class="chip__hex">#FBF7F0</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#D9C7AE"></span><span class="chip__nome">Camurça</span><code class="chip__hex">#D9C7AE</code></li>
+      </ul>
+      <ul class="fontes" aria-label="Fontes da direção A">
+        <li class="fontes__display">Instrument Serif (display, 400 + itálico)</li>
+        <li class="fontes__texto">Inter (texto)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="direcao direcao--b" id="direcao-b" aria-labelledby="rotulo-b">
+    <header class="direcao__rotulo">
+      <h2 id="rotulo-b">Direção B — Desafiante</h2>
+      <p>Direto, assertivo, atlético.</p>
+      <p class="direcao__refs">Referências: Rugiet, Midi Health</p>
+    </header>
+
+    <div class="topo">
+      <div class="topo__barra">
+        <span class="logo">Plantea</span>
+        <span class="selo">Projeto de portfólio · produto fictício</span>
+      </div>
+      <div class="topo__corpo">
+        <div class="topo__texto">
+          <h1 class="titulo">Uma palmilha feita a partir do <span class="realce">seu pé.</span></h1>
+          <p class="subtitulo">Você escaneia o pé pelo celular. A gente modela e imprime em 3D.</p>
+          <a class="botao" href="#direcao-b">Quero a minha <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="topo__figura">
+          <div class="figura__palco" aria-hidden="false">
+            <span class="figura__forma" aria-hidden="true"></span>
+            <svg class="palmilha" viewBox="0 0 330 540" role="img" aria-labelledby="t-b">
+  <title id="t-b">Palmilha em três camadas, vista de cima: base de TPU, amortecimento de EVA e cobertura de tecido</title>
+  <defs>
+    <path id="pe-b" d="M100 448C128 448 141 426 141 396C141 352 150 302 159 246C166 202 176 166 173 124C170 86 146 56 116 34C94 18 62 6 42 20C22 36 22 86 29 128C35 168 60 200 69 246C77 290 60 334 60 382C60 426 74 448 100 448Z"/>
+    <pattern id="trelica-b" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" class="trama-tpu-fundo"/>
+      <path d="M0 0H14M0 0V14" class="trama-tpu"/>
+    </pattern>
+    <pattern id="malha-b" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="7" height="7" class="trama-tecido-fundo"/>
+      <path d="M0 3.5H7" class="trama-tecido"/>
+    </pattern>
+  </defs>
+  <g class="palmilha__camadas">
+    <g transform="translate(118 74)">
+      <use href="#pe-b" class="camada-espessura" transform="translate(0 7)"/>
+      <use href="#pe-b" fill="url(#trelica-b)" class="camada-borda"/>
+    </g>
+    <g transform="translate(70 44)">
+      <use href="#pe-b" class="camada-espessura" transform="translate(0 9)"/>
+      <use href="#pe-b" class="camada-eva camada-borda"/>
+    </g>
+    <g transform="translate(22 14)">
+      <use href="#pe-b" class="camada-espessura" transform="translate(0 5)"/>
+      <use href="#pe-b" fill="url(#malha-b)" class="camada-borda"/>
+      <path d="M74 412C92 392 112 392 126 410M60 132C80 112 140 112 160 140" class="costura"/>
+    </g>
+  </g>
+  <g class="rotulos-tecnicos">
+    <path d="M196 164H338M230 294H338M260 450H338"/>
+    <circle cx="196" cy="164" r="4"/><circle cx="230" cy="294" r="4"/><circle cx="260" cy="450" r="4"/>
+    <text x="346" y="169">TECIDO · 0,8 mm</text>
+    <text x="346" y="299">EVA · 4 mm</text>
+    <text x="346" y="455">BASE · TPU · 3,5 mm</text>
+  </g>
+</svg>
+          </div>
+          <figcaption class="legenda">
+            <span><i class="legenda__cor legenda__cor--tecido"></i>Tecido</span>
+            <span><i class="legenda__cor legenda__cor--eva"></i>EVA</span>
+            <span><i class="legenda__cor legenda__cor--tpu"></i>TPU</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="faixa">
+      <ul class="paleta" aria-label="Paleta da direção B">
+          <li class="chip"><span class="chip__cor" style="background:#FFFFFF"></span><span class="chip__nome">Branco</span><code class="chip__hex">#FFFFFF</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#0B0B0B"></span><span class="chip__nome">Preto</span><code class="chip__hex">#0B0B0B</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#FF5A1F"></span><span class="chip__nome">Laranja</span><code class="chip__hex">#FF5A1F</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#ECECEC"></span><span class="chip__nome">Cinza</span><code class="chip__hex">#ECECEC</code></li>
+      </ul>
+      <ul class="fontes" aria-label="Fontes da direção B">
+        <li class="fontes__display">Anton (display, caixa alta)</li>
+        <li class="fontes__texto">Inter (texto)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="direcao direcao--c" id="direcao-c" aria-labelledby="rotulo-c">
+    <header class="direcao__rotulo">
+      <h2 id="rotulo-c">Direção C — Precisão</h2>
+      <p>Tecnologia de produto, laboratório limpo.</p>
+      <p class="direcao__refs">Referências: Rovex, Whoop, iyo</p>
+    </header>
+
+    <div class="topo">
+      <div class="topo__barra">
+        <span class="logo">Plantea</span>
+        <span class="selo">Projeto de portfólio · produto fictício</span>
+      </div>
+      <div class="topo__corpo">
+        <div class="topo__texto">
+          <h1 class="titulo">Uma palmilha feita a partir do <span class="realce">seu pé.</span></h1>
+          <p class="subtitulo">Você escaneia o pé pelo celular. A gente modela e imprime em 3D.</p>
+          <a class="botao" href="#direcao-c">Quero a minha <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="topo__figura">
+          <div class="figura__palco" aria-hidden="false">
+            <span class="figura__forma" aria-hidden="true"></span>
+            <svg class="palmilha" viewBox="0 0 520 540" role="img" aria-labelledby="t-c">
+  <title id="t-c">Palmilha em três camadas, vista de cima: base de TPU, amortecimento de EVA e cobertura de tecido</title>
+  <defs>
+    <path id="pe-c" d="M100 448C128 448 141 426 141 396C141 352 150 302 159 246C166 202 176 166 173 124C170 86 146 56 116 34C94 18 62 6 42 20C22 36 22 86 29 128C35 168 60 200 69 246C77 290 60 334 60 382C60 426 74 448 100 448Z"/>
+    <pattern id="trelica-c" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" class="trama-tpu-fundo"/>
+      <path d="M0 0H14M0 0V14" class="trama-tpu"/>
+    </pattern>
+    <pattern id="malha-c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="7" height="7" class="trama-tecido-fundo"/>
+      <path d="M0 3.5H7" class="trama-tecido"/>
+    </pattern>
+  </defs>
+  <g class="palmilha__camadas">
+    <g transform="translate(118 74)">
+      <use href="#pe-c" class="camada-espessura" transform="translate(0 7)"/>
+      <use href="#pe-c" fill="url(#trelica-c)" class="camada-borda"/>
+    </g>
+    <g transform="translate(70 44)">
+      <use href="#pe-c" class="camada-espessura" transform="translate(0 9)"/>
+      <use href="#pe-c" class="camada-eva camada-borda"/>
+    </g>
+    <g transform="translate(22 14)">
+      <use href="#pe-c" class="camada-espessura" transform="translate(0 5)"/>
+      <use href="#pe-c" fill="url(#malha-c)" class="camada-borda"/>
+      <path d="M74 412C92 392 112 392 126 410M60 132C80 112 140 112 160 140" class="costura"/>
+    </g>
+  </g>
+  <g class="rotulos-tecnicos">
+    <path d="M196 164H338M230 294H338M260 450H338"/>
+    <circle cx="196" cy="164" r="4"/><circle cx="230" cy="294" r="4"/><circle cx="260" cy="450" r="4"/>
+    <text x="346" y="169">TECIDO · 0,8 mm</text>
+    <text x="346" y="299">EVA · 4 mm</text>
+    <text x="346" y="455">BASE · TPU · 3,5 mm</text>
+  </g>
+</svg>
+          </div>
+          <figcaption class="legenda">
+            <span><i class="legenda__cor legenda__cor--tecido"></i>Tecido</span>
+            <span><i class="legenda__cor legenda__cor--eva"></i>EVA</span>
+            <span><i class="legenda__cor legenda__cor--tpu"></i>TPU</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="faixa">
+      <ul class="paleta" aria-label="Paleta da direção C">
+          <li class="chip"><span class="chip__cor" style="background:#F2F3EF"></span><span class="chip__nome">Gelo</span><code class="chip__hex">#F2F3EF</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#111513"></span><span class="chip__nome">Grafite verde</span><code class="chip__hex">#111513</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#E4FF3A"></span><span class="chip__nome">Amarelo elétrico</span><code class="chip__hex">#E4FF3A</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#C9D1C8"></span><span class="chip__nome">Sálvia cinza</span><code class="chip__hex">#C9D1C8</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#5C6B60"></span><span class="chip__nome">Musgo</span><code class="chip__hex">#5C6B60</code></li>
+      </ul>
+      <ul class="fontes" aria-label="Fontes da direção C">
+        <li class="fontes__display">Geist (display, 650)</li>
+        <li class="fontes__texto">Geist Mono (rótulos técnicos)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="direcao direcao--d" id="direcao-d" aria-labelledby="rotulo-d">
+    <header class="direcao__rotulo">
+      <h2 id="rotulo-d">Direção D — Cuidado não-clínico</h2>
+      <p>Acolhedor, humano, sem cara de clínica.</p>
+      <p class="direcao__refs">Referências: Kinetik, Wellth</p>
+    </header>
+
+    <div class="topo">
+      <div class="topo__barra">
+        <span class="logo">Plantea</span>
+        <span class="selo">Projeto de portfólio · produto fictício</span>
+      </div>
+      <div class="topo__corpo">
+        <div class="topo__texto">
+          <h1 class="titulo">Uma palmilha feita a partir do <span class="realce">seu pé.</span></h1>
+          <p class="subtitulo">Você escaneia o pé pelo celular. A gente modela e imprime em 3D.</p>
+          <a class="botao" href="#direcao-d">Quero a minha <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="topo__figura">
+          <div class="figura__palco" aria-hidden="false">
+            <span class="figura__forma" aria-hidden="true"></span>
+            <svg class="palmilha" viewBox="0 0 330 540" role="img" aria-labelledby="t-d">
+  <title id="t-d">Palmilha em três camadas, vista de cima: base de TPU, amortecimento de EVA e cobertura de tecido</title>
+  <defs>
+    <path id="pe-d" d="M100 448C128 448 141 426 141 396C141 352 150 302 159 246C166 202 176 166 173 124C170 86 146 56 116 34C94 18 62 6 42 20C22 36 22 86 29 128C35 168 60 200 69 246C77 290 60 334 60 382C60 426 74 448 100 448Z"/>
+    <pattern id="trelica-d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" class="trama-tpu-fundo"/>
+      <path d="M0 0H14M0 0V14" class="trama-tpu"/>
+    </pattern>
+    <pattern id="malha-d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="7" height="7" class="trama-tecido-fundo"/>
+      <path d="M0 3.5H7" class="trama-tecido"/>
+    </pattern>
+  </defs>
+  <g class="palmilha__camadas">
+    <g transform="translate(118 74)">
+      <use href="#pe-d" class="camada-espessura" transform="translate(0 7)"/>
+      <use href="#pe-d" fill="url(#trelica-d)" class="camada-borda"/>
+    </g>
+    <g transform="translate(70 44)">
+      <use href="#pe-d" class="camada-espessura" transform="translate(0 9)"/>
+      <use href="#pe-d" class="camada-eva camada-borda"/>
+    </g>
+    <g transform="translate(22 14)">
+      <use href="#pe-d" class="camada-espessura" transform="translate(0 5)"/>
+      <use href="#pe-d" fill="url(#malha-d)" class="camada-borda"/>
+      <path d="M74 412C92 392 112 392 126 410M60 132C80 112 140 112 160 140" class="costura"/>
+    </g>
+  </g>
+  <g class="rotulos-tecnicos">
+    <path d="M196 164H338M230 294H338M260 450H338"/>
+    <circle cx="196" cy="164" r="4"/><circle cx="230" cy="294" r="4"/><circle cx="260" cy="450" r="4"/>
+    <text x="346" y="169">TECIDO · 0,8 mm</text>
+    <text x="346" y="299">EVA · 4 mm</text>
+    <text x="346" y="455">BASE · TPU · 3,5 mm</text>
+  </g>
+</svg>
+          </div>
+          <figcaption class="legenda">
+            <span><i class="legenda__cor legenda__cor--tecido"></i>Tecido</span>
+            <span><i class="legenda__cor legenda__cor--eva"></i>EVA</span>
+            <span><i class="legenda__cor legenda__cor--tpu"></i>TPU</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="faixa">
+      <ul class="paleta" aria-label="Paleta da direção D">
+          <li class="chip"><span class="chip__cor" style="background:#F5F2FA"></span><span class="chip__nome">Lavanda clara</span><code class="chip__hex">#F5F2FA</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#2A1650"></span><span class="chip__nome">Roxo profundo</span><code class="chip__hex">#2A1650</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#FF8A6B"></span><span class="chip__nome">Salmão</span><code class="chip__hex">#FF8A6B</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#1F4D3A"></span><span class="chip__nome">Verde profundo</span><code class="chip__hex">#1F4D3A</code></li>
+          <li class="chip"><span class="chip__cor" style="background:#DCD3EC"></span><span class="chip__nome">Lilás</span><code class="chip__hex">#DCD3EC</code></li>
+      </ul>
+      <ul class="fontes" aria-label="Fontes da direção D">
+        <li class="fontes__display">Fraunces Soft (display, opsz 144)</li>
+        <li class="fontes__texto">DM Sans (texto)</li>
+      </ul>
+    </div>
+  </section>
+  </main>
+</body>
+</html>
