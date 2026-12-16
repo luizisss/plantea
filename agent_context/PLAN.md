@@ -2,7 +2,7 @@
 
 Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
-**Status: aprovado pelo Luiz em 2026-12-16, sem ajustes.**
+**Status: aprovado pelo Luiz em 2026-12-16, sem ajustes. Reordenado em 2026-12-16** pelas recomendações do desenvolvedor amigo (ver `agent_context/CHANGELOG.md`): modelo 3D no Blender e protótipo da vista explodida primeiro, depois a revisão do design da LP com o Luiz. As tarefas das fases conteudo, paginas, seo e qualidade serão revistas nessa revisão (ajustes/revisao-design-lp) antes de começar.
 
 ## Política de git (porte Pequeno, SDD § Porte)
 
@@ -43,7 +43,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": arquivo de tokens em `src/estilos/`; `npm run build && npm run preview` e, na página aberta, nenhuma requisição a domínio externo (conferido pela aba de rede ou por `node <taste>/scripts/shoot.mjs`); o logotipo SVG tem `<title>` com "Plantea".
 - Dependências: fundacao/estrutura-projeto
 - Execução: sequencial (estilos de base compartilhados)
-- Status: pendente
+- Status: suspensa (2026-12-16) — a identidade gerada (Hanken Grotesk, verde e amarelo) não agradou ao Luiz; o trabalho e o protótipo das direções A–D ficam na branch `prototipo/visual` e a identidade é decidida em ajustes/revisao-design-lp
 
 #### armar-portao-visual — Portão visual armado
 - Origem: planejada
@@ -58,36 +58,36 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
 ### Fase: modelo-3d
 
-#### gerar-modelo-palmilha — Geometria paramétrica das três camadas
-- Origem: planejada
-- Descrição: em `src/3d/modelo/` (funções puras, sem DOM), gerar o contorno da palmilha (tamanho 42, cerca de 270 mm), a superfície em grade paramétrica com arco plantar do lado de dentro, concha do calcanhar e espessura de 3 mm na frente a 6 mm no calcanhar, e as três malhas empilhadas (`base` 1,5→3,5 mm, `amortecimento` 1,0→2,0 mm, `cobertura` 0,5 mm) com âncoras dos rótulos; `criarPalmilha()` e `espessuraEm()` conforme o contrato; testes de unidade com `node --test`.
-- Rastreável a: SDD D-04; Contratos § Módulo do modelo; Critério F2
-- Classificação: { complexidade: complexa, risco: baixo } — primeira tarefa da fase; define contrato de que outras tarefas dependem; resolve ponto de decisão arquitetural (D-04)
+#### modelar-palmilha-blender — Modelo GLB gerado por script no Blender
+- Origem: pedido do usuário
+- Descrição: escrever `modelo/palmilha.py` (Blender 4.5 LTS, modo sem janela) que gera as três camadas com contorno real, arco, concha do calcanhar, espessuras de D-04, bordas arredondadas, materiais PBR (TPU com trama, EVA, tecido) e as âncoras, e exporta `public/modelos/palmilha.glb`; script `npm run modelo`; `src/3d/modelo/carregar.js` (`carregarPalmilha`); teste de inspeção do GLB com `node --test`.
+- Rastreável a: agent_context/CHANGELOG.md, entrada "Recomendações do desenvolvedor amigo"; SDD D-04, Contratos § Modelo GLB, Critério F2
+- Classificação: { complexidade: complexa, risco: baixo } — primeira tarefa da fase; define contrato (GLB e nomes) de que outras tarefas dependem; resolve ponto de decisão arquitetural (D-04)
 - Classificação da mudança: comportamental
-- Critério de "pronto": `npm run test:unidade` passa com testes que confirmam: três malhas nomeadas `base`, `amortecimento`, `cobertura` nesta ordem; espessura somada 6 mm ± 0,2 em u=0 e 3 mm ± 0,2 em u=0,8; no meio do pé, ponto do lado de dentro mais alto que o do lado de fora; no calcanhar, borda mais alta que o centro; nenhuma camada atravessa a de baixo (amostragem em grade); total de triângulos ≤ 60 000.
-- Dependências: fundacao/estrutura-projeto
-- Execução: paralelizável (com fundacao/identidade-visual e conteudo/copy-paginas: arquivos disjuntos, nenhuma instala dependência)
+- Critério de "pronto": `npm run modelo` gera o GLB sem erro; `npm run test:unidade` passa com a inspeção do GLB (três malhas e três âncoras com os nomes do contrato, espessura somada 6 mm ± 0,3 no calcanhar e 3 mm ± 0,3 na frente, comprimento 0,27 m ± 0,01, até 60 mil triângulos, até 1,5 MB); capturas do modelo montado e aberto em `shots/` conferidas pelo orquestrador.
+- Dependências: fundacao/estrutura-projeto; Blender instalado na máquina (aguarda autorização do Luiz)
+- Execução: sequencial (instala a biblioteca de leitura de glTF: lockfile)
 - Status: pendente
 
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada
-- Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que monta o mesmo modelo no Chrome via Playwright e salva com sharp em `public/renders/`: topo; quatro estágios da vista explodida (abertura 0, 1/3, 2/3, 1); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630.
+- Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que carrega o mesmo `public/modelos/palmilha.glb` no Chrome via Playwright e salva com sharp em `public/renders/`: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630.
 - Rastreável a: SDD D-10; Critério F14
 - Classificação: { complexidade: moderada, risco: baixo }
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run renders` termina sem erro e gera todos os arquivos da lista (o script falha se faltar algum); cada WebP de 1200 px tem até 150 KB; os renders de detalhe e a vista explodida são mostrados ao Luiz na tarefa conteudo/aprovacao-copy.
-- Dependências: modelo-3d/gerar-modelo-palmilha
+- Dependências: modelo-3d/modelar-palmilha-blender, ajustes/revisao-design-lp
 - Execução: sequencial (instala Playwright e sharp: lockfile)
 - Status: pendente
 
 #### visualizador-3d — Cena, gesto, vista explodida e recuo para o modo sem 3D
 - Origem: planejada
-- Descrição: em `src/3d/cena/` e `src/js/carregar-3d.js` e `src/js/rolagem.js`: renderizador num único canvas em palco `sticky` (densidade máxima 2, uma luz direcional e uma de ambiente, sem sombra em tempo real); gesto conforme D-06 (toque só na horizontal com `touch-action: pan-y`, mouse sem roda, botões Aproximar/Afastar/Voltar, teclado); abertura da vista explodida pela rolagem e rótulos projetados a partir da lista do HTML; carregamento depois do `load` em tempo ocioso; condições do modo sem 3D (D-08), inclusive a média abaixo de 40 fps; movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`.
+- Descrição: (a revisar em ajustes/revisao-design-lp; parte do protótipo é reaproveitada) em `src/3d/cena/` e `src/js/carregar-3d.js` e `src/js/rolagem.js`: carregar o GLB, canvas fixo com a linha do tempo do GSAP ScrollTrigger (D-05) e Lenis (D-18), renderizador (densidade máxima 2, uma luz direcional e uma de ambiente, sem sombra em tempo real); gesto conforme D-06 (toque só na horizontal com `touch-action: pan-y`, mouse sem roda, botões Aproximar/Afastar/Voltar, teclado); abertura da vista explodida pela rolagem e rótulos projetados a partir da lista do HTML; carregamento depois do `load` em tempo ocioso; condições do modo sem 3D (D-08), inclusive a média abaixo de 40 fps; movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`.
 - Rastreável a: SDD D-05, D-06, D-07, D-08, D-09; Contratos § Módulo da cena e § Estados no `<html>`; Critérios F1, F3, Celular sem prender rolagem, Modo sem 3D, Movimento reduzido
 - Classificação: { complexidade: complexa, risco: baixo } — toca três ou mais módulos do SDD (cena, comportamento, apresentação); resolve pontos de decisão arquitetural (D-05, D-06, D-08)
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run build && npm run preview`, e `npx playwright test testes/e2e/visualizador.spec.js` passa, verificando pela perspectiva do visitante: o pedaço do 3D só é requisitado depois do `load`; `html.com-3d` após o primeiro quadro; em 390 px com toque emulado, arrasto vertical sobre o canvas rola a página e arrasto horizontal gira sem rolar; abertura crescente em três posições ao rolar para baixo e decrescente ao voltar; com WebGL desligado, `html.sem-3d` e a sequência de renders visível; com `reducedMotion: 'reduce'`, vista aberta com rótulos sem rolar; console sem erro.
-- Dependências: modelo-3d/gerar-modelo-palmilha, paginas/pagina-principal, ajustes/aprovacao-design-pagina
+- Dependências: modelo-3d/modelar-palmilha-blender, paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: sequencial
 - Status: pendente
 
@@ -314,6 +314,28 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Execução: sequencial (paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema e modelo-3d/visualizador-3d esperam esta tarefa)
 - Status: pendente
 
+#### prototipo-vista-explodida — Protótipo da história 3D pela rolagem
+- Origem: pedido do usuário
+- Descrição: página de protótipo fora do build (`amostras/explodida.html`) com three.js + GSAP ScrollTrigger + Lenis carregando o GLB real, seguindo a tabela de D-05 (montada → desmonta → parada em cada camada com texto provisório → remonta), seguindo a skill `agent_context/skills/threejs-scroll`; com recuo para movimento reduzido e toque nativo. Instala `gsap` e `lenis` no projeto.
+- Rastreável a: agent_context/CHANGELOG.md, entrada "Recomendações do desenvolvedor amigo"; SDD D-05, D-18, Critério F3
+- Classificação: { complexidade: complexa, risco: baixo } — resolve pontos de decisão arquitetural (D-05, D-18)
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run build` continua passando; a página abre no servidor de desenvolvimento sem erro no console; teste Playwright do protótipo confirma a sequência da tabela de D-05 na ida e na volta (distância entre camadas em posições conhecidas) em 1440 e 390 px, e que em 390 px com toque emulado a rolagem é nativa; capturas das etapas em `shots/` para o Luiz.
+- Dependências: modelo-3d/modelar-palmilha-blender
+- Execução: sequencial (instala gsap e lenis: lockfile)
+- Status: pendente
+
+#### revisao-design-lp — Luiz revê o design da LP com o modelo e a história 3D
+- Origem: pedido do usuário
+- Descrição: apresentar ao Luiz o modelo GLB e o protótipo da vista explodida rodando, junto das direções visuais A–D (`amostras/direcoes.html`, branch `prototipo/visual`), e decidir: direção visual (cores, tipografia, logotipo), estrutura de seções (incluindo a seção "personalização" sugerida pelo amigo), e o que muda nas tarefas de conteúdo, páginas, SEO e qualidade. O resultado vira atualização do PRD, SDD e PLAN registrada no CHANGELOG.
+- Rastreável a: agent_context/CHANGELOG.md, entrada "Recomendações do desenvolvedor amigo"
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": textual, porque é uma decisão do Luiz: decisões registradas no histórico da FICHA.md e no CHANGELOG, e PRD/SDD/PLAN atualizados.
+- Dependências: ajustes/prototipo-vista-explodida
+- Execução: sequencial
+- Status: pendente
+
 Aberta: outras correções e pedidos do Luiz descobertos durante a construção entram aqui. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
 
 ### Fase: documentacao
@@ -332,24 +354,17 @@ Aberta: outras correções e pedidos do Luiz descobertos durante a construção 
 ## Ordem de execução
 
 ```
-fundacao/estrutura-projeto
-  → em paralelo: fundacao/identidade-visual → fundacao/armar-portao-visual
-                 modelo-3d/gerar-modelo-palmilha → modelo-3d/gerar-renders
-                 conteudo/copy-paginas → conteudo/revisao-copy
-  → ajustes/aprovacao-identidade-visual        (espera o Luiz: cores, fonte, logotipo)
-  → conteudo/aprovacao-copy                      (espera o Luiz: copy + renders)
-  → paginas/pagina-principal
-  → ajustes/aprovacao-design-pagina             (espera o Luiz: página montada)
-  → em paralelo: paginas/formulario-demonstracao
-                 paginas/pagina-obrigado-e-404
-                 seo/metadados-e-schema          (colisão superficial no <head>)
-     e modelo-3d/visualizador-3d → modelo-3d/medidor-quadros
-  → qualidade/testes-ponta-a-ponta
-  → em paralelo: qualidade/portao-acessibilidade, qualidade/portao-visual-copy-e-nicho, qualidade/auditoria-dependencias
-     e qualidade/portao-desempenho
-  → qualidade/portao-final
-  → publicacao/workflow-pages → publicacao/aprovacao-publicacao (espera o Luiz) → publicacao/ativar-pages-e-conferir
-  → documentacao/escrever-documentacao-tecnica
+fundacao/estrutura-projeto                                   (concluída)
+  → [instalar o Blender: aguarda autorização do Luiz]
+  → modelo-3d/modelar-palmilha-blender
+  → ajustes/prototipo-vista-explodida
+  → ajustes/revisao-design-lp                                (espera o Luiz: design, seções, identidade)
+  → (a partir daqui, a ordem é revista nessa revisão; a base atual é:)
+     fundacao/identidade-visual (refeita) → ajustes/aprovacao-identidade-visual → fundacao/armar-portao-visual
+     modelo-3d/gerar-renders; conteudo/copy-paginas → conteudo/revisao-copy → conteudo/aprovacao-copy
+  → paginas/pagina-principal → ajustes/aprovacao-design-pagina
+  → paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema, modelo-3d/visualizador-3d → modelo-3d/medidor-quadros
+  → qualidade/* → publicacao/* → documentacao/escrever-documentacao-tecnica
 ```
 
 Na prática, tarefas que instalam dependência (lockfile) ou que sobem o servidor de teste na mesma porta rodam uma de cada vez, mesmo onde o diagrama mostra ramos paralelos. O plano não tem a fase `entrega` da fábrica (manual do cliente, vídeo, revisão pós-lançamento): o SDD não pede, porque o projeto é de portfólio e o mantenedor é o próprio Luiz.

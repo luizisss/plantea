@@ -1,7 +1,7 @@
 # SDD — LP Ortopedia (marca fictícia "Plantea")
 
 > Derivado de `agent_context/PRD.md` (aprovado em 2026-12-16, com ajustes). Cada decisão cita a linha do PRD que a motiva.
-> **Status: aprovado pelo Luiz em 2026-12-16, sem ajustes.**
+> **Status: aprovado pelo Luiz em 2026-12-16, sem ajustes. Revisado em 2026-12-16** (recomendações do desenvolvedor amigo; ver `agent_context/CHANGELOG.md`): modelo no Blender (D-04), GSAP ScrollTrigger (D-05), renders a partir do GLB (D-10), Lenis (D-18). As decisões de página serão revistas depois do modelo 3D.
 
 ## Linguagem ubíqua
 
@@ -10,9 +10,9 @@
 | Palmilha | O produto fictício Plantea: palmilha sob medida, feita a partir do escaneamento do pé pelo celular, modelada e impressa em 3D. |
 | Camada | Uma das três partes do modelo, de baixo para cima: **base** (TPU impresso em 3D, com arco e concha do calcanhar), **amortecimento** (espuma de EVA) e **cobertura** (tecido respirável). No código: `base`, `amortecimento`, `cobertura`. |
 | Relevo | A forma real da palmilha: **arco plantar** (elevação do lado de dentro, no meio do pé), **concha do calcanhar** (borda levantada em volta do calcanhar) e **espessura variável** (3 mm na frente, 6 mm no calcanhar). |
-| Modelo | A geometria da palmilha gerada em código (three.js), com as três camadas. Uma só fonte para o 3D interativo e para os renders. |
+| Modelo | A palmilha em 3D criada por script Python no Blender e exportada em GLB (`public/modelos/palmilha.glb`), com as três camadas como malhas independentes. Uma só fonte para o 3D interativo e para os renders. |
 | Visualizador | O 3D interativo do topo: girar e aproximar o modelo. |
-| Vista explodida | O estado em que as camadas se afastam umas das outras, cada uma com o seu rótulo. Controlada pela **abertura**, um número de 0 (fechada) a 1 (aberta) que vem da rolagem. |
+| Vista explodida | A sequência da rolagem em que a palmilha se desmonta, para em cada camada com o seu rótulo e volta a se montar. Controlada pelo **progresso** da história (0 a 1) que o GSAP ScrollTrigger deriva da rolagem; a **abertura** (0 fechada, 1 aberta) é um dos estados da linha do tempo. |
 | Rótulo | O nome e o papel de uma camada, mostrado junto dela na vista explodida e também presente como texto comum na página. |
 | Render | Imagem estática (WebP) do modelo, gerada por script a partir do mesmo código do modelo. Não há fotos de banco. |
 | Imagem estática do topo | O render que abre a página no topo; é o LCP e o substituto do 3D quando ele não roda. |
@@ -31,7 +31,10 @@
 
 **Stack** (só a versão major; a exata fica no `package-lock.json`):
 - HTML, CSS e JavaScript (módulos ES), sem framework de interface.
-- **three.js** (0.x, série atual) para o modelo e o visualizador.
+- **three.js** (0.x, série atual) para carregar o GLB (`GLTFLoader`) e o visualizador.
+- **GSAP 3** com **ScrollTrigger** (licença padrão gratuita da GSAP, inclusive uso comercial) para a linha do tempo da vista explodida ligada à rolagem.
+- **Lenis 1** (MIT) para a rolagem suave no computador, ligado ao relógio do GSAP.
+- **Blender 4.5 LTS** (gratuito, só no desenvolvimento) para gerar o modelo por script Python (`modelo/palmilha.py`, rodado em modo sem janela) e exportar o GLB.
 - **Vite 8** para servidor de desenvolvimento e build estático de várias páginas, com `base: '/plantea/'`.
 - Ferramentas de desenvolvimento (nunca vão para o site publicado): **Playwright** (testes de ponta a ponta, geração dos renders e medição de quadros), **sharp** (conversão dos renders para WebP), **Lighthouse** (medição de desempenho).
 - Node.js 22 ou mais (a máquina tem 24).
@@ -43,7 +46,7 @@
 | Apresentação (visão) | HTML semântico das três páginas, CSS, SVGs do logotipo, do mapa de apoio e das ilustrações. Todo o conteúdo e os rótulos estão no HTML: a página é completa sem JavaScript e sem 3D. | `index.html`, `obrigado/index.html`, `404.html`, `src/estilos/`, `public/` |
 | Comportamento (controladores) | Liga a página ao estado: escolhe entre 3D e modo sem 3D, transforma a rolagem em abertura, trata o gesto no visualizador, valida o formulário, revela seções. Sem regra de negócio além da validação do formulário. | `src/js/` |
 | Cena 3D (visão 3D) | Renderizador, câmera, luzes, laço de quadros, projeção dos rótulos sobre o canvas, medição de quadros. | `src/3d/cena/` |
-| Modelo | Funções puras que geram a geometria das camadas a partir dos parâmetros da palmilha (comprimento, largura, espessuras, arco, concha). Não conhecem DOM, câmera nem rolagem. | `src/3d/modelo/` |
+| Modelo | Script Python do Blender que gera as três camadas a partir dos parâmetros da palmilha (comprimento, largura, espessuras, arco, concha) e exporta `public/modelos/palmilha.glb`; no site, `src/3d/modelo/` só carrega o GLB e expõe as camadas e as âncoras. Não conhece DOM, câmera nem rolagem. | `modelo/`, `public/modelos/`, `src/3d/modelo/` |
 | Configuração | Valores do site num único arquivo: caminho base, link do portfólio, título, descrição. | `site.config.js` |
 
 **Regra de dependência:** cada camada só importa as de baixo (Apresentação ← Comportamento ← Cena 3D ← Modelo; Configuração pode ser lida por todas e pelo build). O Modelo nunca importa a Cena nem o DOM, o que permite ao script de renders usar exatamente o mesmo modelo. Isolamento **flexível**: o Comportamento pode chamar o Modelo direto (por exemplo, para os pontos de ancoragem dos rótulos). É a mesma regra do DIP da skill `clean-code`.
@@ -85,14 +88,26 @@ Escolhido: Vite com várias entradas HTML (`index.html`, `obrigado/index.html`, 
 **D-03 — Link do portfólio em um ponto só.**
 `site.config.js` exporta `portfolioUrl: 'https://github.com/luizisss'`. Um plugin de poucas linhas no `vite.config.js` (gancho `transformIndexHtml`) troca `%PORTFOLIO_URL%`, `%BASE%`, `%TITULO%` e `%DESCRICAO%` no HTML. Alternativa: variáveis `.env`, descartada porque `.env*` está no `.gitignore` e o valor precisa estar no repositório. Trocar o link = editar uma linha.
 
-**D-04 — Modelo gerado em código por superfície paramétrica, não por contorno extrudado.**
-O PRD (Feature 2) e o briefing (M1) dizem que o contorno extrudado não basta. Cada camada é uma malha montada numa grade paramétrica: `u` ao longo do comprimento (do calcanhar à ponta) e `v` na largura (de dentro para fora), mapeada para dentro do contorno da palmilha. Uma função de altura dá o relevo (arco no lado de dentro, concha no calcanhar) e uma função de espessura dá 3 mm na frente e 6 mm no calcanhar. Cada camada = superfície de cima + superfície de baixo + parede lateral, empilhada sobre a de baixo, então as três acompanham a mesma curva. Unidade: 1 = 1 mm; tamanho de referência 42 (cerca de 270 mm).
-Espessura por camada (soma 3 mm na frente e 6 mm no calcanhar): base 1,5 → 3,5 mm; amortecimento 1,0 → 2,0 mm; cobertura 0,5 mm constante.
-Alternativas: modelo pronto em glTF (contraria "gerado em código"); `ExtrudeGeometry` deformada (não tem vértices no meio da face, não dá relevo). Custo: a geometria é escrita à mão e precisa de teste visual nos renders.
-Orçamento: até 60 mil triângulos no total, um material `MeshStandardMaterial` por camada, sem textura obrigatória.
+**D-04 — Modelo criado no Blender por script Python e exportado em GLB.** *(revisado em 2026-12-16)*
+Recomendação do desenvolvedor amigo, decidida pelo Luiz: o modelo vem do Blender, cada camada como malha independente, exportado em GLB. Para continuar reproduzível e versionado, o modelo é **gerado por script**: `modelo/palmilha.py`, rodado com o Blender em modo sem janela (`blender --background --python modelo/palmilha.py`, comando `npm run modelo`), que constrói as três camadas e grava `public/modelos/palmilha.glb`. Ninguém edita o GLB à mão; mudar o modelo = mudar o script e regerar.
+Geometria (o que o PRD Feature 2 exige, mantido do desenho anterior): contorno real de palmilha (calcanhar estreito, arco recuado do lado de dentro, frente mais larga), tamanho de referência 42 (cerca de 270 mm), unidade 1 = 1 mm no script e escala 0,001 no GLB (metros, padrão glTF). Relevo: arco plantar no lado de dentro, concha do calcanhar com borda levantada e espessura variável. Espessura por camada (soma 3 mm na frente e 6 mm no calcanhar): base 1,5 → 3,5 mm; amortecimento 1,0 → 2,0 mm; cobertura 0,5 mm constante. As três acompanham a mesma curva (cada uma é a de baixo deslocada pela espessura), com bordas arredondadas (bevel) e normais suaves.
+Materiais (acabamento, recomendação do amigo): PBR por camada, exportados no GLB — base TPU com trama em losango (textura de normal ou geometria leve), amortecimento EVA fosco com micro-relevo de espuma, cobertura de tecido com textura de trama. Texturas em no máximo 1024 px.
+Âncoras dos rótulos: objetos vazios no GLB chamados `ancora_base`, `ancora_amortecimento`, `ancora_cobertura`.
+Orçamento: até 60 mil triângulos no total; GLB até 1,5 MB (compressão de malha só se passar disso, decidida na tarefa).
+Alternativas: geometria escrita direto no three.js (decisão anterior; trocada pelo pedido do Luiz); modelagem manual no Blender (não reproduzível, depende de quem modela). Custo: exige o Blender instalado na máquina de desenvolvimento; o site publicado só carrega o GLB.
 
-**D-05 — Um só canvas para o topo e a vista explodida.**
-O renderizador fica num palco fixo (`position: sticky`) que acompanha o topo e a seção das camadas. No topo o modelo gira com o gesto; ao rolar para a seção das camadas, a abertura vai de 0 a 1 pela posição da rolagem, e os rótulos aparecem. Depois da seção, o laço de quadros para (`IntersectionObserver`) e o canvas some da tela. Alternativa: dois canvas com dois contextos WebGL, descartada porque dobra memória e trabalho da GPU no celular. A abertura é calculada da rolagem a cada quadro, sem animação própria, então voltar a rolagem fecha as camadas (Feature 3).
+**D-05 — Canvas fixo e linha do tempo do GSAP ScrollTrigger para a vista explodida.** *(revisado em 2026-12-16)*
+Seguindo a skill `threejs-scroll` (agent_context/skills/threejs-scroll): um só canvas WebGL, fixo atrás do conteúdo enquanto o topo e a seção da história estão na tela; uma única fonte de rolagem (ScrollTrigger sobre a rolagem normal da página, com Lenis ligado ao mesmo relógio, D-18); o estado da cena é aplicado no laço de quadros (`setAnimationLoop`), nunca no evento de rolagem.
+História escrita primeiro como tabela de quadros-chave (progresso → estado da câmera, alvo da câmera, posição de cada camada, opacidade dos textos), e o código segue a tabela:
+| Progresso | Estado |
+|---|---|
+| 0 | palmilha montada, de três quartos (topo) |
+| 0 → 0,25 | desmonta: camadas se afastam na vertical, cada uma com atraso e curva próprios |
+| 0,25 → 0,45 | parada na cobertura (tecido): câmera aproxima, texto da camada aparece ao lado |
+| 0,45 → 0,65 | parada no amortecimento (EVA) |
+| 0,65 → 0,85 | parada na base (TPU) |
+| 0,85 → 1 | remonta: camadas voltam à posição original; segue para a chamada de ação |
+A seção da história fica presa na tela (`pin`) com `scrub: 1`; os rótulos são HTML posicionados pela projeção das âncoras a cada quadro. Depois da história, o laço de quadros para (`IntersectionObserver`). Alternativa: calcular a abertura direto da rolagem (desenho anterior), trocada porque não dá a coreografia com paradas e suavização que o Luiz pediu. Os valores exatos da tabela são ajustados no protótipo e revistos com o Luiz na revisão do design.
 
 **D-06 — Gesto no visualizador sem prender a rolagem (Fluxo de UX, comportamento no celular).**
 - Toque: o canvas tem `touch-action: pan-y`. Arrastar na vertical rola a página (o navegador cuida disso). Arrastar na **horizontal** gira o modelo em volta do eixo vertical. Não há pinça no canvas (pinça continua sendo o zoom da página).
@@ -118,8 +133,8 @@ No modo sem 3D: o topo fica com a imagem estática; a vista explodida vira uma s
 **D-09 — Movimento reduzido.**
 Com `prefers-reduced-motion: reduce`: sem giro automático nem transições; o visualizador do topo continua girável pelo gesto (é ação do visitante, não animação); a seção das camadas mostra o render aberto (abertura 1) com os rótulos, sem depender da rolagem. Revelações de seção ficam desligadas.
 
-**D-10 — Renders gerados por script, versionados no repositório.**
-`npm run renders` abre uma página interna de render (fora do build publicado) no Chrome via Playwright, monta o mesmo modelo de `src/3d/modelo/`, fotografa os ângulos pedidos com fundo transparente ou da cor do tema e converte para WebP com sharp, nas larguras do `srcset`. Lista mínima: topo; quatro estágios da vista explodida; detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); imagem do Open Graph em JPG 1200×630. Os arquivos ficam em `public/renders/` e são versionados, para o build não depender de navegador. Alternativa: gerar no build (deixaria o build lento e dependente do Chrome). Custo: regerar à mão quando o modelo mudar; o plano terá a tarefa de conferir isso.
+**D-10 — Renders gerados por script a partir do GLB, versionados no repositório.** *(revisado em 2026-12-16)*
+`npm run renders` abre uma página interna de render (fora do build publicado) no Chrome via Playwright, carrega o mesmo `public/modelos/palmilha.glb`, fotografa os ângulos pedidos e converte para WebP com sharp, nas larguras do `srcset`. Lista mínima: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima; imagem do Open Graph em JPG 1200×630. Os arquivos ficam em `public/renders/` e são versionados. Custo: regerar quando o modelo mudar.
 
 **D-11 — Ilustrações em SVG próprio.**
 "Para quem é" e o mapa de apoio usam SVG desenhado no projeto (inline no HTML, cores do tema), mais renders. Logotipo: texto "Plantea" com um símbolo simples em SVG (Feature 13). Nenhuma foto de banco (Feature 14).
@@ -151,7 +166,10 @@ Em `index.html`: `<title>`, meta descrição, Open Graph (`og:title`, `og:descri
 - Ponta a ponta com Playwright (`npm test`), contra o build servido em `/plantea/`: fluxo completo em 390 e 1440 px; todos os botões "Quero a minha" chegam ao formulário; erros de validação em texto; envio válido chega à página de obrigado sem dado na URL e sem requisição de rede além dos arquivos do próprio site; links e arquivos sem 404; console sem erro; sem rolagem lateral em 390, 768, 1024 e 1440; modo sem 3D (WebGL desligado) com a página completa; movimento reduzido com a vista aberta.
 - Desempenho: `npm run lighthouse` (Lighthouse no perfil de celular, 3 rodadas, mediana).
 - Quadros: `npm run medir:quadros` (D-14).
-- Unidade, só onde há lógica pura: validação do formulário e funções do modelo (espessura em pontos conhecidos, contagem de triângulos), com o executor de testes do próprio Node (`node --test`), sem dependência extra.
+- Unidade, só onde há lógica pura: validação do formulário e inspeção do GLB (nomes das malhas e âncoras, contagem de triângulos, espessura medida no calcanhar e na frente, tamanho do arquivo), com o executor de testes do próprio Node (`node --test`) e uma biblioteca de leitura de glTF como dependência de desenvolvimento.
+
+**D-18 — Rolagem suave com Lenis, só no computador.** *(novo em 2026-12-16)*
+Recomendação do amigo, decidida pelo Luiz. `new Lenis({ autoRaf: false })` com `lenis.on('scroll', ScrollTrigger.update)`, `gsap.ticker.add(t => lenis.raf(t * 1000))` e `gsap.ticker.lagSmoothing(0)` (um só relógio, conforme a documentação do Lenis e a skill `threejs-scroll`). Toque: rolagem nativa (`syncTouch` no padrão `false`), o que mantém o PRD "no celular o 3D não prende a rolagem". Movimento reduzido: `respectReducedMotion` no padrão `true` (o Lenis para de suavizar). Teclado, âncoras e foco continuam funcionando (teste na qualidade). Custo: mais uma dependência pequena e um risco de atrapalhar INP, medido no portão de desempenho; se reprovar, sai sem mudar o resto.
 
 ## Contratos de dados/API/interfaces
 
@@ -183,15 +201,20 @@ Marcadores substituídos no HTML pelo build: `%BASE%`, `%SITE_URL%`, `%PORTFOLIO
 - Envio válido: navegação para `%BASE%obrigado/`, sem parâmetros. Nenhum `name` nos campos, nenhum `fetch`/`XMLHttpRequest`/`sendBeacon`, nada em armazenamento do navegador.
 - Validação pura exportada para teste: `validarPedido({nome, email, tamanho, uso}) → { valido: boolean, erros: { [campo]: string } }`.
 
-### Módulo do modelo (`src/3d/modelo/`)
+### Modelo GLB (`public/modelos/palmilha.glb`) e módulo do modelo (`src/3d/modelo/`) *(revisado em 2026-12-16)*
+
+GLB gerado por `modelo/palmilha.py`:
+- Malhas, nesta ordem de baixo para cima, com estes nomes exatos: `base`, `amortecimento`, `cobertura` (cada uma com o seu material: `TPU`, `EVA`, `Tecido`).
+- Vazios (âncoras dos rótulos): `ancora_base`, `ancora_amortecimento`, `ancora_cobertura`.
+- Unidade: metros (escala glTF); comprimento total 0,27 m ± 0,01; espessura somada 6 mm ± 0,3 no calcanhar e 3 mm ± 0,3 na frente.
+- Até 60 mil triângulos; arquivo até 1,5 MB.
 
 ```js
-// Parâmetros em mm. Valores padrão = tamanho 42.
-criarPalmilha(parametros?) → THREE.Group
-  // filhos, nesta ordem de baixo para cima, com .name:
-  //   'base', 'amortecimento', 'cobertura'   (THREE.Mesh)
-  // userData.ancoras: { base: Vector3, amortecimento: Vector3, cobertura: Vector3 }  // ponto de cada rótulo
-espessuraEm(u, parametros?) → number   // u de 0 (calcanhar) a 1 (ponta): 6 mm em u=0, 3 mm em u≥0,7
+carregarPalmilha(url) → Promise<{
+  grupo: THREE.Group,                       // a cena do GLB
+  camadas: { base, amortecimento, cobertura },   // THREE.Mesh
+  ancoras: { base, amortecimento, cobertura },   // THREE.Object3D
+}>
 ```
 
 ### Módulo da cena (`src/3d/cena/visualizador.js`)
@@ -227,8 +250,8 @@ Nenhum (PRD, fora de escopo).
 | Capacidade (PRD) | Precisa ser verdade |
 |---|---|
 | F1 Topo | Em 390×844, o `h1`, o subtítulo, o botão "Quero a minha" e o aviso de portfólio aparecem sem rolar. A imagem estática do topo é o elemento de LCP no Lighthouse. O 3D só é requisitado depois do `load`. |
-| F2 Modelo | `criarPalmilha()` devolve três malhas com os nomes `base`, `amortecimento`, `cobertura`; a espessura somada é 6 mm (± 0,2) no calcanhar e 3 mm (± 0,2) na frente; o arco fica no lado de dentro, mais alto que a borda de fora no mesmo ponto; o calcanhar tem borda mais alta que o centro; total de triângulos ≤ 60 mil (teste de unidade). Nos renders de detalhe, arco e concha são visíveis. |
-| F3 Vista explodida | Rolando para baixo pela seção, a distância entre as camadas cresce de 0 até o máximo e os três rótulos ficam visíveis junto das camadas; rolando para cima, elas se juntam. Teste: abertura medida em três posições de rolagem é crescente, e decrescente na volta. |
+| F2 Modelo | `npm run modelo` regera `public/modelos/palmilha.glb` sem erro; o teste de inspeção confirma as três malhas e as três âncoras com os nomes do contrato, a espessura somada (6 mm ± 0,3 no calcanhar, 3 mm ± 0,3 na frente), comprimento 0,27 m ± 0,01, até 60 mil triângulos e até 1,5 MB. Nos renders de detalhe, arco, concha e os materiais das três camadas são visíveis. |
+| F3 Vista explodida | Rolando para baixo pela história, a palmilha começa montada, se desmonta, para em cada camada com o seu texto visível ao lado, e volta a se montar antes da chamada de ação; rolando para cima, a sequência se desfaz na ordem inversa. Teste: a distância entre as camadas medida em posições conhecidas da rolagem segue a tabela de D-05 (cresce, se mantém nas paradas, volta a zero no fim) e a sequência inversa reproduz os mesmos valores. |
 | F4 Para quem é | Seção com o contexto de quem passa o dia em pé, corre ou sente desconforto ao caminhar, sem as palavras de promessa da lista do nicho, com render ou SVG próprio. |
 | F5 Mapa de apoio | SVG do pé com exatamente três zonas (arco, calcanhar, antepé), cada uma com texto curto de apoio; nenhum nome de doença ou de dor associado a zona. |
 | F6 Como funciona | Três passos, nesta ordem: escanear pelo celular; modelagem e impressão 3D; chegada pelo correio. |
@@ -261,6 +284,9 @@ Nenhum (PRD, fora de escopo).
 | GitHub Pages (conta luizisss) | Hospedagem do site estático | Site fora do ar; sem meta de SLA (PRD). O `dist/` serve em qualquer hospedagem estática que aceite o caminho base. |
 | GitHub Actions | Build e publicação | Publicação manual do `dist/` como recurso. |
 | three.js (npm) | Modelo e visualizador | Versão fixada no lockfile; mudança de API só ao atualizar de propósito. |
+| GSAP 3 + ScrollTrigger (npm) | Linha do tempo da vista explodida ligada à rolagem | Licença padrão gratuita da GSAP; versão fixada no lockfile. Sem JavaScript do 3D, a página continua inteira (modo sem 3D). |
+| Lenis 1 (npm, MIT) | Rolagem suave no computador | Pode ser removido sem afetar o resto (D-18). |
+| Blender 4.5 LTS (desenvolvimento) | Gerar o GLB por script | Só afeta quem regera o modelo; o GLB fica versionado no repositório. |
 | Vite (npm, desenvolvimento) | Build | Idem. |
 | Playwright, sharp, Lighthouse (npm, desenvolvimento) | Testes, renders, medição | Não afetam o site publicado. |
 

@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-16 — Recomendações do desenvolvedor amigo: Blender, GSAP, Lenis e nova sequência 3D
+Documento afetado: PRD.md, SDD.md, PLAN.md
+Motivo: o Luiz trouxe a conversa de um amigo desenvolvedor e decidiu: "Siga as recomendações do meu amigo, desenvolvedor profissional; depois de criarmos o modelo 3D revemos a LP pois mudará o design todo". Recomendações: Three.js + GSAP ScrollTrigger + Lenis; modelo da palmilha criado no Blender e exportado em GLB com cada camada como malha independente; sequência montada → desmonta → explica cada camada → remonta → conversão; skill threejs-scroll (emiliodominguez/threejs-skills, MIT, lida antes e copiada para agent_context/skills/threejs-scroll). Isso substitui a decisão do briefing M1 (modelo gerado em código no three.js); o modelo continua reproduzível porque é gerado por script Python do Blender.
+Impacto: PRD features 2 e 3 e fluxo de UX (rolagem suave, design em revisão, personalização a decidir); SDD stack, D-04, D-05, D-10, D-17, novo D-18 (Lenis), contrato do GLB, critérios F2 e F3 e dependências; PLAN reordenado: modelar-palmilha-blender substitui gerar-modelo-palmilha, e as tarefas novas ajustes/prototipo-vista-explodida e ajustes/revisao-design-lp vêm antes de qualquer página; fundacao/identidade-visual fica suspensa (trabalho preservado na branch prototipo/visual) e as fases conteudo, paginas, seo e qualidade serão revistas na revisão do design. Nenhuma tarefa concluída é desfeita (fundacao/estrutura-projeto continua válida). Pendência: instalar o Blender (o modo automático bloqueou o download; aguarda autorização do Luiz).
+
 ## 2026-12-16 — Luiz pede para aprovar o design
 Documento afetado: PLAN.md
 Motivo: durante a Etapa 5, o Luiz pediu: "Quando tiver o design do projeto me enviar para verificar e aprovar".
