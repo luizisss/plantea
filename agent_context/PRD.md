@@ -1,15 +1,15 @@
 # PRD — LP Ortopedia (marca fictícia "Plantea")
 
 > Projeto de portfólio e estudo. Marca e produto fictícios. Fonte das decisões: `agent_context/projeto/BRIEFING.md`.
-> **Status: aprovado pelo Luiz em 2026-12-16, com ajustes** (registrados em `agent_context/CHANGELOG.md`).
+> **Status: aprovado pelo Luiz em 2026-12-16, com ajustes** (registrados em `agent_context/CHANGELOG.md`). **Revisado em 2026-12-16** com as recomendações do desenvolvedor amigo do Luiz (modelo no Blender, GSAP ScrollTrigger, Lenis, sequência desmonta/remonta); o design da página será revisto depois do modelo 3D.
 
 ## Objetivo
 Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob medida (escaneamento do pé pelo celular em casa, modelagem e impressão 3D), a adultos que passam o dia em pé ou correm, e leva o visitante a pedir a palmilha. A promessa é apoio, conforto e ajuste ao pé, nunca tratar ou eliminar dor. Como portfólio, a página demonstra três competências: 3D interativo, performance e copy de conversão.
 
 ## Features
 1. **Topo (hero):** título, subtítulo, botão "Quero a minha" visível sem rolar no celular, um aviso curto e visível de que é um projeto de portfólio com produto fictício, e o modelo 3D da palmilha. A página abre com uma imagem estática do modelo; o 3D interativo (girar e zoom) substitui a imagem depois, sem travar a abertura.
-2. **Modelo 3D da palmilha gerado em código:** relevo real (arco plantar, concha do calcanhar, espessura variável de 3 mm na frente a 6 mm no calcanhar) e três camadas separáveis (base, amortecimento, cobertura) que acompanham essa curva.
-3. **Vista explodida por rolagem:** ao rolar, as camadas se afastam e cada uma ganha um rótulo com o seu papel; ao voltar, elas se juntam.
+2. **Modelo 3D da palmilha criado no Blender e exportado em GLB:** o modelo é gerado por um script Python do Blender versionado no repositório (reproduzível), com cada camada como peça 3D independente. Relevo real (arco plantar, concha do calcanhar, espessura variável de 3 mm na frente a 6 mm no calcanhar) e três camadas separáveis (base, amortecimento, cobertura) que acompanham essa curva.
+3. **Vista explodida por rolagem (3D Scroll Storytelling):** a palmilha começa montada; ao rolar, ela se desmonta e as camadas se afastam com movimento próprio e suave; a rolagem para em cada camada (tecido, EVA, base de TPU) com o texto do seu papel e material ao lado; continuando a rolar, as peças voltam à posição original e a página segue para a chamada de ação. Toda a sequência é reversível e controlada pela rolagem. Sem vídeo nem sequência de imagens no lugar do modelo real (imagens só no modo sem 3D).
 4. **Para quem é:** o contexto de quem passa o dia em pé, corre ou sente desconforto ao caminhar, descrito sem promessa de tratamento e ilustrado com renders ou ilustrações simples criadas no projeto.
 5. **Mapa de apoio do pé:** onde a palmilha dá apoio (arco, calcanhar, antepé), com uma explicação curta de cada zona. Nunca vira mapa de dores nem associa uma área do pé a uma doença.
 6. **Como funciona, em três passos:** escanear o pé pelo celular, a palmilha é modelada e impressa em 3D, e ela chega pelo correio.
@@ -33,6 +33,8 @@ Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob me
 ## Fluxo de UX & notas de design
 - **Caminho do visitante:** chega pelo portfólio, LinkedIn ou GitHub → vê o aviso de portfólio e entende a proposta no topo em até 5 segundos, e gira o modelo → rola e vê as camadas se separando com rótulos → entende para quem é, onde a palmilha apoia e como funciona → lê o bloco do produto e as perguntas frequentes → clica em "Quero a minha" (no topo, no meio ou no fim) → preenche o formulário de demonstração → página de obrigado.
 - **Ação única:** todos os botões levam ao mesmo formulário. Menu mínimo ou nenhum.
+- **Rolagem suave:** rolagem suavizada (Lenis) no computador, ligada ao mesmo relógio da animação; no toque fica a rolagem nativa do aparelho, e com movimento reduzido a suavização é desligada.
+- **Design em revisão:** depois do modelo 3D e do protótipo da vista explodida, o visual da página inteira é revisto com o Luiz (direções A–D em `amostras/direcoes.html`; sugestão do amigo: topo editorial da direção A). A seção "personalização" sugerida pelo amigo (apresentar opções de materiais e cores) é decidida nessa revisão; troca de cor e de tamanho no visualizador continua fora de escopo.
 - **Comportamento no celular:** o visualizador 3D não prende a rolagem. Arrastar na vertical rola a página; girar o modelo exige um gesto deliberado. A decisão exata de interação fica no SDD.
 - **Sem WebGL ou em celular fraco:** fica a imagem estática do modelo, e a vista explodida vira uma sequência de renders, ou um render com os rótulos, para o conteúdo continuar inteiro.
 - **Movimento reduzido:** com `prefers-reduced-motion`, sem animação contínua; a vista explodida aparece já aberta e com rótulos.
