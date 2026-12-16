@@ -6,7 +6,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
 ## Política de git (porte Pequeno, SDD § Porte)
 
-- GitHub Flow: uma branch por tarefa a partir de `main` (`feat/<nome-da-tarefa>`, `fix/…`, `docs/…`, `test/…`, `ci/…`), commits em Conventional Commits, PR obrigatório e squash-merge em `main`, seguido de `git push`. Nunca push forçado.
+- GitHub Flow: uma branch por tarefa a partir de `main`, no padrão da skill `git-workflow` (`feature/{fase}-{nome-da-tarefa}`; correção: `fix/…`), commits em Conventional Commits, PR obrigatório e squash-merge em `main`, seguido de `git push`. Nunca push forçado.
 - Revisão de um segundo agente antes do merge: opcional no porte Pequeno. **Obrigatória** em tarefa de risco alto (área sensível; aqui, só o pipeline de publicação).
 - Atualizações de `agent_context/` (status das tarefas, ficha) vão no mesmo PR da tarefa.
 - Remoto: `origin` = https://github.com/luizisss/plantea (público). O Pages só é ativado na fase `publicacao`, com aprovação do Luiz.
@@ -32,7 +32,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm ci && npm run build` sem erro gera `dist/index.html`, `dist/obrigado/index.html` e `dist/404.html`; `grep -rE "%[A-Z_]+%" dist` não encontra nada; os `<script>`/`<link>` do `dist/` começam com `/plantea/`; `npm run test:unidade` roda (pode ter zero testes).
 - Dependências: nenhuma
 - Execução: sequencial (cria o lockfile)
-- Status: pendente
+- Status: concluída (2026-12-16; build, marcadores, caminho base e 6 testes de unidade verificados pelo orquestrador; duplicidade não verificada: jscpd ausente)
 
 #### identidade-visual — Tokens, fonte local e logotipo
 - Origem: planejada
@@ -52,7 +52,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Classificação: { complexidade: mecanica, risco: baixo }
 - Classificação da mudança: cosmética
 - Critério de "pronto": `node <taste>/scripts/gate.mjs --start <pagina> --kind product --category "palmilha sob medida impressa em 3D" --primary "Quero a minha"` na pasta do projeto informa o portão armado.
-- Dependências: fundacao/identidade-visual
+- Dependências: fundacao/identidade-visual, ajustes/aprovacao-identidade-visual
 - Execução: sequencial
 - Status: pendente
 
@@ -87,7 +87,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Classificação: { complexidade: complexa, risco: baixo } — toca três ou mais módulos do SDD (cena, comportamento, apresentação); resolve pontos de decisão arquitetural (D-05, D-06, D-08)
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run build && npm run preview`, e `npx playwright test testes/e2e/visualizador.spec.js` passa, verificando pela perspectiva do visitante: o pedaço do 3D só é requisitado depois do `load`; `html.com-3d` após o primeiro quadro; em 390 px com toque emulado, arrasto vertical sobre o canvas rola a página e arrasto horizontal gira sem rolar; abertura crescente em três posições ao rolar para baixo e decrescente ao voltar; com WebGL desligado, `html.sem-3d` e a sequência de renders visível; com `reducedMotion: 'reduce'`, vista aberta com rótulos sem rolar; console sem erro.
-- Dependências: modelo-3d/gerar-modelo-palmilha, paginas/pagina-principal
+- Dependências: modelo-3d/gerar-modelo-palmilha, paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: sequencial
 - Status: pendente
 
@@ -157,7 +157,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Classificação: { complexidade: moderada, risco: medio } — vazamento de dado teria aparência de formulário funcionando; verificado por monitoramento de rede
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run test:unidade` passa com casos de cada regra do contrato; `npx playwright test testes/e2e/formulario.spec.js` passa pela perspectiva do visitante: envio vazio mostra os quatro erros em texto e não navega; e-mail inválido mostra o erro do e-mail; envio válido abre `/plantea/obrigado/` sem `?` na URL e sem nenhuma requisição além de arquivos do próprio site; com JavaScript desligado, envio válido chega a `/plantea/obrigado/` sem dado na URL.
-- Dependências: paginas/pagina-principal
+- Dependências: paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: sequencial (toca `index.html` e instala `@playwright/test` se ainda não estiver)
 - Status: pendente
 
@@ -168,7 +168,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Classificação: { complexidade: mecanica, risco: baixo }
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run build && npm run preview`; `consistency.mjs` sem FAIL nas duas páginas em 1440 e 390; abrir `http://localhost:4173/plantea/nao-existe` mostra a 404 com estilos e o link leva a `/plantea/`.
-- Dependências: paginas/pagina-principal
+- Dependências: paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: paralelizável (com paginas/formulario-demonstracao: arquivos disjuntos; nenhuma das duas instala dependência se `@playwright/test` já estiver no lockfile; se não estiver, sequencial)
 - Status: pendente
 
@@ -181,7 +181,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Classificação: { complexidade: mecanica, risco: baixo }
 - Classificação da mudança: comportamental
 - Critério de "pronto": no `dist/index.html` existem título, meta descrição, `og:title`, `og:description`, `og:image` absoluto e `lang="pt-BR"`; o JSON-LD faz `JSON.parse` sem erro, tem `@type: Organization` e nenhum `Product`/`Offer` (`grep -c '"Product"\|"Offer"' dist/index.html` = 0).
-- Dependências: paginas/pagina-principal
+- Dependências: paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: paralelizável (colisão superficial esperada) (com paginas/formulario-demonstracao e paginas/pagina-obrigado-e-404: só acrescenta no `<head>` do `index.html`)
 - Status: pendente
 
@@ -291,7 +291,30 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Status: pendente
 
 ### Fase: ajustes
-Aberta e vazia. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
+
+#### aprovacao-identidade-visual — Luiz aprova cores, fonte e logotipo
+- Origem: pedido do usuário
+- Descrição: apresentar ao Luiz a identidade visual gerada em fundacao/identidade-visual (paleta, tipografia, logotipo, numa página de amostra ou captura) e aplicar os ajustes pedidos antes de qualquer página ser montada.
+- Rastreável a: agent_context/CHANGELOG.md, entrada de 2026-12-16 "Luiz pede para aprovar o design"
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": textual, porque é uma decisão do Luiz: aprovação registrada no histórico da FICHA.md com a data e os ajustes aplicados.
+- Dependências: fundacao/identidade-visual
+- Execução: sequencial (fundacao/armar-portao-visual e paginas/pagina-principal esperam esta tarefa)
+- Status: pendente
+
+#### aprovacao-design-pagina — Luiz aprova a página montada
+- Origem: pedido do usuário
+- Descrição: depois de paginas/pagina-principal, enviar ao Luiz capturas da página em 390 e 1440 px (e o link local para abrir) e aplicar os ajustes pedidos antes de seguir para formulário, obrigado/404, SEO, 3D interativo e qualidade.
+- Rastreável a: agent_context/CHANGELOG.md, entrada de 2026-12-16 "Luiz pede para aprovar o design"
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": textual, porque é uma decisão do Luiz: aprovação registrada no histórico da FICHA.md com a data e os ajustes aplicados (ajustes de layout viram tarefas de origem pedido do usuário nesta fase).
+- Dependências: paginas/pagina-principal
+- Execução: sequencial (paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema e modelo-3d/visualizador-3d esperam esta tarefa)
+- Status: pendente
+
+Aberta: outras correções e pedidos do Luiz descobertos durante a construção entram aqui. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
 
 ### Fase: documentacao
 
@@ -313,8 +336,10 @@ fundacao/estrutura-projeto
   → em paralelo: fundacao/identidade-visual → fundacao/armar-portao-visual
                  modelo-3d/gerar-modelo-palmilha → modelo-3d/gerar-renders
                  conteudo/copy-paginas → conteudo/revisao-copy
+  → ajustes/aprovacao-identidade-visual        (espera o Luiz: cores, fonte, logotipo)
   → conteudo/aprovacao-copy                      (espera o Luiz: copy + renders)
   → paginas/pagina-principal
+  → ajustes/aprovacao-design-pagina             (espera o Luiz: página montada)
   → em paralelo: paginas/formulario-demonstracao
                  paginas/pagina-obrigado-e-404
                  seo/metadados-e-schema          (colisão superficial no <head>)
