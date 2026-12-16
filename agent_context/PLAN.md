@@ -1,0 +1,330 @@
+# Plano de Implementação — LP Ortopedia (marca fictícia "Plantea")
+
+Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
+
+**Status: aprovado pelo Luiz em 2026-12-16, sem ajustes.**
+
+## Política de git (porte Pequeno, SDD § Porte)
+
+- GitHub Flow: uma branch por tarefa a partir de `main` (`feat/<nome-da-tarefa>`, `fix/…`, `docs/…`, `test/…`, `ci/…`), commits em Conventional Commits, PR obrigatório e squash-merge em `main`, seguido de `git push`. Nunca push forçado.
+- Revisão de um segundo agente antes do merge: opcional no porte Pequeno. **Obrigatória** em tarefa de risco alto (área sensível; aqui, só o pipeline de publicação).
+- Atualizações de `agent_context/` (status das tarefas, ficha) vão no mesmo PR da tarefa.
+- Remoto: `origin` = https://github.com/luizisss/plantea (público). O Pages só é ativado na fase `publicacao`, com aprovação do Luiz.
+
+## Convenções dos comandos
+
+- `<taste>` = `C:/Users/luizs/.claude/skills/design-taste-frontend` (pasta registrada em `agent_context/projeto/SKILLS.md`).
+- `<pagina>` = `dist/index.html` depois de `npm run build` (e `dist/obrigado/index.html`, `dist/404.html` quando indicado).
+- `<kind>` = `product`; `<categoria>` = "palmilha sob medida impressa em 3D"; `<acao>` = "Quero a minha".
+- "Servido em `/plantea/`" = `npm run preview`, que serve o `dist/` no caminho base (porta 4173).
+- Docker: n/a (PRD, execução nativa). Conteúdo editável: n/a (PRD, sem painel). Os dois campos valem para todas as tarefas abaixo e não são repetidos.
+
+## Tarefas
+
+### Fase: fundacao
+
+#### estrutura-projeto — Projeto Vite com as três páginas e a configuração única
+- Origem: planejada
+- Descrição: criar `package.json` (scripts `dev`, `build`, `preview`, `test:unidade`), `vite.config.js` com `base` e entradas HTML vindos de `site.config.js`, o plugin `transformIndexHtml` dos marcadores `%BASE%`, `%SITE_URL%`, `%PORTFOLIO_URL%`, `%TITULO%`, `%DESCRICAO%`, e esqueletos de `index.html`, `obrigado/index.html`, `404.html` (com `lang="pt-BR"`), a estrutura de pastas do SDD e o three.js como dependência.
+- Rastreável a: SDD § Camadas e padrão arquitetural (estrutura de arquivos); D-01, D-02, D-03; Contratos § `site.config.js`
+- Classificação: { complexidade: complexa, risco: baixo } — primeira tarefa da fase; define contrato (`site.config.js` e marcadores) de que outras tarefas dependem
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm ci && npm run build` sem erro gera `dist/index.html`, `dist/obrigado/index.html` e `dist/404.html`; `grep -rE "%[A-Z_]+%" dist` não encontra nada; os `<script>`/`<link>` do `dist/` começam com `/plantea/`; `npm run test:unidade` roda (pode ter zero testes).
+- Dependências: nenhuma
+- Execução: sequencial (cria o lockfile)
+- Status: pendente
+
+#### identidade-visual — Tokens, fonte local e logotipo
+- Origem: planejada
+- Descrição: com a `design-taste-frontend` (sem marca prévia: `node <taste>/scripts/start.mjs deal` e `start.mjs css`), gerar os tokens de cor, tipografia, espaçamento e raio do tema claro (confiança, tecnologia e conforto); baixar a fonte escolhida em `woff2` com subconjunto latino para `public/fontes/` com `preload`, `font-display: swap` e fonte de recuo com `size-adjust`; desenhar o logotipo "Plantea" (texto mais símbolo simples) em SVG.
+- Rastreável a: SDD D-11, D-13; PRD Features 13 e Fluxo de UX (sensação, tema claro)
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": arquivo de tokens em `src/estilos/`; `npm run build && npm run preview` e, na página aberta, nenhuma requisição a domínio externo (conferido pela aba de rede ou por `node <taste>/scripts/shoot.mjs`); o logotipo SVG tem `<title>` com "Plantea".
+- Dependências: fundacao/estrutura-projeto
+- Execução: sequencial (estilos de base compartilhados)
+- Status: pendente
+
+#### armar-portao-visual — Portão visual armado
+- Origem: planejada
+- Descrição: armar o portão da `design-taste-frontend` para a página principal.
+- Rastreável a: SDD § Critérios de aceitação (Acessibilidade, Compatibilidade); fábrica 04a
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": `node <taste>/scripts/gate.mjs --start <pagina> --kind product --category "palmilha sob medida impressa em 3D" --primary "Quero a minha"` na pasta do projeto informa o portão armado.
+- Dependências: fundacao/identidade-visual
+- Execução: sequencial
+- Status: pendente
+
+### Fase: modelo-3d
+
+#### gerar-modelo-palmilha — Geometria paramétrica das três camadas
+- Origem: planejada
+- Descrição: em `src/3d/modelo/` (funções puras, sem DOM), gerar o contorno da palmilha (tamanho 42, cerca de 270 mm), a superfície em grade paramétrica com arco plantar do lado de dentro, concha do calcanhar e espessura de 3 mm na frente a 6 mm no calcanhar, e as três malhas empilhadas (`base` 1,5→3,5 mm, `amortecimento` 1,0→2,0 mm, `cobertura` 0,5 mm) com âncoras dos rótulos; `criarPalmilha()` e `espessuraEm()` conforme o contrato; testes de unidade com `node --test`.
+- Rastreável a: SDD D-04; Contratos § Módulo do modelo; Critério F2
+- Classificação: { complexidade: complexa, risco: baixo } — primeira tarefa da fase; define contrato de que outras tarefas dependem; resolve ponto de decisão arquitetural (D-04)
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run test:unidade` passa com testes que confirmam: três malhas nomeadas `base`, `amortecimento`, `cobertura` nesta ordem; espessura somada 6 mm ± 0,2 em u=0 e 3 mm ± 0,2 em u=0,8; no meio do pé, ponto do lado de dentro mais alto que o do lado de fora; no calcanhar, borda mais alta que o centro; nenhuma camada atravessa a de baixo (amostragem em grade); total de triângulos ≤ 60 000.
+- Dependências: fundacao/estrutura-projeto
+- Execução: paralelizável (com fundacao/identidade-visual e conteudo/copy-paginas: arquivos disjuntos, nenhuma instala dependência)
+- Status: pendente
+
+#### gerar-renders — Script de renders e a primeira série de imagens
+- Origem: planejada
+- Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que monta o mesmo modelo no Chrome via Playwright e salva com sharp em `public/renders/`: topo; quatro estágios da vista explodida (abertura 0, 1/3, 2/3, 1); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630.
+- Rastreável a: SDD D-10; Critério F14
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run renders` termina sem erro e gera todos os arquivos da lista (o script falha se faltar algum); cada WebP de 1200 px tem até 150 KB; os renders de detalhe e a vista explodida são mostrados ao Luiz na tarefa conteudo/aprovacao-copy.
+- Dependências: modelo-3d/gerar-modelo-palmilha
+- Execução: sequencial (instala Playwright e sharp: lockfile)
+- Status: pendente
+
+#### visualizador-3d — Cena, gesto, vista explodida e recuo para o modo sem 3D
+- Origem: planejada
+- Descrição: em `src/3d/cena/` e `src/js/carregar-3d.js` e `src/js/rolagem.js`: renderizador num único canvas em palco `sticky` (densidade máxima 2, uma luz direcional e uma de ambiente, sem sombra em tempo real); gesto conforme D-06 (toque só na horizontal com `touch-action: pan-y`, mouse sem roda, botões Aproximar/Afastar/Voltar, teclado); abertura da vista explodida pela rolagem e rótulos projetados a partir da lista do HTML; carregamento depois do `load` em tempo ocioso; condições do modo sem 3D (D-08), inclusive a média abaixo de 40 fps; movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`.
+- Rastreável a: SDD D-05, D-06, D-07, D-08, D-09; Contratos § Módulo da cena e § Estados no `<html>`; Critérios F1, F3, Celular sem prender rolagem, Modo sem 3D, Movimento reduzido
+- Classificação: { complexidade: complexa, risco: baixo } — toca três ou mais módulos do SDD (cena, comportamento, apresentação); resolve pontos de decisão arquitetural (D-05, D-06, D-08)
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run build && npm run preview`, e `npx playwright test testes/e2e/visualizador.spec.js` passa, verificando pela perspectiva do visitante: o pedaço do 3D só é requisitado depois do `load`; `html.com-3d` após o primeiro quadro; em 390 px com toque emulado, arrasto vertical sobre o canvas rola a página e arrasto horizontal gira sem rolar; abertura crescente em três posições ao rolar para baixo e decrescente ao voltar; com WebGL desligado, `html.sem-3d` e a sequência de renders visível; com `reducedMotion: 'reduce'`, vista aberta com rótulos sem rolar; console sem erro.
+- Dependências: modelo-3d/gerar-modelo-palmilha, paginas/pagina-principal
+- Execução: sequencial
+- Status: pendente
+
+#### medidor-quadros — Comando de medição dos 60 fps
+- Origem: planejada
+- Descrição: `scripts/medir-quadros.mjs` (`npm run medir:quadros`) conforme D-14: Chrome com janela e GPU, celular 390×844 densidade 3, CPU 4× mais lenta, trechos topo (gesto horizontal simulado) e vista explodida (rolagem ida e volta), 2 s de aquecimento e 5 s de medição cada, mediana e percentil 95 dos intervalos de `requestAnimationFrame`, resultado em `shots/quadros-AAAA-MM-DD.json`, saída diferente de zero se reprovar ou se a página cair no modo sem 3D.
+- Rastreável a: SDD D-14; Critério 60 fps
+- Classificação: { complexidade: moderada, risco: medio } — uma medição errada dá aprovação com aparência de certa; o script precisa reprovar de propósito numa página com laço artificialmente lento (teste do próprio medidor)
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run medir:quadros` roda contra o build servido em `/plantea/` e imprime os dois trechos com mediana e p95; com `?lento` (atraso artificial no laço, só para teste) o comando sai com código diferente de zero.
+- Dependências: modelo-3d/visualizador-3d
+- Execução: sequencial
+- Status: pendente
+
+### Fase: conteudo
+
+#### copy-paginas — Texto das três páginas
+- Origem: planejada
+- Descrição: com a skill `copywriting` (diagnóstico antes de escrever) e `.agents/product-marketing.md`, escrever em `agent_context/projeto/COPY.md`, por seção: topo (com o aviso de portfólio), camadas e rótulos, para quem é, mapa de apoio, como funciona, bloco do produto (especificações exatamente como aprovadas, marcadas como fictícias), perguntas frequentes (preço, "funciona?", "preciso de receita?" com a resposta neutra, escaneamento), chamada final, formulário (rótulos, aviso de dados, mensagens de erro), rodapé, obrigado, 404, título e meta descrição, e a descrição em texto do modelo 3D.
+- Rastreável a: SDD § Critérios F1, F3–F12, F15, Nicho de saúde; Contratos § Formulário (mensagens)
+- Classificação: { complexidade: moderada, risco: medio } — texto de saúde que escorrega para promessa parece certo e não é; checado contra a lista de expressões proibidas
+- Classificação da mudança: cosmética
+- Critério de "pronto": `COPY.md` completo para todas as seções listadas; nenhuma afirmação sem origem no briefing ou no PRD; nenhuma das expressões proibidas do SDD (`grep -inE "cur(a|ar)|tratar|eliminar a dor|aprovado por médicos|garantia de resultado|antes e depois|últimas unidades|depoimento" agent_context/projeto/COPY.md` sem achado fora de citação da própria regra); `[[PREENCHER]]` só onde faltou dado.
+- Dependências: nenhuma
+- Execução: paralelizável (só escreve `COPY.md`)
+- Status: pendente
+
+#### revisao-copy — Revisão do texto
+- Origem: planejada
+- Descrição: revisar todo o `COPY.md` com a skill `copy-editing`.
+- Rastreável a: SDD § Critérios (Nicho de saúde); fábrica 04a
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": lista de mudanças registrada no fim do `COPY.md`; a busca de expressões proibidas da tarefa anterior continua sem achado.
+- Dependências: conteudo/copy-paginas
+- Execução: sequencial
+- Status: pendente
+
+#### aprovacao-copy — Aprovação do texto e dos renders pelo Luiz
+- Origem: planejada
+- Descrição: apresentar ao Luiz a copy revisada e os renders (detalhes do arco e do calcanhar, vista explodida). É a única tarefa que espera resposta.
+- Rastreável a: PRD § Premissas (Conteúdo: textos aprovados antes do visual); SDD § Riscos (relevo artificial)
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": textual, porque é uma decisão do Luiz e não há comando aplicável: aprovação registrada no `COPY.md` com a data e os ajustes pedidos aplicados.
+- Dependências: conteudo/revisao-copy, modelo-3d/gerar-renders
+- Execução: sequencial
+- Status: pendente
+
+### Fase: paginas
+
+#### pagina-principal — Todas as seções da página, completa sem 3D
+- Origem: planejada
+- Descrição: com a `design-taste-frontend` e o texto aprovado do `COPY.md` sem mudar uma palavra, montar o `index.html` e os estilos: topo com a imagem estática do topo (`srcset`, `fetchpriority="high"`, dimensões) e o espaço do palco 3D; seção das camadas com a lista `<ol>` dos rótulos e a sequência de renders; para quem é com SVG próprio; mapa de apoio em SVG com três zonas; como funciona; bloco do produto; perguntas frequentes acessíveis por teclado; chamada final; marcação do formulário (`#pedido`, campos sem `name`, `action="%BASE%obrigado/"`, aviso antes do botão); rodapé com aviso e `%PORTFOLIO_URL%`. Todos os botões "Quero a minha" apontam para `#pedido`.
+- Rastreável a: SDD D-07 (imagem), D-11, D-12 (marcação); Contratos § Formulário, § Rótulos; Critérios F1, F4–F9, F12, F14, Ação única
+- Classificação: { complexidade: complexa, risco: baixo } — primeira tarefa da fase (estabelece o padrão das outras páginas)
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run build`; `node <taste>/scripts/consistency.mjs dist/index.html --widths 1440,1024,820,768,390 --page product --category "palmilha sob medida impressa em 3D" --primary "Quero a minha"` sem FAIL; `node <taste>/scripts/copy-lint.mjs dist/index.html --kind product` sem erro; no navegador a 390×844, `h1`, botão e aviso de portfólio visíveis sem rolar.
+- Dependências: fundacao/armar-portao-visual, conteudo/aprovacao-copy, modelo-3d/gerar-renders
+- Execução: sequencial
+- Status: pendente
+
+#### formulario-demonstracao — Validação e envio que não envia nada
+- Origem: planejada
+- Descrição: `src/js/formulario.js` com `validarPedido()` pura (contrato do SDD), `novalidate` quando o JS roda, mensagens em texto ligadas por `aria-describedby`, foco no primeiro erro, e `location.assign` para `obrigado/` no envio válido; testes de unidade da validação.
+- Rastreável a: SDD D-12; Contratos § Formulário; Critério F10
+- Classificação: { complexidade: moderada, risco: medio } — vazamento de dado teria aparência de formulário funcionando; verificado por monitoramento de rede
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run test:unidade` passa com casos de cada regra do contrato; `npx playwright test testes/e2e/formulario.spec.js` passa pela perspectiva do visitante: envio vazio mostra os quatro erros em texto e não navega; e-mail inválido mostra o erro do e-mail; envio válido abre `/plantea/obrigado/` sem `?` na URL e sem nenhuma requisição além de arquivos do próprio site; com JavaScript desligado, envio válido chega a `/plantea/obrigado/` sem dado na URL.
+- Dependências: paginas/pagina-principal
+- Execução: sequencial (toca `index.html` e instala `@playwright/test` se ainda não estiver)
+- Status: pendente
+
+#### pagina-obrigado-e-404 — Página de obrigado e página 404
+- Origem: planejada
+- Descrição: `obrigado/index.html` (confirmação, aviso de fictício, link de volta) e `404.html` (mesmo visual, links e arquivos absolutos com `/plantea/`), ambas com `noindex`.
+- Rastreável a: SDD D-02 (404), D-16 (`noindex`); Critérios F11, F15
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run build && npm run preview`; `consistency.mjs` sem FAIL nas duas páginas em 1440 e 390; abrir `http://localhost:4173/plantea/nao-existe` mostra a 404 com estilos e o link leva a `/plantea/`.
+- Dependências: paginas/pagina-principal
+- Execução: paralelizável (com paginas/formulario-demonstracao: arquivos disjuntos; nenhuma das duas instala dependência se `@playwright/test` já estiver no lockfile; se não estiver, sequencial)
+- Status: pendente
+
+### Fase: seo
+
+#### metadados-e-schema — Título, descrição, Open Graph e Organization
+- Origem: planejada
+- Descrição: em `index.html`, `<title>`, meta descrição, Open Graph com `og.jpg` em endereço absoluto (`%SITE_URL%renders/og.jpg`), `og:type`, e JSON-LD `Organization` (nome, `url`, `logo`, `description` dizendo que é marca fictícia de portfólio), com a skill `schema`; sem `Product`, `Offer` nem `FAQPage`.
+- Rastreável a: SDD D-16; Critério SEO
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": no `dist/index.html` existem título, meta descrição, `og:title`, `og:description`, `og:image` absoluto e `lang="pt-BR"`; o JSON-LD faz `JSON.parse` sem erro, tem `@type: Organization` e nenhum `Product`/`Offer` (`grep -c '"Product"\|"Offer"' dist/index.html` = 0).
+- Dependências: paginas/pagina-principal
+- Execução: paralelizável (colisão superficial esperada) (com paginas/formulario-demonstracao e paginas/pagina-obrigado-e-404: só acrescenta no `<head>` do `index.html`)
+- Status: pendente
+
+### Fase: qualidade
+
+Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
+
+#### testes-ponta-a-ponta — Suíte completa do fluxo
+- Origem: planejada
+- Descrição: completar a suíte Playwright (`npm test`) contra o build servido em `/plantea/`, em Chromium, Firefox e WebKit: fluxo do topo ao obrigado em 390 e 1440; todos os botões levam a `#pedido`; varredura de todos os links e arquivos das três páginas sem 404; sem rolagem lateral em 390, 768, 1024 e 1440; console sem erro; `href` do portfólio igual ao de `site.config.js`; aviso de portfólio no topo, junto ao formulário e no rodapé; 3D bloqueado com a página completa; nenhum `%…%` no `dist/`.
+- Rastreável a: SDD D-17; Critérios F10–F12, F15, Ação única, Modo sem 3D, Compatibilidade, Caminho base
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run build && npm test` passa nos três navegadores; relatório em `qa/ponta-a-ponta.md`.
+- Dependências: modelo-3d/visualizador-3d, paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema
+- Execução: sequencial (instala os navegadores do Playwright)
+- Status: pendente
+
+#### portao-acessibilidade — WCAG 2.2 AA nos pontos essenciais
+- Origem: planejada
+- Descrição: axe (via `@axe-core/playwright`) nas três páginas, mais conferência de teclado (foco visível, visualizador, botões de zoom, FAQ, formulário), um `h1`, títulos em ordem, descrição em texto do canvas, rótulos das camadas em texto, com a skill `accessibility`.
+- Rastreável a: SDD § Critério Acessibilidade; PRD § Acessibilidade
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npx playwright test testes/e2e/acessibilidade.spec.js` sem violação A ou AA; relatório `qa/acessibilidade.md` com a lista de teclado conferida.
+- Dependências: qualidade/testes-ponta-a-ponta
+- Execução: sequencial (instala `@axe-core/playwright`: lockfile)
+- Status: pendente
+
+#### portao-desempenho — Lighthouse e 60 fps
+- Origem: planejada
+- Descrição: `npm run lighthouse` (perfil celular, 3 rodadas, mediana) contra o build servido em `/plantea/`; `npm run medir:quadros`; pedir ao Luiz a conferência no celular dele com `?quadros`, com as skills `performance` e `core-web-vitals`.
+- Rastreável a: SDD D-14, D-17; Critérios Desempenho e 60 fps
+- Classificação: { complexidade: moderada, risco: medio } — números de laboratório podem passar e o celular real não; por isso a conferência em aparelho real entra no relatório
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run lighthouse` com performance ≥ 90, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms e a imagem estática do topo como elemento de LCP; `npm run medir:quadros` aprova os dois trechos; relatório `qa/desempenho.md` com os números e o resultado do celular do Luiz (ou a anotação de que ele não conferiu).
+- Dependências: qualidade/testes-ponta-a-ponta, modelo-3d/medidor-quadros
+- Execução: sequencial (instala Lighthouse: lockfile; ocupa a porta 4173)
+- Status: pendente
+
+#### portao-visual-copy-e-nicho — Visual, copy, nicho de saúde e SEO
+- Origem: planejada
+- Descrição: `consistency.mjs` nas três páginas e quatro larguras; copy na página idêntica ao `COPY.md` aprovado; `copy-lint.mjs`; checklist do nicho de saúde (`08-lgpd-e-nichos.md`) e busca das expressões proibidas no HTML final; conferência de SEO (metadados, OG ao colar o link, JSON-LD), com as skills `seo-audit` e `web-design-guidelines`.
+- Rastreável a: SDD § Critérios Nicho de saúde, SEO, Compatibilidade; PRD § Regras do nicho
+- Classificação: { complexidade: moderada, risco: medio } — afirmação de saúde indevida passa despercebida numa página bonita
+- Classificação da mudança: comportamental
+- Critério de "pronto": `consistency.mjs` sem FAIL em 1440, 1024, 768 e 390 nas três páginas; `copy-lint.mjs` sem erro; `grep -inE "cur(a|ar)|tratar|eliminar a dor|aprovado por médicos|garantia de resultado|antes e depois|últimas unidades|depoimento" dist/index.html dist/obrigado/index.html dist/404.html` sem achado; relatórios `qa/visual.md`, `qa/copy-e-nicho.md`, `qa/seo.md`.
+- Dependências: qualidade/testes-ponta-a-ponta
+- Execução: paralelizável (com qualidade/portao-acessibilidade: só leitura do `dist/` e relatórios próprios; usa porta própria do `consistency.mjs`)
+- Status: pendente
+
+#### auditoria-dependencias — Dependências e segredos
+- Origem: planejada
+- Descrição: `npm audit` das dependências de produção e verificação de segredo no repositório, com as skills `dependencias-projeto` e `segredo-em-diff`.
+- Rastreável a: SDD § Critério Manutenção
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm audit --omit=dev --audit-level=high` sai com código 0; nenhum segredo encontrado; relatório `qa/dependencias.md`.
+- Dependências: qualidade/testes-ponta-a-ponta
+- Execução: paralelizável (só leitura)
+- Status: pendente
+
+#### portao-final — Portão da design-taste-frontend
+- Origem: planejada
+- Descrição: rodar o portão visual final até passar (no máximo três rodadas; o que sobrar vai para o relatório com o motivo) e escrever o relatório final de qualidade.
+- Rastreável a: SDD § Critérios de aceitação (todos); fábrica 06
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `node <taste>/scripts/gate.mjs dist/index.html` termina com `GATE: PASS`; `qa/RELATORIO.md` com o resultado de cada portão.
+- Dependências: qualidade/portao-acessibilidade, qualidade/portao-desempenho, qualidade/portao-visual-copy-e-nicho, qualidade/auditoria-dependencias
+- Execução: sequencial
+- Status: pendente
+
+### Fase: publicacao
+
+#### workflow-pages — Publicação pelo GitHub Actions
+- Origem: planejada
+- Descrição: `.github/workflows/pages.yml` que, em push na `main`, roda `npm ci` e `npm run build` e publica `dist/` com as ações oficiais do GitHub Pages, com permissões mínimas (`contents: read`, `pages: write`, `id-token: write`). O Pages continua desligado.
+- Rastreável a: SDD D-15
+- Classificação: { complexidade: moderada, risco: alto } — pipeline de publicação: dispara o gate de alteração sensível, e o PR tem revisão obrigatória antes do merge
+- Classificação da mudança: comportamental
+- Critério de "pronto": `alteracao-sensivel` rodada sobre o diff e achados tratados; o workflow passa no `actionlint` (ou, sem ele, na validação de sintaxe do próprio GitHub ao abrir o PR); a execução no PR ou na `main` falha só na etapa de publicação, porque o Pages ainda está desligado, com build verde.
+- Dependências: qualidade/portao-final
+- Execução: sequencial
+- Status: pendente
+
+#### aprovacao-publicacao — "Pode publicar" do Luiz
+- Origem: planejada
+- Descrição: apresentar o relatório de qualidade e pedir a autorização para ativar o GitHub Pages.
+- Rastreável a: PRD § Premissas (Hospedagem: ativação com aprovação do Luiz)
+- Classificação: { complexidade: mecanica, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": textual, porque é uma decisão do Luiz: "pode publicar" registrado no histórico da `FICHA.md` com a data.
+- Dependências: publicacao/workflow-pages
+- Execução: sequencial
+- Status: pendente
+
+#### ativar-pages-e-conferir — Pages ligado e site conferido no ar
+- Origem: planejada
+- Descrição: ativar o GitHub Pages do repositório com origem no GitHub Actions (`gh api`), rodar o workflow e conferir o site publicado.
+- Rastreável a: SDD D-15; Critérios Caminho base, SEO
+- Classificação: { complexidade: moderada, risco: alto } — muda a configuração pública do repositório (pipeline); feito só depois da aprovação
+- Classificação da mudança: comportamental
+- Critério de "pronto": `https://luizisss.github.io/plantea/` abre com HTTPS; `npm test` com `BASE_URL=https://luizisss.github.io/plantea/` passa a varredura de links e o fluxo do formulário; `https://luizisss.github.io/plantea/nao-existe` mostra a 404 com estilos; a imagem do Open Graph aparece ao colar o link (conferência do Luiz).
+- Dependências: publicacao/aprovacao-publicacao
+- Execução: sequencial
+- Status: pendente
+
+### Fase: ajustes
+Aberta e vazia. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
+
+### Fase: documentacao
+
+#### escrever-documentacao-tecnica — Documentação técnica do projeto
+- Origem: planejada
+- Descrição: passada única de `README.md` na raiz, escrito contra o estado real do projeto (agente `documentador`, skill `documentacao-tecnica`): objetivo e aviso de portfólio, stack, como rodar (`npm ci`, `dev`, `build`, `preview`, `test`, `renders`, `medir:quadros`, `lighthouse`), onde trocar o link do portfólio e o caminho base, e a publicação. Sem `/docs/RODAR_SEM_DOCKER.md` (projeto sem Docker).
+- Rastreável a: SDD § Stack e Decisões técnicas; PRD § Objetivo, Critério Manutenção (build com um comando documentado no README) e decisão nativa
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: cosmética
+- Critério de "pronto": README dentro do teto fixo da skill `documentacao-tecnica` (objetivo, stack, como rodar, saiba mais), e todo comando documentado confirmado no projeto real (`npm ci && npm run build` a partir de um clone limpo).
+- Dependências: todas as tarefas de todas as outras fases
+- Execução: sequencial
+- Status: pendente
+
+## Ordem de execução
+
+```
+fundacao/estrutura-projeto
+  → em paralelo: fundacao/identidade-visual → fundacao/armar-portao-visual
+                 modelo-3d/gerar-modelo-palmilha → modelo-3d/gerar-renders
+                 conteudo/copy-paginas → conteudo/revisao-copy
+  → conteudo/aprovacao-copy                      (espera o Luiz: copy + renders)
+  → paginas/pagina-principal
+  → em paralelo: paginas/formulario-demonstracao
+                 paginas/pagina-obrigado-e-404
+                 seo/metadados-e-schema          (colisão superficial no <head>)
+     e modelo-3d/visualizador-3d → modelo-3d/medidor-quadros
+  → qualidade/testes-ponta-a-ponta
+  → em paralelo: qualidade/portao-acessibilidade, qualidade/portao-visual-copy-e-nicho, qualidade/auditoria-dependencias
+     e qualidade/portao-desempenho
+  → qualidade/portao-final
+  → publicacao/workflow-pages → publicacao/aprovacao-publicacao (espera o Luiz) → publicacao/ativar-pages-e-conferir
+  → documentacao/escrever-documentacao-tecnica
+```
+
+Na prática, tarefas que instalam dependência (lockfile) ou que sobem o servidor de teste na mesma porta rodam uma de cada vez, mesmo onde o diagrama mostra ramos paralelos. O plano não tem a fase `entrega` da fábrica (manual do cliente, vídeo, revisão pós-lançamento): o SDD não pede, porque o projeto é de portfólio e o mantenedor é o próprio Luiz.

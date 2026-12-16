@@ -3,10 +3,10 @@
 - Projeto: LP Ortopedia (landing page da Plantea, palmilha sob medida fictícia; portfólio e estudo)
 - Família: Site (sufixo dos arquivos: a)
 - Partes de outras famílias (projeto misto): nenhuma
-- Etapa atual: 4. Plano (em andamento)
-- Última etapa concluída: 3. SDD (2026-12-16, aprovado sem ajustes)
-- Fase do plano em andamento (Etapa 5): nenhuma
-- Próximo passo: Etapa 4 (Plano): agent_context/PLAN.md derivado do SDD aprovado. SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh do orquestrador não roda aqui (falta Python); a retomada lê a ficha e os documentos direto
+- Etapa atual: 5. Construção (em andamento)
+- Última etapa concluída: 4. Plano (2026-12-16, aprovado sem ajustes)
+- Fase do plano em andamento (Etapa 5): fundacao
+- Próximo passo: Luiz aprova (ou ajusta) agent_context/PLAN.md; aprovado, commit e push da Etapa 4 e início da Etapa 5 (Construção) por fundacao/estrutura-projeto. SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh do orquestrador não roda aqui (falta Python); a retomada lê a ficha e os documentos direto
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 
@@ -16,7 +16,6 @@
 |---|---|
 | 1. Briefing | 01-questionario.md, 01a-modulo-sites.md, 02-tipos-de-projeto.md, 02a-*.md |
 | 2. PRD | 03-documentos.md (seção PRD) |
-| 3. SDD | 2026-12-16 | Aprovado sem ajustes ("ok") |
 | 3. SDD | 03-documentos.md (seção SDD), 02a-*.md |
 | 4. Plano | 04-plano.md, 04a-*.md |
 | 5. Construção | 05-construcao.md, 05a-*.md |
@@ -31,3 +30,5 @@ Projeto misto: acrescente nas linhas os arquivos com o sufixo das outras partes.
 |---|---|---|
 | 1. Briefing | 2026-12-16 | Briefing completo enviado pelo Luiz; pediu para seguir à Etapa 2 |
 | 2. PRD | 2026-12-16 | Aprovado com ajustes (marca Plantea; ver agent_context/CHANGELOG.md) |
+| 3. SDD | 2026-12-16 | Aprovado sem ajustes ("ok") |
+| 4. Plano | 2026-12-16 | Aprovado sem ajustes ("Aprovado") |
