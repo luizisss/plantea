@@ -3,10 +3,10 @@
 - Projeto: LP Ortopedia (landing page da Plantea, palmilha sob medida fictícia; portfólio e estudo)
 - Família: Site (sufixo dos arquivos: a)
 - Partes de outras famílias (projeto misto): nenhuma
-- Etapa atual: 3. SDD (não iniciada; abrir em sessão nova)
-- Última etapa concluída: 2. PRD (2026-12-16, aprovado com ajustes)
+- Etapa atual: 4. Plano (em andamento)
+- Última etapa concluída: 3. SDD (2026-12-16, aprovado sem ajustes)
 - Fase do plano em andamento (Etapa 5): nenhuma
-- Próximo passo: em sessão nova, Etapa 3 (SDD): definir tecnologia, caminho base /plantea/, link do portfólio em um único ponto e o método de medição dos 60 fps. Primeiro envio feito em 2026-12-16 (commit 6872524); SKILLS.md e metricas.jsonl ficam só no computador (.gitignore)
+- Próximo passo: Etapa 4 (Plano): agent_context/PLAN.md derivado do SDD aprovado. SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh do orquestrador não roda aqui (falta Python); a retomada lê a ficha e os documentos direto
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 
@@ -16,6 +16,7 @@
 |---|---|
 | 1. Briefing | 01-questionario.md, 01a-modulo-sites.md, 02-tipos-de-projeto.md, 02a-*.md |
 | 2. PRD | 03-documentos.md (seção PRD) |
+| 3. SDD | 2026-12-16 | Aprovado sem ajustes ("ok") |
 | 3. SDD | 03-documentos.md (seção SDD), 02a-*.md |
 | 4. Plano | 04-plano.md, 04a-*.md |
 | 5. Construção | 05-construcao.md, 05a-*.md |

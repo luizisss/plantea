@@ -1,0 +1,286 @@
+# SDD — LP Ortopedia (marca fictícia "Plantea")
+
+> Derivado de `agent_context/PRD.md` (aprovado em 2026-12-16, com ajustes). Cada decisão cita a linha do PRD que a motiva.
+> **Status: aprovado pelo Luiz em 2026-12-16, sem ajustes.**
+
+## Linguagem ubíqua
+
+| Termo | Definição |
+|---|---|
+| Palmilha | O produto fictício Plantea: palmilha sob medida, feita a partir do escaneamento do pé pelo celular, modelada e impressa em 3D. |
+| Camada | Uma das três partes do modelo, de baixo para cima: **base** (TPU impresso em 3D, com arco e concha do calcanhar), **amortecimento** (espuma de EVA) e **cobertura** (tecido respirável). No código: `base`, `amortecimento`, `cobertura`. |
+| Relevo | A forma real da palmilha: **arco plantar** (elevação do lado de dentro, no meio do pé), **concha do calcanhar** (borda levantada em volta do calcanhar) e **espessura variável** (3 mm na frente, 6 mm no calcanhar). |
+| Modelo | A geometria da palmilha gerada em código (three.js), com as três camadas. Uma só fonte para o 3D interativo e para os renders. |
+| Visualizador | O 3D interativo do topo: girar e aproximar o modelo. |
+| Vista explodida | O estado em que as camadas se afastam umas das outras, cada uma com o seu rótulo. Controlada pela **abertura**, um número de 0 (fechada) a 1 (aberta) que vem da rolagem. |
+| Rótulo | O nome e o papel de uma camada, mostrado junto dela na vista explodida e também presente como texto comum na página. |
+| Render | Imagem estática (WebP) do modelo, gerada por script a partir do mesmo código do modelo. Não há fotos de banco. |
+| Imagem estática do topo | O render que abre a página no topo; é o LCP e o substituto do 3D quando ele não roda. |
+| Modo sem 3D | Estado da página quando não há WebGL, o aparelho é fraco, o 3D falha ou cai abaixo do mínimo de quadros: ficam os renders e os rótulos em texto. |
+| Movimento reduzido | Preferência `prefers-reduced-motion: reduce` do sistema: sem animação contínua, vista explodida já aberta. |
+| Mapa de apoio | Desenho do pé visto de cima com as três zonas onde a palmilha dá apoio: **arco**, **calcanhar** e **antepé**. Nunca é mapa de dor. |
+| Pedido de demonstração | O envio do formulário: valida no navegador e leva à página de obrigado, sem enviar nem guardar dado. |
+| Aviso de portfólio | O texto que diz que marca e produto são fictícios. Aparece em três lugares: topo, junto ao formulário e rodapé. |
+| Caminho base | `/plantea/`, o prefixo de todos os links e arquivos no GitHub Pages. |
+
+## Porte do projeto
+
+**Pequeno.** Sinal do PRD: é uma landing page de uma página só, mais página de obrigado e 404 (Features 1–15), sem integração externa (o formulário não envia nada, "Fora de escopo"), sem painel, sem dados, custo R$ 0 e mantida só pelo Luiz. A tabela de porte da fábrica classifica landing page como Pequeno. A complexidade real está concentrada num único ponto, o 3D, e isso é tratado como risco técnico (abaixo), não como motivo para subir o porte.
+
+## Camadas e padrão arquitetural
+
+**Stack** (só a versão major; a exata fica no `package-lock.json`):
+- HTML, CSS e JavaScript (módulos ES), sem framework de interface.
+- **three.js** (0.x, série atual) para o modelo e o visualizador.
+- **Vite 8** para servidor de desenvolvimento e build estático de várias páginas, com `base: '/plantea/'`.
+- Ferramentas de desenvolvimento (nunca vão para o site publicado): **Playwright** (testes de ponta a ponta, geração dos renders e medição de quadros), **sharp** (conversão dos renders para WebP), **Lighthouse** (medição de desempenho).
+- Node.js 22 ou mais (a máquina tem 24).
+
+**Padrão: MVC leve, em camadas lógicas (layers) num só processo, o navegador.** Justificativa: porte Pequeno e um só consumidor (o visitante), como manda a regra de proporcionalidade. Não há tiers: tudo é arquivo estático servido pelo GitHub Pages.
+
+| Camada | O que faz | Pasta |
+|---|---|---|
+| Apresentação (visão) | HTML semântico das três páginas, CSS, SVGs do logotipo, do mapa de apoio e das ilustrações. Todo o conteúdo e os rótulos estão no HTML: a página é completa sem JavaScript e sem 3D. | `index.html`, `obrigado/index.html`, `404.html`, `src/estilos/`, `public/` |
+| Comportamento (controladores) | Liga a página ao estado: escolhe entre 3D e modo sem 3D, transforma a rolagem em abertura, trata o gesto no visualizador, valida o formulário, revela seções. Sem regra de negócio além da validação do formulário. | `src/js/` |
+| Cena 3D (visão 3D) | Renderizador, câmera, luzes, laço de quadros, projeção dos rótulos sobre o canvas, medição de quadros. | `src/3d/cena/` |
+| Modelo | Funções puras que geram a geometria das camadas a partir dos parâmetros da palmilha (comprimento, largura, espessuras, arco, concha). Não conhecem DOM, câmera nem rolagem. | `src/3d/modelo/` |
+| Configuração | Valores do site num único arquivo: caminho base, link do portfólio, título, descrição. | `site.config.js` |
+
+**Regra de dependência:** cada camada só importa as de baixo (Apresentação ← Comportamento ← Cena 3D ← Modelo; Configuração pode ser lida por todas e pelo build). O Modelo nunca importa a Cena nem o DOM, o que permite ao script de renders usar exatamente o mesmo modelo. Isolamento **flexível**: o Comportamento pode chamar o Modelo direto (por exemplo, para os pontos de ancoragem dos rótulos). É a mesma regra do DIP da skill `clean-code`.
+
+**Estrutura de arquivos prevista:**
+
+```
+index.html                 topo, camadas, para quem é, mapa, como funciona, produto, FAQ, chamada, formulário, rodapé
+obrigado/index.html        página de obrigado
+404.html                   página 404 (links absolutos com /plantea/)
+site.config.js             caminho base, link do portfólio, título, descrição
+vite.config.js             base, entradas HTML, plugin que injeta site.config.js no HTML
+src/estilos/               tokens, base, seções
+src/js/                    principal.js, formulario.js, carregar-3d.js, rolagem.js
+src/3d/modelo/             parametros.js, contorno.js, superficie.js, camadas.js
+src/3d/cena/               visualizador.js, controles.js, rotulos.js, quadros.js
+public/renders/            WebP gerados por script (versionados no repositório)
+public/fontes/             fonte local (woff2)
+scripts/renders.mjs        gera os renders a partir do modelo
+scripts/medir-quadros.mjs  medição dos 60 fps
+testes/                    testes Playwright de ponta a ponta
+.github/workflows/         publicação no GitHub Pages (só ativada na Etapa 7)
+```
+
+Um só ponto de entrada: o site é uma aplicação só, então a declaração de entrada única para várias aplicações não se aplica.
+
+## Diagrama de arquitetura
+
+Dispensado: porte Pequeno, site sem painel e sem serviço externo em tempo de execução. A tabela de camadas acima já mostra tudo o que um diagrama de contexto mostraria (visitante → GitHub Pages → arquivos estáticos).
+
+## Decisões técnicas e trade-offs
+
+**D-01 — HTML, CSS e JS estáticos com Vite, sem framework de interface.**
+Escolhido: Vite com várias entradas HTML (`index.html`, `obrigado/index.html`, `404.html`). Alternativas: HTML puro sem build, a partir do `starter.html` da `design-taste-frontend` (o padrão da fábrica para página única); Astro. Por quê: o PRD exige "build reproduzível com um comando" e o three.js precisa ser empacotado e dividido (o 3D entra depois, num pedaço separado; Feature 1, Requerimento de desempenho). HTML puro obrigaria a carregar o three.js inteiro de uma CDN ou copiar arquivos à mão. Astro traria componentes que três páginas não justificam. Custo: uma dependência de build. O `starter.html` da `design-taste-frontend` continua sendo o ponto de partida do HTML e do CSS.
+
+**D-02 — Caminho base `/plantea/` em um ponto só.**
+`site.config.js` exporta `base: '/plantea/'`; o `vite.config.js` usa esse valor como `base`. Links internos no HTML usam caminho relativo ou `%BASE%` substituído no build. Exceção: a `404.html` é servida pelo GitHub Pages em qualquer endereço, então todos os links e arquivos dela são absolutos com `/plantea/`. Um teste percorre todos os links e arquivos das três páginas no build servido em `/plantea/` e falha em qualquer 404 (PRD, Critério de funcionalidade).
+
+**D-03 — Link do portfólio em um ponto só.**
+`site.config.js` exporta `portfolioUrl: 'https://github.com/luizisss'`. Um plugin de poucas linhas no `vite.config.js` (gancho `transformIndexHtml`) troca `%PORTFOLIO_URL%`, `%BASE%`, `%TITULO%` e `%DESCRICAO%` no HTML. Alternativa: variáveis `.env`, descartada porque `.env*` está no `.gitignore` e o valor precisa estar no repositório. Trocar o link = editar uma linha.
+
+**D-04 — Modelo gerado em código por superfície paramétrica, não por contorno extrudado.**
+O PRD (Feature 2) e o briefing (M1) dizem que o contorno extrudado não basta. Cada camada é uma malha montada numa grade paramétrica: `u` ao longo do comprimento (do calcanhar à ponta) e `v` na largura (de dentro para fora), mapeada para dentro do contorno da palmilha. Uma função de altura dá o relevo (arco no lado de dentro, concha no calcanhar) e uma função de espessura dá 3 mm na frente e 6 mm no calcanhar. Cada camada = superfície de cima + superfície de baixo + parede lateral, empilhada sobre a de baixo, então as três acompanham a mesma curva. Unidade: 1 = 1 mm; tamanho de referência 42 (cerca de 270 mm).
+Espessura por camada (soma 3 mm na frente e 6 mm no calcanhar): base 1,5 → 3,5 mm; amortecimento 1,0 → 2,0 mm; cobertura 0,5 mm constante.
+Alternativas: modelo pronto em glTF (contraria "gerado em código"); `ExtrudeGeometry` deformada (não tem vértices no meio da face, não dá relevo). Custo: a geometria é escrita à mão e precisa de teste visual nos renders.
+Orçamento: até 60 mil triângulos no total, um material `MeshStandardMaterial` por camada, sem textura obrigatória.
+
+**D-05 — Um só canvas para o topo e a vista explodida.**
+O renderizador fica num palco fixo (`position: sticky`) que acompanha o topo e a seção das camadas. No topo o modelo gira com o gesto; ao rolar para a seção das camadas, a abertura vai de 0 a 1 pela posição da rolagem, e os rótulos aparecem. Depois da seção, o laço de quadros para (`IntersectionObserver`) e o canvas some da tela. Alternativa: dois canvas com dois contextos WebGL, descartada porque dobra memória e trabalho da GPU no celular. A abertura é calculada da rolagem a cada quadro, sem animação própria, então voltar a rolagem fecha as camadas (Feature 3).
+
+**D-06 — Gesto no visualizador sem prender a rolagem (Fluxo de UX, comportamento no celular).**
+- Toque: o canvas tem `touch-action: pan-y`. Arrastar na vertical rola a página (o navegador cuida disso). Arrastar na **horizontal** gira o modelo em volta do eixo vertical. Não há pinça no canvas (pinça continua sendo o zoom da página).
+- Mouse: arrastar gira (horizontal e vertical, com limites de inclinação). A roda do mouse **não** dá zoom no modelo, para não roubar a rolagem.
+- Zoom: botões "Aproximar", "Afastar" e "Voltar à posição inicial" sobre o canvas, que funcionam com mouse, toque e teclado.
+- Teclado: o canvas recebe foco; setas giram, `+` e `-` aproximam e afastam.
+- Implementação: `OrbitControls` do three.js com `enableZoom: false` e `enablePan: false` no mouse; no toque, tratamento próprio de `pointermove` só no eixo horizontal (o `OrbitControls` com toque de um dedo também gira na vertical e prenderia a rolagem). Na vista explodida, o gesto é desligado e a câmera segue um caminho fixo.
+Alternativa: exigir dois dedos para girar. Descartada: gesto pouco descoberto e conflita com a pinça da página.
+
+**D-07 — Carregamento: imagem primeiro, 3D depois.**
+A imagem estática do topo é um `<img>` WebP com `srcset` (larguras 480, 800, 1200), `fetchpriority="high"`, dimensões declaradas. Ela é o LCP. O código do 3D é um pedaço separado (`import()` dinâmico) carregado só depois do evento `load`, em `requestIdleCallback` (com recuo para `setTimeout`), e só se as condições abaixo forem verdadeiras. Quando o primeiro quadro do 3D fica pronto, ele aparece por cima da imagem com uma transição de opacidade (sem mudar tamanho, CLS zero).
+
+**D-08 — Quando a página fica no modo sem 3D.**
+O 3D não é carregado (classe `sem-3d` no `<html>`) se:
+1. não há WebGL2 nem WebGL;
+2. o navegador pede economia de dados (`navigator.connection.saveData`);
+3. o aparelho declara 2 GB ou menos de memória (`navigator.deviceMemory`, quando existe).
+E sai do 3D para o modo sem 3D (descarta o renderizador) se:
+4. o carregamento do pedaço do 3D falha ou dá erro;
+5. a média de quadros nos 3 primeiros segundos de laço fica abaixo de 40 fps (`quadros.js`).
+No modo sem 3D: o topo fica com a imagem estática; a vista explodida vira uma sequência de quatro renders (abertura 0, 1/3, 2/3 e 1) trocados pela rolagem, com os rótulos em HTML (Fluxo de UX, "Sem WebGL ou em celular fraco").
+
+**D-09 — Movimento reduzido.**
+Com `prefers-reduced-motion: reduce`: sem giro automático nem transições; o visualizador do topo continua girável pelo gesto (é ação do visitante, não animação); a seção das camadas mostra o render aberto (abertura 1) com os rótulos, sem depender da rolagem. Revelações de seção ficam desligadas.
+
+**D-10 — Renders gerados por script, versionados no repositório.**
+`npm run renders` abre uma página interna de render (fora do build publicado) no Chrome via Playwright, monta o mesmo modelo de `src/3d/modelo/`, fotografa os ângulos pedidos com fundo transparente ou da cor do tema e converte para WebP com sharp, nas larguras do `srcset`. Lista mínima: topo; quatro estágios da vista explodida; detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); imagem do Open Graph em JPG 1200×630. Os arquivos ficam em `public/renders/` e são versionados, para o build não depender de navegador. Alternativa: gerar no build (deixaria o build lento e dependente do Chrome). Custo: regerar à mão quando o modelo mudar; o plano terá a tarefa de conferir isso.
+
+**D-11 — Ilustrações em SVG próprio.**
+"Para quem é" e o mapa de apoio usam SVG desenhado no projeto (inline no HTML, cores do tema), mais renders. Logotipo: texto "Plantea" com um símbolo simples em SVG (Feature 13). Nenhuma foto de banco (Feature 14).
+
+**D-12 — Formulário que funciona sem JavaScript e não envia dado.**
+`<form action="%BASE%obrigado/" method="get">` com os campos **sem atributo `name`**: sem JavaScript, o navegador valida pelos atributos HTML e, ao enviar, vai para `obrigado/` sem nenhum dado no endereço. Com JavaScript, o formulário ganha `novalidate`, a validação é feita por `formulario.js` com mensagens em texto ligadas a cada campo (`aria-describedby`), o foco vai para o primeiro erro, e o envio válido faz `location.assign` para `obrigado/`. Nada vai para `localStorage`, cookie, URL ou rede (PRD, LGPD e Feature 10). Alternativa: só JavaScript; descartada para a página continuar inteira sem ele.
+
+**D-13 — Fonte local.**
+Uma família (de preferência variável), em `woff2` com subconjunto latino, servida de `public/fontes/`, com `preload` e `font-display: swap`, e uma fonte de recuo com métricas ajustadas (`size-adjust`) para não mexer no layout (CLS). Nenhuma fonte de serviço externo (sem rastreamento, PRD LGPD). A escolha da família fica para a etapa de visual, pela `design-taste-frontend`.
+
+**D-14 — Medição dos 60 fps (pendência do PRD).**
+Método: **simulação automatizada e repetível**, mais uma conferência em aparelho real.
+- Comando: `npm run medir:quadros` (`scripts/medir-quadros.mjs`), contra o build servido localmente em `/plantea/`.
+- Ambiente: Chrome **com janela e GPU ativa** (não headless, para não cair na renderização por software), emulação do celular de referência a 390×844 com densidade 3 (o renderizador limita a densidade a 2), CPU desacelerada 4× pelo protocolo do DevTools (`Emulation.setCPUThrottlingRate`).
+- Trechos medidos, 5 segundos cada, após 2 segundos de aquecimento: (a) **topo**, modelo girando por um gesto horizontal simulado contínuo; (b) **vista explodida**, rolagem contínua do início ao fim da seção das camadas e de volta.
+- Coleta: intervalos entre quadros de `requestAnimationFrame` na página.
+- Critério de aceite: em cada trecho, **mediana ≥ 58 fps** e **percentil 95 do intervalo entre quadros ≤ 20 ms**, e o 3D não pode ter caído no modo sem 3D durante a medição.
+- Saída: um JSON em `shots/quadros-AAAA-MM-DD.json` (pasta ignorada pelo git) e o resumo no terminal; o resultado entra no relatório de qualidade.
+- Conferência em aparelho real: o Luiz abre a página com `?quadros` no próprio celular, que mostra um contador de fps no canto; registra o modelo do aparelho e os valores dos dois trechos. Serve para confirmar a simulação, não substitui o critério automático.
+- Limite conhecido: desacelerar a CPU não desacelera a GPU do computador. Por isso o orçamento de geometria e de pixels (D-04, densidade máxima 2, sem sombra em tempo real, uma luz direcional e uma luz de ambiente) é parte do critério, e o recuo automático de D-08 protege o celular fraco.
+
+**D-15 — Publicação pelo GitHub Actions.**
+Um workflow em `.github/workflows/` roda `npm ci` e `npm run build` e publica `dist/` no GitHub Pages pelas ações oficiais do Pages. `dist/` não vai para o repositório. O arquivo pode ser escrito antes, mas o Pages só é ativado na Etapa 7, com aprovação do Luiz (PRD, Hospedagem). Alternativa: branch `gh-pages` com `dist/` versionado; descartada porque mistura saída de build com código.
+
+**D-16 — Dados estruturados e metadados.**
+Em `index.html`: `<title>`, meta descrição, Open Graph (`og:title`, `og:description`, `og:image` com o render JPG em endereço absoluto `https://luizisss.github.io/plantea/...`, `og:type=website`) e JSON-LD `Organization` com nome Plantea, `url` e `logo`, e uma `description` que diz que é marca fictícia de portfólio. Sem `Product`, `Offer` nem `FAQPage` (PRD, SEO básico). `obrigado/` e `404.html` com `noindex`.
+
+**D-17 — Testes.**
+- Ponta a ponta com Playwright (`npm test`), contra o build servido em `/plantea/`: fluxo completo em 390 e 1440 px; todos os botões "Quero a minha" chegam ao formulário; erros de validação em texto; envio válido chega à página de obrigado sem dado na URL e sem requisição de rede além dos arquivos do próprio site; links e arquivos sem 404; console sem erro; sem rolagem lateral em 390, 768, 1024 e 1440; modo sem 3D (WebGL desligado) com a página completa; movimento reduzido com a vista aberta.
+- Desempenho: `npm run lighthouse` (Lighthouse no perfil de celular, 3 rodadas, mediana).
+- Quadros: `npm run medir:quadros` (D-14).
+- Unidade, só onde há lógica pura: validação do formulário e funções do modelo (espessura em pontos conhecidos, contagem de triângulos), com o executor de testes do próprio Node (`node --test`), sem dependência extra.
+
+## Contratos de dados/API/interfaces
+
+### `site.config.js`
+
+```js
+export default {
+  base: '/plantea/',                         // caminho base no GitHub Pages
+  siteUrl: 'https://luizisss.github.io/plantea/',
+  portfolioUrl: 'https://github.com/luizisss',
+  titulo: 'Plantea — palmilha sob medida (projeto de portfólio)',
+  descricao: '…',                            // escrita na etapa de copy
+}
+```
+
+Marcadores substituídos no HTML pelo build: `%BASE%`, `%SITE_URL%`, `%PORTFOLIO_URL%`, `%TITULO%`, `%DESCRICAO%`. Nenhum marcador pode sobrar no `dist/` (o teste procura `%[A-Z_]+%`).
+
+### Formulário de demonstração (`#pedido`)
+
+| Campo | `id` | Tipo HTML | Regra | Mensagem de erro (texto) |
+|---|---|---|---|---|
+| Nome | `pedido-nome` | `text`, `autocomplete="name"` | obrigatório; 2 a 80 caracteres depois de tirar espaços das pontas | "Escreva seu nome." / "O nome precisa ter entre 2 e 80 letras." |
+| E-mail | `pedido-email` | `email`, `autocomplete="email"` | obrigatório; formato de e-mail | "Escreva seu e-mail." / "Confira o e-mail: falta algo como nome@exemplo.com." |
+| Tamanho do calçado | `pedido-tamanho` | `select` | obrigatório; inteiro de 34 a 46 | "Escolha o tamanho do calçado." |
+| Uso | `pedido-uso` (grupo) | `radio` × 3: `dia-a-dia`, `corrida`, `trabalho` | obrigatório; um dos três | "Escolha para que você vai usar." |
+
+- As mensagens finais são revistas na etapa de copy; o comportamento é este.
+- Antes do botão de envio, o aviso: produto fictício, nenhum dado é enviado nem guardado.
+- Envio válido: navegação para `%BASE%obrigado/`, sem parâmetros. Nenhum `name` nos campos, nenhum `fetch`/`XMLHttpRequest`/`sendBeacon`, nada em armazenamento do navegador.
+- Validação pura exportada para teste: `validarPedido({nome, email, tamanho, uso}) → { valido: boolean, erros: { [campo]: string } }`.
+
+### Módulo do modelo (`src/3d/modelo/`)
+
+```js
+// Parâmetros em mm. Valores padrão = tamanho 42.
+criarPalmilha(parametros?) → THREE.Group
+  // filhos, nesta ordem de baixo para cima, com .name:
+  //   'base', 'amortecimento', 'cobertura'   (THREE.Mesh)
+  // userData.ancoras: { base: Vector3, amortecimento: Vector3, cobertura: Vector3 }  // ponto de cada rótulo
+espessuraEm(u, parametros?) → number   // u de 0 (calcanhar) a 1 (ponta): 6 mm em u=0, 3 mm em u≥0,7
+```
+
+### Módulo da cena (`src/3d/cena/visualizador.js`)
+
+```js
+iniciarVisualizador(canvas, { movimentoReduzido, mostrarQuadros }) → Promise<{
+  definirAbertura(n: number),   // 0 fechada … 1 aberta; deslocamento vertical de cada camada proporcional a n
+  ativarGesto(ativo: boolean),
+  aoQuadrosBaixos(callback),     // chamado quando D-08, item 5, dispara
+  destruir(),                    // libera geometrias, materiais e o contexto WebGL
+}>
+```
+
+### Estados no `<html>` (classes, lidas pelo CSS)
+
+| Classe | Quando |
+|---|---|
+| `js` | JavaScript rodou |
+| `sem-3d` | qualquer condição de D-08 |
+| `com-3d` | o primeiro quadro do 3D foi desenhado |
+| `movimento-reduzido` | `prefers-reduced-motion: reduce` |
+
+### Rótulos das camadas
+
+Texto único, no HTML, numa lista (`<ol>`) da seção das camadas: título e uma frase por camada (base, amortecimento, cobertura). Na vista explodida, o JavaScript posiciona essa mesma lista sobre o canvas (projeção das âncoras); no modo sem 3D ela fica ao lado dos renders. O canvas tem `role="img"` e `aria-label` com a descrição em texto do modelo (PRD, Acessibilidade).
+
+### Eventos de rastreamento
+
+Nenhum (PRD, fora de escopo).
+
+## Critérios de aceitação por capacidade
+
+| Capacidade (PRD) | Precisa ser verdade |
+|---|---|
+| F1 Topo | Em 390×844, o `h1`, o subtítulo, o botão "Quero a minha" e o aviso de portfólio aparecem sem rolar. A imagem estática do topo é o elemento de LCP no Lighthouse. O 3D só é requisitado depois do `load`. |
+| F2 Modelo | `criarPalmilha()` devolve três malhas com os nomes `base`, `amortecimento`, `cobertura`; a espessura somada é 6 mm (± 0,2) no calcanhar e 3 mm (± 0,2) na frente; o arco fica no lado de dentro, mais alto que a borda de fora no mesmo ponto; o calcanhar tem borda mais alta que o centro; total de triângulos ≤ 60 mil (teste de unidade). Nos renders de detalhe, arco e concha são visíveis. |
+| F3 Vista explodida | Rolando para baixo pela seção, a distância entre as camadas cresce de 0 até o máximo e os três rótulos ficam visíveis junto das camadas; rolando para cima, elas se juntam. Teste: abertura medida em três posições de rolagem é crescente, e decrescente na volta. |
+| F4 Para quem é | Seção com o contexto de quem passa o dia em pé, corre ou sente desconforto ao caminhar, sem as palavras de promessa da lista do nicho, com render ou SVG próprio. |
+| F5 Mapa de apoio | SVG do pé com exatamente três zonas (arco, calcanhar, antepé), cada uma com texto curto de apoio; nenhum nome de doença ou de dor associado a zona. |
+| F6 Como funciona | Três passos, nesta ordem: escanear pelo celular; modelagem e impressão 3D; chegada pelo correio. |
+| F7 Bloco do produto | Um único bloco com três atributos, as sete especificações do PRD exatamente como aprovadas e a garantia de ajuste de 60 dias, com a marcação "fictício" visível. |
+| F8 Perguntas frequentes | Respondem preço, "funciona?", "preciso de receita?" (resposta neutra que diz que o projeto é fictício e que dor persistente deve ser avaliada por um profissional de saúde) e dúvidas sobre o escaneamento. Funcionam com teclado (`<details>`/`<summary>` ou botões com `aria-expanded`). |
+| F9 Chamada final | Botão "Quero a minha" que leva ao formulário. |
+| F10 Formulário | Os quatro campos do contrato, com `label`; erro em texto ligado ao campo; envio inválido não navega; envio válido abre `obrigado/` sem parâmetros e sem requisição de rede; o aviso de dados fica antes do botão. Funciona também sem JavaScript (D-12). |
+| F11 Obrigado | Confirma o pedido de demonstração, repete que é fictício e tem link de volta para `%BASE%`. |
+| F12 Rodapé | "Projeto de portfólio, marca e produto fictícios" e o link do portfólio vindo de `site.config.js` (o teste compara o `href` com o valor do arquivo). |
+| F13 Identidade | Logotipo em SVG com texto "Plantea" e símbolo próprio, com nome acessível. |
+| F14 Imagens | Toda imagem do site está em `public/renders/` (gerada por `npm run renders`) ou é SVG do projeto; nenhuma imagem externa; renders em WebP com `srcset` e dimensões declaradas. |
+| F15 404 | `404.html` no mesmo visual, com link absoluto para `/plantea/`; abrir `/plantea/qualquer-coisa` no servidor de teste mostra essa página com estilos carregados. |
+| Ação única | Todos os botões "Quero a minha" apontam para `#pedido`; não há outro botão de ação. |
+| Celular sem prender rolagem | Em 390 px com toque emulado, um arrasto vertical começando sobre o canvas rola a página; um arrasto horizontal gira o modelo e não rola. |
+| Modo sem 3D | Com WebGL desligado (e, num segundo teste, com o pedaço do 3D bloqueado), a página tem a imagem do topo, a sequência de renders da vista explodida e os rótulos em texto, sem erro no console. |
+| Movimento reduzido | Com `reducedMotion: 'reduce'`, a seção das camadas mostra a vista aberta com os rótulos sem rolar, e não há animação contínua. |
+| Desempenho | Lighthouse celular ≥ 90 (mediana de 3); LCP ≤ 2,5 s; CLS ≤ 0,1; TBT como aproximação de INP no laboratório ≤ 200 ms. |
+| 60 fps | `npm run medir:quadros` passa nos dois trechos pelo critério de D-14. |
+| Acessibilidade | Um `h1`; títulos sem pular nível; contraste AA; tudo operável por teclado, com foco visível; `lang="pt-BR"`; canvas com descrição em texto; rótulos das camadas em texto; nenhum erro do axe de nível A ou AA. |
+| Compatibilidade | Testes de ponta a ponta passam em Chromium, Firefox e WebKit (Playwright) nas larguras 390, 768, 1024 e 1440, sem rolagem lateral. Edge é coberto pelo Chromium. |
+| Nicho de saúde | Busca automática no HTML final pelas expressões proibidas (cura, curar, tratar, eliminar a dor, aprovado por médicos, garantia de resultado, antes e depois, últimas unidades, depoimento) sem achado; aviso de portfólio presente no topo, junto ao formulário e no rodapé. |
+| SEO | Título, meta descrição, Open Graph com imagem absoluta e JSON-LD `Organization` válido; sem `Product`/`Offer`. |
+| Caminho base | Nenhum link ou arquivo com 404 no build servido em `/plantea/`; nenhum marcador `%…%` no `dist/`. |
+| Manutenção | `npm ci && npm run build` gera `dist/` do zero; nenhum segredo no repositório; `npm audit` sem vulnerabilidade alta ou crítica nas dependências de produção. |
+
+## Dependências externas
+
+| Dependência | Para quê | Se falhar ou mudar |
+|---|---|---|
+| GitHub Pages (conta luizisss) | Hospedagem do site estático | Site fora do ar; sem meta de SLA (PRD). O `dist/` serve em qualquer hospedagem estática que aceite o caminho base. |
+| GitHub Actions | Build e publicação | Publicação manual do `dist/` como recurso. |
+| three.js (npm) | Modelo e visualizador | Versão fixada no lockfile; mudança de API só ao atualizar de propósito. |
+| Vite (npm, desenvolvimento) | Build | Idem. |
+| Playwright, sharp, Lighthouse (npm, desenvolvimento) | Testes, renders, medição | Não afetam o site publicado. |
+
+Nenhum serviço em tempo de execução: sem fonte externa, sem CDN, sem rastreamento, sem envio de formulário.
+
+## Riscos técnicos e mitigação
+
+| Risco | Mitigação |
+|---|---|
+| O relevo gerado em código fica artificial ou com defeitos (faces invertidas, camadas se atravessando) | Modelo em funções puras com testes de unidade (espessura, ordem das camadas); renders de detalhe conferidos pelo Luiz antes do visual final; tarefa própria no plano para o modelo, antes da cena. |
+| 60 fps não se sustenta em celular comum | Orçamento de triângulos e densidade de pixels (D-04, D-14); laço de quadros parado fora da área visível e com a aba escondida; recuo automático para o modo sem 3D abaixo de 40 fps (D-08). |
+| Medição por simulação não representa a GPU do celular | Conferência em aparelho real com `?quadros` (D-14), registrada no relatório; limite declarado. |
+| O 3D piora LCP ou INP | Imagem estática como LCP; 3D carregado após `load` e em tempo ocioso, num pedaço separado; nada do 3D na thread principal antes disso. |
+| Gesto no celular prende a rolagem | `touch-action: pan-y`, giro só no eixo horizontal, sem pinça nem roda (D-06); teste automatizado de arrasto vertical. |
+| Caminho base quebra links (especialmente na 404) | Um ponto de configuração (D-02); teste que percorre todos os links no build servido em `/plantea/`. |
+| Renders desatualizados depois de mudar o modelo | Renders gerados por um comando (D-10); o plano inclui regerar e conferir quando o modelo mudar. |
+| Copy escorrega para promessa de saúde | Lista de expressões proibidas verificada no HTML final; revisão do Luiz sobre a copy antes do visual (PRD, Conteúdo). |
+| Vazamento de dado pelo formulário | Campos sem `name`, nenhuma chamada de rede, teste que monitora as requisições no envio (D-12). |
+| Regras de camadas violadas (lógica de validação ou de modelo no HTML/CSS) | Validação e modelo em módulos puros com testes; a camada de Apresentação só tem marcação e estilo. Não há persistência, então não há risco de N+1. |
+
+## Nível de rigor da especificação
+
+**Spec-First, leve.** Porte Pequeno e projeto de portfólio sem evolução contínua prevista; a regra da fábrica para porte Pequeno é spec-first leve. O SDD guia a construção e a Etapa 6 (qualidade) mede contra os critérios de aceitação acima; mudança de comportamento durante a construção é registrada em `agent_context/CHANGELOG.md`, mas o SDD não é mantido depois da entrega.
