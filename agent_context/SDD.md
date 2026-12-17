@@ -93,21 +93,22 @@ Recomendação do desenvolvedor amigo, decidida pelo Luiz: o modelo vem do Blend
 Geometria (o que o PRD Feature 2 exige, mantido do desenho anterior): contorno real de palmilha (calcanhar estreito, arco recuado do lado de dentro, frente mais larga), tamanho de referência 42 (cerca de 270 mm), unidade 1 = 1 mm no script e escala 0,001 no GLB (metros, padrão glTF). Relevo: arco plantar no lado de dentro, concha do calcanhar com borda levantada e espessura variável. Espessura por camada (soma 3 mm na frente e 6 mm no calcanhar): base 1,5 → 3,5 mm; amortecimento 1,0 → 2,0 mm; cobertura 0,5 mm constante. As três acompanham a mesma curva (cada uma é a de baixo deslocada pela espessura), com bordas arredondadas (bevel) e normais suaves.
 Materiais (acabamento, recomendação do amigo): PBR por camada, exportados no GLB — base TPU com trama em losango (textura de normal ou geometria leve), amortecimento EVA fosco com micro-relevo de espuma, cobertura de tecido com textura de trama. Texturas em no máximo 1024 px.
 Âncoras dos rótulos: objetos vazios no GLB chamados `ancora_base`, `ancora_amortecimento`, `ancora_cobertura`.
+Acabamento *(acrescentado em 2026-12-17)*: costura na borda da cobertura (geometria leve ou normal), perfuração de ventilação no tecido (furos em textura de normal e de cor, não na malha), poros na EVA (normal), colmeia do TPU com profundidade lida de perto (normal + oclusão no mapa de cor) e o logotipo "Plantea" gravado no calcanhar da cobertura (normal). Tudo dentro do mesmo orçamento.
 Orçamento: até 60 mil triângulos no total; GLB até 1,5 MB (compressão de malha só se passar disso, decidida na tarefa).
 Alternativas: geometria escrita direto no three.js (decisão anterior; trocada pelo pedido do Luiz); modelagem manual no Blender (não reproduzível, depende de quem modela). Custo: exige o Blender instalado na máquina de desenvolvimento; o site publicado só carrega o GLB.
 
-**D-05 — Canvas fixo e linha do tempo do GSAP ScrollTrigger para a vista explodida.** *(revisado em 2026-12-16)*
-Seguindo a skill `threejs-scroll` (agent_context/skills/threejs-scroll): um só canvas WebGL, fixo atrás do conteúdo enquanto o topo e a seção da história estão na tela; uma única fonte de rolagem (ScrollTrigger sobre a rolagem normal da página, com Lenis ligado ao mesmo relógio, D-18); o estado da cena é aplicado no laço de quadros (`setAnimationLoop`), nunca no evento de rolagem.
-História escrita primeiro como tabela de quadros-chave (progresso → estado da câmera, alvo da câmera, posição de cada camada, opacidade dos textos), e o código segue a tabela:
-| Progresso | Estado |
+**D-05 — Canvas fixo atrás da página inteira e coreografia por seção com GSAP ScrollTrigger.** *(revisado em 2026-12-17: roteiro da página inteira, aprovado pelo Luiz)*
+Seguindo a skill `threejs-scroll` e as referências (eiaye.io/imersao: um objeto que acompanha a página; Goodhandover: explosão em cascata com rótulos presos às peças): um só canvas WebGL fixo atrás de todo o conteúdo; uma única fonte de rolagem (ScrollTrigger sobre a rolagem normal, Lenis no mesmo relógio, D-18); o estado da cena é aplicado no laço de quadros, nunca no evento de rolagem. Cada valor animado tem `alvo` e `atual`, e o atual persegue o alvo com fator independente da taxa de quadros (`1 - (1 - k)^(dt·60)`, k ≈ 0,06 câmera, 0,10 objeto, 0,12 cursor), o que dá a inércia das referências.
+Cada seção do HTML declara a pose da palmilha (posição na tela, rotação, escala, abertura das camadas, efeito); um ScrollTrigger por seção interpola da pose anterior para a dela. Roteiro (valores exatos ajustados no protótipo e aprovados pelo Luiz):
+| Seção | Estado da cena |
 |---|---|
-| 0 | palmilha montada, de três quartos (topo) |
-| 0 → 0,25 | desmonta: camadas se afastam na vertical, cada uma com atraso e curva próprios |
-| 0,25 → 0,45 | parada na cobertura (tecido): câmera aproxima, texto da camada aparece ao lado |
-| 0,45 → 0,65 | parada no amortecimento (EVA) |
-| 0,65 → 0,85 | parada na base (TPU) |
-| 0,85 → 1 | remonta: camadas voltam à posição original; segue para a chamada de ação |
-A seção da história fica presa na tela (`pin`) com `scrub: 1`; os rótulos são HTML posicionados pela projeção das âncoras a cada quadro. Depois da história, o laço de quadros para (`IntersectionObserver`). Alternativa: calcular a abertura direto da rolagem (desenho anterior), trocada porque não dá a coreografia com paradas e suavização que o Luiz pediu. Os valores exatos da tabela são ajustados no protótipo e revistos com o Luiz na revisão do design.
+| Topo | palmilha montada, grande, inclinada, flutuando; inclina seguindo o cursor (no máximo ~8°) |
+| Escaneamento | uma linha de luz percorre a palmilha; atrás dela o material real, à frente a nuvem de pontos (shader com plano de corte e pontos amostrados da malha) |
+| Vista explodida (presa, ~3 telas, `scrub`) | camadas se separam em cascata (atraso por camada); a câmera para em cada camada em close (cobertura, EVA, base) com rótulo preso à âncora e texto ao lado; remonta no fim |
+| Seções seguintes | palmilha menor, ao lado do conteúdo, girando com a rolagem; texto acende palavra por palavra |
+| Chamada final | close gigante da colmeia do TPU como fundo |
+| Rodapé | palmilha centralizada, girando com a rolagem |
+Luz: ambiente de estúdio gerado no próprio three.js (`RoomEnvironment` + PMREM, sem baixar HDRI), tom ACES Filmic, uma luz direcional para a sombra de contato. Pós-processamento só se o protótipo mostrar ganho e o orçamento de quadros (D-14) permitir. Os rótulos são HTML posicionados pela projeção das âncoras. Fora da tela (aba oculta) o laço para. Alternativa: história só na seção da vista explodida (desenho anterior), trocada porque o Luiz a achou pouco interativa e distante das referências.
 
 **D-06 — Gesto no visualizador sem prender a rolagem (Fluxo de UX, comportamento no celular).**
 - Toque: o canvas tem `touch-action: pan-y`. Arrastar na vertical rola a página (o navegador cuida disso). Arrastar na **horizontal** gira o modelo em volta do eixo vertical. Não há pinça no canvas (pinça continua sendo o zoom da página).
@@ -116,6 +117,7 @@ A seção da história fica presa na tela (`pin`) com `scrub: 1`; os rótulos s�
 - Teclado: o canvas recebe foco; setas giram, `+` e `-` aproximam e afastam.
 - Implementação: `OrbitControls` do three.js com `enableZoom: false` e `enablePan: false` no mouse; no toque, tratamento próprio de `pointermove` só no eixo horizontal (o `OrbitControls` com toque de um dedo também gira na vertical e prenderia a rolagem). Na vista explodida, o gesto é desligado e a câmera segue um caminho fixo.
 Alternativa: exigir dois dedos para girar. Descartada: gesto pouco descoberto e conflita com a pinça da página.
+Revisão de 2026-12-17: no topo, a palmilha também inclina levemente seguindo o cursor (sem clique), com a inércia de D-05. Como a palmilha passa a acompanhar a página, o gesto de girar por arrasto fica restrito ao topo; a decisão final do gesto sai do protótipo e é registrada aqui.
 
 **D-07 — Carregamento: imagem primeiro, 3D depois.**
 A imagem estática do topo é um `<img>` WebP com `srcset` (larguras 480, 800, 1200), `fetchpriority="high"`, dimensões declaradas. Ela é o LCP. O código do 3D é um pedaço separado (`import()` dinâmico) carregado só depois do evento `load`, em `requestIdleCallback` (com recuo para `setTimeout`), e só se as condições abaixo forem verdadeiras. Quando o primeiro quadro do 3D fica pronto, ele aparece por cima da imagem com uma transição de opacidade (sem mudar tamanho, CLS zero).
@@ -131,7 +133,7 @@ E sai do 3D para o modo sem 3D (descarta o renderizador) se:
 No modo sem 3D: o topo fica com a imagem estática; a vista explodida vira uma sequência de quatro renders (abertura 0, 1/3, 2/3 e 1) trocados pela rolagem, com os rótulos em HTML (Fluxo de UX, "Sem WebGL ou em celular fraco").
 
 **D-09 — Movimento reduzido.**
-Com `prefers-reduced-motion: reduce`: sem giro automático nem transições; o visualizador do topo continua girável pelo gesto (é ação do visitante, não animação); a seção das camadas mostra o render aberto (abertura 1) com os rótulos, sem depender da rolagem. Revelações de seção ficam desligadas.
+Com `prefers-reduced-motion: reduce`: sem giro automático nem transições; o visualizador do topo continua girável pelo gesto (é ação do visitante, não animação); a seção das camadas mostra o render aberto (abertura 1) com os rótulos, sem depender da rolagem. Revelações de seção ficam desligadas. *(Acrescentado em 2026-12-17:)* sem inclinação pelo cursor, sem escaneamento animado (a palmilha aparece já com material) e sem acompanhamento de seção em seção: a palmilha fica numa pose fixa por seção, trocada sem transição.
 
 **D-10 — Renders gerados por script a partir do GLB, versionados no repositório.** *(revisado em 2026-12-16)*
 `npm run renders` abre uma página interna de render (fora do build publicado) no Chrome via Playwright, carrega o mesmo `public/modelos/palmilha.glb`, fotografa os ângulos pedidos e converte para WebP com sharp, nas larguras do `srcset`. Lista mínima: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima; imagem do Open Graph em JPG 1200×630. Os arquivos ficam em `public/renders/` e são versionados. Custo: regerar quando o modelo mudar.
@@ -251,7 +253,7 @@ Nenhum (PRD, fora de escopo).
 |---|---|
 | F1 Topo | Em 390×844, o `h1`, o subtítulo, o botão "Quero a minha" e o aviso de portfólio aparecem sem rolar. A imagem estática do topo é o elemento de LCP no Lighthouse. O 3D só é requisitado depois do `load`. |
 | F2 Modelo | `npm run modelo` regera `public/modelos/palmilha.glb` sem erro; o teste de inspeção confirma as três malhas e as três âncoras com os nomes do contrato, a espessura somada (6 mm ± 0,3 no calcanhar, 3 mm ± 0,3 na frente), comprimento 0,27 m ± 0,01, até 60 mil triângulos e até 1,5 MB. Nos renders de detalhe, arco, concha e os materiais das três camadas são visíveis. |
-| F3 Vista explodida | Rolando para baixo pela história, a palmilha começa montada, se desmonta, para em cada camada com o seu texto visível ao lado, e volta a se montar antes da chamada de ação; rolando para cima, a sequência se desfaz na ordem inversa. Teste: a distância entre as camadas medida em posições conhecidas da rolagem segue a tabela de D-05 (cresce, se mantém nas paradas, volta a zero no fim) e a sequência inversa reproduz os mesmos valores. |
+| F3 Experiência 3D | *(revisto em 2026-12-17)* A palmilha aparece em todas as seções do roteiro de D-05 com a pose de cada uma; rolando para baixo: topo inclinável pelo cursor, escaneamento, vista explodida presa com parada em close em cada camada (texto visível ao lado) e remontagem, close da colmeia na chamada final e rodapé; rolando para cima, tudo se desfaz na ordem inversa. Teste: em posições conhecidas da rolagem, a pose (posição, rotação, abertura das camadas) segue o roteiro e a ida e a volta dão os mesmos valores; com movimento reduzido, as poses são fixas. |
 | F4 Para quem é | Seção com o contexto de quem passa o dia em pé, corre ou sente desconforto ao caminhar, sem as palavras de promessa da lista do nicho, com render ou SVG próprio. |
 | F5 Mapa de apoio | SVG do pé com exatamente três zonas (arco, calcanhar, antepé), cada uma com texto curto de apoio; nenhum nome de doença ou de dor associado a zona. |
 | F6 Como funciona | Três passos, nesta ordem: escanear pelo celular; modelagem e impressão 3D; chegada pelo correio. |
