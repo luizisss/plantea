@@ -18,49 +18,7 @@
    Camadas da pilha: o fundo das seções escuras (::before, z-index −1) fica ATRÁS do canvas fixo (z-index 0)
    e o texto (z-index 1) na frente. Para isso main e as seções não criam contexto de empilhamento. */
 
-@font-face {
-  font-family: 'Anton';
-  src: url('/fontes/anton-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Fraunces';
-  src: url('/fontes/fraunces-latin-full-italic.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'DM Sans';
-  src: url('/fontes/dm-sans-latin-wght-normal.woff2') format('woff2');
-  font-weight: 100 1000;
-  font-display: swap;
-}
-
-:root {
-  --nevoa: #f7f5fb;
-  --lilas: #efeaf7;
-  --lilas-borda: #dcd3ec;
-  --lilas-claro: #c9bee0;
-  --roxo: #2a1650;
-  --roxo-suave: #5b4c7a;
-  --coral: #ff6a3d;
-  --verde: #1f4d3a;
-  --branco: #ffffff;
-  --painel-claro: rgb(247 245 251 / 0.92);
-  --painel-escuro: rgb(42 22 80 / 0.88);
-
-  --fonte-display: 'Anton', Impact, sans-serif;
-  --fonte-acento: 'Fraunces', Georgia, serif;
-  --fonte-texto: 'DM Sans', system-ui, sans-serif;
-
-  --margem: clamp(1.25rem, 6vw, 6rem);
-  --raio: 1.25rem;
-  color-scheme: light;
-}
+@import '../src/estilos/tokens.css';
 
 *,
 *::before,

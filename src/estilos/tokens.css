@@ -1,0 +1,78 @@
+/* Tokens da direção visual E, "Força acolhedora": cores, fontes, espaçamento e raio.
+   Fontes SIL OFL locais em public/fontes/ (D-13): o Vite acrescenta a base ao caminho absoluto no build.
+
+   Fontes de recuo: enquanto o woff2 não chega, o navegador desenha o texto com uma fonte do sistema
+   ajustada (size-adjust e overrides de métrica) para a troca não deslocar o layout (CLS).
+   Os valores são aproximações calibradas à mão, não medições exatas. */
+
+@font-face {
+  font-family: 'Anton';
+  src: url('/fontes/anton-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fontes/fraunces-latin-full-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fontes/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Anton Recuo';
+  src: local('Impact'), local('Arial Narrow'), local('Arial');
+  size-adjust: 97%;
+  ascent-override: 120%;
+  descent-override: 34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Recuo';
+  src: local('Georgia'), local('Times New Roman');
+  font-style: italic;
+  size-adjust: 97%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Recuo';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 104%;
+  ascent-override: 95%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --nevoa: #f7f5fb;
+  --lilas: #efeaf7;
+  --lilas-borda: #dcd3ec;
+  --lilas-claro: #c9bee0;
+  --roxo: #2a1650;
+  --roxo-suave: #5b4c7a;
+  --coral: #ff6a3d;
+  --verde: #1f4d3a;
+  --branco: #ffffff;
+  --painel-claro: rgb(247 245 251 / 0.92);
+  --painel-escuro: rgb(42 22 80 / 0.88);
+
+  --fonte-display: 'Anton', 'Anton Recuo', Impact, sans-serif;
+  --fonte-acento: 'Fraunces', 'Fraunces Recuo', Georgia, serif;
+  --fonte-texto: 'DM Sans', 'DM Sans Recuo', system-ui, sans-serif;
+
+  --margem: clamp(1.25rem, 6vw, 6rem);
+  --raio: 1.25rem;
+  color-scheme: light;
+}
