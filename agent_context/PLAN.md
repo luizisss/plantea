@@ -345,6 +345,17 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run build` continua passando; a página abre no servidor de desenvolvimento sem erro no console; teste automatizado da página confirma as poses do roteiro em posições conhecidas da rolagem na ida e na volta, em 1440 e 390 px, e que em 390 px com toque emulado a rolagem é nativa; capturas de cada seção em `shots/`; o Luiz vê o protótipo rodando no navegador e aprova o movimento antes da revisão do design.
 - Dependências: modelo-3d/detalhar-acabamento-palmilha
 - Execução: sequencial (instala gsap e lenis: lockfile)
+- Status: concluída (2026-12-17; build, 45/45 testes de unidade e 7/7 testes do protótipo verificados pelo orquestrador; capturas conferidas. O Luiz aprovou o movimento: "O movimento e o 3D estão ótimos, apenas senti o site um pouco travado". A lentidão e os pontos fracos apontados vão para ajustes/design-sobre-experiencia-3d)
+
+#### design-sobre-experiencia-3d — Direção E aplicada sobre a experiência 3D, com as correções do protótipo
+- Origem: pedido do usuário (2026-12-17: "precisamos aplicar o design agora em cima para ver como ficará e você corrigir os pontos restantes que mencionou")
+- Descrição: nova amostra fora do build (`amostras/experiencia-design.html`) que reaproveita a experiência 3D aprovada (mesmos módulos de `src/3d/cena/` e `src/js/`) com o visual da direção E (Anton + uma palavra em Fraunces itálico; roxo #2A1650, névoa #F7F5FB, coral #FF6A3D, verde #1F4D3A; trazida da branch `prototipo/visual`, fontes locais) e textos provisórios das seções do PRD. Correções: (1) desempenho: menos trabalho por quadro (densidade, nuvem de pontos, sombra, rótulos) para a rolagem não travar; (2) contraste da cobertura branca no fundo da direção E; (3) close da EVA com relevo visível; (4) nuvem de pontos com brilho, tamanho variado e pontos que se juntam ao material; (5) brilho na linha de luz do escaneamento só se couber no orçamento de quadros; (6) close do logotipo gravado dentro da vista explodida; (7) recuo para o modo sem 3D quando a média fica abaixo de 40 fps (D-08 item 5).
+- Rastreável a: agent_context/CHANGELOG.md, entrada "Protótipo da experiência 3D aprovado"; SDD D-05, D-08, D-14
+- Classificação: { complexidade: complexa, risco: médio } — junta identidade visual e cena 3D e mexe no desempenho
+- Classificação da mudança: visual e comportamental
+- Critério de "pronto": `npm run build` passa; testes de unidade e do protótipo passam (os da amostra nova inclusos); capturas de cada seção em 1440 e 390 px conferidas pelo orquestrador; quadros por segundo medidos antes e depois nesta máquina, sem piora; o Luiz vê a amostra rodando e aprova (ou pede ajustes) na tarefa revisao-design-lp.
+- Dependências: ajustes/prototipo-vista-explodida
+- Execução: sequencial
 - Status: pendente
 
 #### revisao-design-lp — Luiz revê o design da LP com o modelo e a história 3D
@@ -354,7 +365,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Classificação: { complexidade: mecanica, risco: baixo }
 - Classificação da mudança: cosmética
 - Critério de "pronto": textual, porque é uma decisão do Luiz: decisões registradas no histórico da FICHA.md e no CHANGELOG, e PRD/SDD/PLAN atualizados.
-- Dependências: ajustes/prototipo-vista-explodida
+- Dependências: ajustes/design-sobre-experiencia-3d
 - Execução: sequencial
 - Status: pendente
 
@@ -381,7 +392,8 @@ fundacao/estrutura-projeto                                   (concluída)
   → modelo-3d/modelar-palmilha-blender
   → modelo-3d/refinar-forma-palmilha
   → modelo-3d/detalhar-acabamento-palmilha
-  → ajustes/prototipo-vista-explodida                         (espera o Luiz aprovar o movimento)
+  → ajustes/prototipo-vista-explodida                         (concluída; movimento aprovado)
+  → ajustes/design-sobre-experiencia-3d                      (direção E + correções do protótipo)
   → ajustes/revisao-design-lp                                (espera o Luiz: design, seções, identidade)
   → (a partir daqui, a ordem é revista nessa revisão; a base atual é:)
      fundacao/identidade-visual (refeita) → ajustes/aprovacao-identidade-visual → fundacao/armar-portao-visual

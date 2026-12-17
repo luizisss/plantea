@@ -117,6 +117,8 @@ Luz: ambiente de estúdio gerado no próprio three.js (`RoomEnvironment` + PMREM
 - Teclado: o canvas recebe foco; setas giram, `+` e `-` aproximam e afastam.
 - Implementação: `OrbitControls` do three.js com `enableZoom: false` e `enablePan: false` no mouse; no toque, tratamento próprio de `pointermove` só no eixo horizontal (o `OrbitControls` com toque de um dedo também gira na vertical e prenderia a rolagem). Na vista explodida, o gesto é desligado e a câmera segue um caminho fixo.
 Alternativa: exigir dois dedos para girar. Descartada: gesto pouco descoberto e conflita com a pinça da página.
+Protótipo aprovado (2026-12-17): seções presas com `position: sticky` em vez do `pin` do ScrollTrigger (sem saltos com o Lenis); altura de cada seção derivada do roteiro; densidade adaptativa do renderizador (cai até 0,6 quando os quadros demoram e volta a subir); com movimento reduzido, Lenis e o menu da história ficam desligados e as poses são fixas. No protótipo não há gesto de arrastar, só a inclinação pelo cursor no topo; o arrasto de D-06 é decidido em modelo-3d/visualizador-3d.
+
 Revisão de 2026-12-17: no topo, a palmilha também inclina levemente seguindo o cursor (sem clique), com a inércia de D-05. Como a palmilha passa a acompanhar a página, o gesto de girar por arrasto fica restrito ao topo; a decisão final do gesto sai do protótipo e é registrada aqui.
 
 **D-07 — Carregamento: imagem primeiro, 3D depois.**
@@ -219,16 +221,15 @@ carregarPalmilha(url) → Promise<{
 }>
 ```
 
-### Módulo da cena (`src/3d/cena/visualizador.js`)
+### Módulo da experiência 3D (`src/js/experiencia-3d.js`) *(revisado em 2026-12-17, protótipo aprovado)*
 
 ```js
-iniciarVisualizador(canvas, { movimentoReduzido, mostrarQuadros }) → Promise<{
-  definirAbertura(n: number),   // 0 fechada … 1 aberta; deslocamento vertical de cada camada proporcional a n
-  ativarGesto(ativo: boolean),
-  aoQuadrosBaixos(callback),     // chamado quando D-08, item 5, dispara
-  destruir(),                    // libera geometrias, materiais e o contexto WebGL
+iniciarExperiencia3d({ canvas, secoes, rotulos, urlModelo, movimentoReduzido, cursor, densidadeMinima }) → Promise<{
+  estado(),    // cópia do estado da cena (seção, pose alvo e atual, camadas, densidade), para teste e diagnóstico
+  destruir(),  // libera geometrias, materiais e o contexto WebGL
 }>
 ```
+`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). O aviso de quadros baixos (D-08, item 5) entra nesta interface em ajustes/design-sobre-experiencia-3d.
 
 ### Estados no `<html>` (classes, lidas pelo CSS)
 
