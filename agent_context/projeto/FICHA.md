@@ -6,7 +6,7 @@
 - Etapa atual: 5. Construção (em andamento)
 - Última etapa concluída: 4. Plano (2026-12-16, aprovado sem ajustes)
 - Fase do plano em andamento (Etapa 5): modelo-3d (reordenado em 2026-12-16 pelas recomendações do desenvolvedor amigo do Luiz)
-- Próximo passo: instalar o Blender 4.5 LTS (o modo automático bloqueou o download; aguarda autorização do Luiz) e então modelo-3d/modelar-palmilha-blender → ajustes/prototipo-vista-explodida → ajustes/revisao-design-lp (Luiz revê o design inteiro). Identidade e direções A–D ficam na branch prototipo/visual. Ferramentas do plugin via mise: as pastas AppData/Local/mise/shims e a do mise do WinGet foram postas no PATH do usuário e no ~/.profile. SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh não roda aqui (falta Python)
+- Próximo passo: ajustes/prototipo-vista-explodida (GSAP + Lenis com o GLB real) → ajustes/revisao-design-lp. Blender 4.5.10 LTS portátil em C:/Users/luizs/Ferramentas/blender-4.5.10-windows-x64 (variável BLENDER para npm run modelo). Identidade e direções A–D na branch prototipo/visual. SKILLS.md e metricas.jsonl ficam só no computador (.gitignore). O script estado-processo.sh não roda aqui (falta Python)
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 

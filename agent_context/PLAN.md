@@ -67,7 +67,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run modelo` gera o GLB sem erro; `npm run test:unidade` passa com a inspeção do GLB (três malhas e três âncoras com os nomes do contrato, espessura somada 6 mm ± 0,3 no calcanhar e 3 mm ± 0,3 na frente, comprimento 0,27 m ± 0,01, até 60 mil triângulos, até 1,5 MB); capturas do modelo montado e aberto em `shots/` conferidas pelo orquestrador.
 - Dependências: fundacao/estrutura-projeto; Blender instalado na máquina (aguarda autorização do Luiz)
 - Execução: sequencial (instala a biblioteca de leitura de glTF: lockfile)
-- Status: pendente
+- Status: concluída (2026-12-16; GLB de 966 KB, 32 598 triângulos, 24/24 testes e build verificados pelo orquestrador; pontos fracos para ajustar depois da revisão do design: concha do calcanhar pouco visível, contorno e ponta a refinar, moiré na trama do tecido, riscos na colmeia com luz lateral)
 
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada
