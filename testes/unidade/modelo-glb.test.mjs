@@ -20,6 +20,7 @@ const FRACAO_CALCANHAR = 0.1
 const FRACAO_FRENTE = 0.8
 const FRACAO_CONCHA = 0.09
 const SUBIDA_MINIMA_CONCHA_MM = 10
+const DISTANCIA_MINIMA_ANCORAS_M = 0.03
 const MAXIMO_TRIANGULOS = 60_000
 const MAXIMO_BYTES = 1_500_000
 
@@ -139,6 +140,17 @@ test('cada âncora fica na altura da própria camada', () => {
     const ancora = noPorNome.get(`ancora_${nome}`).getWorldTranslation()
     const { minimo, maximo } = caixaEnvolvente(triangulosPorCamada.get(nome))
     assert.ok(ancora[1] >= minimo[1] && ancora[1] <= maximo[1], `ancora_${nome} fora da altura da camada`)
+  }
+})
+
+test('as âncoras ficam a pelo menos 30 mm uma da outra no plano', () => {
+  const posicoes = NOMES_CAMADAS.map((nome) => [nome, noPorNome.get(`ancora_${nome}`).getWorldTranslation()])
+  for (const [i, [nomeA, a]] of posicoes.entries()) {
+    for (const [nomeB, b] of posicoes.slice(i + 1)) {
+      // Plano XZ do glTF (Y é a altura).
+      const distancia = Math.hypot(a[0] - b[0], a[2] - b[2])
+      assert.ok(distancia >= DISTANCIA_MINIMA_ANCORAS_M, `ancora_${nomeA} e ancora_${nomeB} a ${(distancia * 1000).toFixed(1)} mm`)
+    }
   }
 })
 

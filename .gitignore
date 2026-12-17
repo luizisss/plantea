@@ -17,3 +17,4 @@ Thumbs.db
 agent_context/projeto/SKILLS.md
 agent_context/metricas.jsonl
 .taste-skill/
+__pycache__/
