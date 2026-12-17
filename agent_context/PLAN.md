@@ -43,7 +43,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": arquivo de tokens em `src/estilos/`; `npm run build && npm run preview` e, na página aberta, nenhuma requisição a domínio externo (conferido pela aba de rede ou por `node <taste>/scripts/shoot.mjs`); o logotipo SVG tem `<title>` com "Plantea".
 - Dependências: fundacao/estrutura-projeto
 - Execução: sequencial (estilos de base compartilhados)
-- Status: pendente (reativada em 2026-12-17 com a direção E aprovada)
+- Status: concluída (2026-12-17; build, 58/58 testes de unidade e 15/15 testes do protótipo verificados pelo orquestrador; fontes servidas em /plantea/fontes/, nenhum domínio externo em CSS/HTML além dos links de conteúdo, tokens da amostra idênticos aos de src/estilos/tokens.css (a amostra passa a importá-los). Logotipo em public/marca/plantea.svg com <title>Plantea</title>; a palavra está em <text>, então como arquivo cai em Impact e precisa virar paths antes de uso fora de SVG inline. Valores de size-adjust calibrados à mão, CLS ainda não medido; duplicidade e segredo em diff não verificados: sem Python na máquina)
 
 #### armar-portao-visual — Portão visual armado
 - Origem: planejada
