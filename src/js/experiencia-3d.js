@@ -1,10 +1,13 @@
 import { carregarPalmilha } from '../3d/modelo/carregar.js'
-import { montarQuadros, poseNaPosicao, POSE_BASE, secaoNaPosicao } from '../3d/cena/coreografia.js'
+import { montarQuadros, poseNaPosicao, POSE_BASE, posesDiferentes, secaoNaPosicao } from '../3d/cena/coreografia.js'
 import { criarDensidadeAdaptativa } from '../3d/cena/densidade-adaptativa.js'
 import { criarEncenacao } from '../3d/cena/encenacao.js'
 import { criarEscaneamento } from '../3d/cena/escaneamento.js'
+import { criarIluminacao } from '../3d/cena/iluminacao.js'
 import { DT_MAXIMO_S, fatorDeInercia, INERCIA, perseguir } from '../3d/cena/inercia.js'
 import { criarPalco } from '../3d/cena/palco.js'
+import { criarMonitorDeQuadros, QUADROS_POR_SEGUNDO_MINIMOS } from '../3d/cena/quadros-baixos.js'
+import { criarRealceDeRelevo } from '../3d/cena/relevo.js'
 import { criarPosesFixas, criarRoteiro, formatoDaTela } from '../3d/cena/roteiro.js'
 import { criarRotulos } from '../3d/cena/rotulos.js'
 import { criarSombraDeContato } from '../3d/cena/sombra.js'
@@ -22,6 +25,30 @@ const CAMPOS_DE_CAMERA = new Set(['x', 'y', 'tamanho', 'focoX', 'focoY', 'focoZ'
 /** Entrada da palmilha ao carregar: chega um pouco menor e girada, e a inércia a leva à pose. */
 const ENTRADA = Object.freeze({ escala: 0.55, giroRad: -0.9 })
 
+/**
+ * Abaixo destas diferenças a cena desenhada já é a mesma (0,0001 da tela é um décimo de pixel em 1440 px):
+ * a pose assentou, o cursor parou e nada flutua, então o quadro não é redesenhado.
+ */
+const TOLERANCIA_DE_REDESENHO = 1e-4
+const FLUTUACAO_DESPREZIVEL = 1e-3
+/** Um intervalo maior que este entre quadros é pausa (aba voltando, depurador), não lentidão da cena. */
+const PAUSA_S = 0.5
+
+/**
+ * Aparência da cena, decidida pela página (cores do tema).
+ * @typedef {object} Aparencia
+ * @property {import('../3d/cena/escaneamento.js').AparenciaDoEscaneamento} escaneamento
+ * @property {{ cor: string, intensidade: number }} recorte luz de recorte, que separa as camadas do fundo
+ * @property {{ cor: string, opacidade: number }} sombra sombra de contato
+ */
+
+/** @type {Aparencia} Visual neutro do protótipo do movimento (fundo claro). */
+export const APARENCIA_NEUTRA = Object.freeze({
+  escaneamento: Object.freeze({ pontos: '#5b6270', pontosQuentes: '#2f6fe0', linha: '#4d8dff', mistura: 'normal' }),
+  recorte: Object.freeze({ cor: '#ffffff', intensidade: 1.2 }),
+  sombra: Object.freeze({ cor: '#000000', opacidade: 0.42 }),
+})
+
 function poseDeEntrada(alvo) {
   return { ...alvo, tamanho: alvo.tamanho * ENTRADA.escala, rotY: alvo.rotY + ENTRADA.giroRad }
 }
@@ -36,6 +63,7 @@ function perseguirPose(atual, alvo, dt) {
 
 /**
  * A palmilha que acompanha a página inteira (D-05): canvas fixo, poses por seção, inércia.
+ * A cena só é redesenhada quando algo nela muda (pose, cursor, flutuação ou pontos do escaneamento).
  * @param {object} partes
  * @param {HTMLCanvasElement} partes.canvas
  * @param {HTMLElement[]} partes.secoes seções da história com `data-cena`, na ordem do HTML
@@ -44,6 +72,10 @@ function perseguirPose(atual, alvo, dt) {
  * @param {boolean} partes.movimentoReduzido
  * @param {{ alvo: () => { x: number, y: number } } | null} partes.cursor null quando não há cursor
  * @param {number} [partes.densidadeMinima] piso da densidade adaptativa (padrão 0,6)
+ * @param {Aparencia} [partes.aparencia] cores da cena (padrão: visual neutro do protótipo)
+ * @param {(media: number) => void} [partes.aoQuadrosBaixos] chamada uma vez se a média de quadros dos
+ *   primeiros segundos ficar abaixo do mínimo (D-08, item 5); quem chama decide se sai do 3D
+ * @param {number} [partes.quadrosMinimos] quadros por segundo mínimos (padrão 40)
  */
 export async function iniciarExperiencia3d({
   canvas,
@@ -53,6 +85,9 @@ export async function iniciarExperiencia3d({
   movimentoReduzido,
   cursor,
   densidadeMinima = DENSIDADE_MINIMA,
+  aparencia = APARENCIA_NEUTRA,
+  aoQuadrosBaixos = () => {},
+  quadrosMinimos = QUADROS_POR_SEGUNDO_MINIMOS,
 }) {
   const nomesDasSecoes = secoes.map((secao) => secao.dataset.cena)
   let formato = formatoDaTela(window.innerWidth)
@@ -62,12 +97,15 @@ export async function iniciarExperiencia3d({
     inicial: densidadeInicial,
     minima: Math.min(densidadeMinima, densidadeInicial),
   })
+  const monitor = criarMonitorDeQuadros({ minimo: quadrosMinimos })
   const palmilha = await carregarPalmilha(urlModelo)
   palco.cena.add(palmilha.grupo)
 
-  const escaneamento = criarEscaneamento(palmilha)
+  const iluminacao = criarIluminacao(palco.cena, aparencia.recorte)
+  const relevoDaEspuma = criarRealceDeRelevo(palmilha.camadas.amortecimento.material)
+  const escaneamento = criarEscaneamento(palmilha, aparencia.escaneamento)
   const encenacao = criarEncenacao({ palmilha, camera: palco.camera })
-  const sombra = criarSombraDeContato(palmilha.camadas)
+  const sombra = criarSombraDeContato(palmilha.camadas, aparencia.sombra)
   palco.cena.add(sombra.objeto)
   const etiquetas = criarRotulos({ ancoras: palmilha.ancoras, elementos: rotulos, camera: palco.camera })
   const historia = acompanharSecoes(secoes)
@@ -92,13 +130,67 @@ export async function iniciarExperiencia3d({
     atual: null,
     cursor: { x: 0, y: 0 },
     tempo: 0,
+    quadrosDoLaco: 0,
     quadrosDesenhados: 0,
   }
   estado.alvo = poseAlvo(estado.posicao)
   estado.atual = movimentoReduzido ? { ...estado.alvo } : poseDeEntrada(estado.alvo)
 
+  /** O que foi desenhado por último, para saber se o quadro novo muda alguma coisa. */
+  const desenhado = { pose: null, cursorX: 0, cursorY: 0, forcar: true, noQuadroAnterior: false }
+
+  function cenaMudou() {
+    return (
+      desenhado.forcar ||
+      posesDiferentes(estado.atual, desenhado.pose, TOLERANCIA_DE_REDESENHO) ||
+      Math.abs(estado.cursor.x - desenhado.cursorX) > TOLERANCIA_DE_REDESENHO ||
+      Math.abs(estado.cursor.y - desenhado.cursorY) > TOLERANCIA_DE_REDESENHO ||
+      estado.atual.flutuar > FLUTUACAO_DESPREZIVEL ||
+      escaneamento.animado()
+    )
+  }
+
+  function encenar() {
+    const { elevacao, orientacao } = encenacao.aplicar(estado.atual, {
+      cursorX: estado.cursor.x,
+      cursorY: estado.cursor.y,
+      tempo: estado.tempo,
+    })
+    iluminacao.aplicar(estado.atual.rasante, orientacao)
+    relevoDaEspuma.aplicar(estado.atual.rasante)
+    escaneamento.aplicar(estado.atual.material, estado.tempo)
+    sombra.atualizar(estado.atual.sombra, elevacao)
+    etiquetas.atualizar(estado.atual.rotulos, encenacao.progressos())
+  }
+
+  function lembrarDesenho() {
+    desenhado.pose = { ...estado.atual }
+    desenhado.cursorX = estado.cursor.x
+    desenhado.cursorY = estado.cursor.y
+    desenhado.forcar = false
+    estado.quadrosDesenhados += 1
+    if (estado.quadrosDesenhados === 1) document.documentElement.classList.add('com-3d')
+  }
+
+  /**
+   * Mede o custo do quadro: ajusta a densidade e alimenta a média dos primeiros segundos. Só o intervalo
+   * entre dois quadros desenhados seguidos mede o custo da cena. O aviso de quadros baixos vem por último,
+   * porque quem o recebe pode destruir a experiência.
+   */
+  function medirCusto(dt) {
+    if (!desenhado.noQuadroAnterior || dt >= PAUSA_S) return
+    const novaDensidade = densidade.registrarQuadro(Math.min(dt, DT_MAXIMO_S))
+    if (novaDensidade !== null) {
+      palco.definirDensidade(novaDensidade)
+      desenhado.forcar = true
+    }
+    const resultado = monitor.registrarQuadro(dt)
+    if (resultado?.abaixo) aoQuadrosBaixos(resultado.media)
+  }
+
   function quadro(tempo, dtMs) {
     const dt = dtMs / 1000
+    estado.quadrosDoLaco += 1
     estado.posicao = historia.posicao()
     estado.alvo = poseAlvo(estado.posicao)
     if (movimentoReduzido) {
@@ -112,29 +204,33 @@ export async function iniciarExperiencia3d({
       estado.cursor.y = perseguir(estado.cursor.y, alvoDoCursor.y, fatorCursor)
     }
 
-    const { elevacao } = encenacao.aplicar(estado.atual, {
-      cursorX: estado.cursor.x,
-      cursorY: estado.cursor.y,
-      tempo: estado.tempo,
-    })
-    escaneamento.aplicar(estado.atual.material)
-    sombra.atualizar(estado.atual.sombra, elevacao)
-    etiquetas.atualizar(estado.atual.rotulos, encenacao.progressos())
+    if (!cenaMudou()) {
+      desenhado.noQuadroAnterior = false
+      return
+    }
+    encenar()
     palco.desenhar()
-    const novaDensidade = densidade.registrarQuadro(Math.min(dt, DT_MAXIMO_S))
-    if (novaDensidade !== null) palco.definirDensidade(novaDensidade)
-    estado.quadrosDesenhados += 1
-    if (estado.quadrosDesenhados === 1) document.documentElement.classList.add('com-3d')
+    lembrarDesenho()
+    medirCusto(dt)
+    desenhado.noQuadroAnterior = true
   }
 
+  encenar()
+  escaneamento.prepararSombreadores(palco.desenhar)
+
   // Um só relógio (D-18): o GSAP move o Lenis e, em seguida, desenha a cena.
-  const ligarLaco = () => gsap.ticker.add(quadro)
+  const ligarLaco = () => {
+    desenhado.noQuadroAnterior = false
+    gsap.ticker.add(quadro)
+  }
   const desligarLaco = () => gsap.ticker.remove(quadro)
   const aoMudarVisibilidade = () => (document.hidden ? desligarLaco() : ligarLaco())
   const aoRedimensionar = () => {
     formato = formatoDaTela(window.innerWidth)
     palco.redimensionar()
+    etiquetas.redimensionar()
     montarRoteiro()
+    desenhado.forcar = true
   }
   document.addEventListener('visibilitychange', aoMudarVisibilidade)
   window.addEventListener('resize', aoRedimensionar)
@@ -150,8 +246,12 @@ export async function iniciarExperiencia3d({
       alvo: { ...estado.alvo },
       atual: { ...estado.atual },
       camadas: encenacao.progressos(),
+      /** Voltas do laço (com ou sem desenho): a cada uma, alvo e atual são recalculados. */
+      quadrosDoLaco: estado.quadrosDoLaco,
       quadrosDesenhados: estado.quadrosDesenhados,
       densidade: densidade.densidade(),
+      /** Média dos primeiros segundos (D-08, item 5); null enquanto a janela não fecha. */
+      quadrosIniciais: monitor.resultado(),
     }),
     destruir() {
       desligarLaco()

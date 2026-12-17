@@ -117,6 +117,8 @@ Luz: ambiente de estúdio gerado no próprio three.js (`RoomEnvironment` + PMREM
 - Teclado: o canvas recebe foco; setas giram, `+` e `-` aproximam e afastam.
 - Implementação: `OrbitControls` do three.js com `enableZoom: false` e `enablePan: false` no mouse; no toque, tratamento próprio de `pointermove` só no eixo horizontal (o `OrbitControls` com toque de um dedo também gira na vertical e prenderia a rolagem). Na vista explodida, o gesto é desligado e a câmera segue um caminho fixo.
 Alternativa: exigir dois dedos para girar. Descartada: gesto pouco descoberto e conflita com a pinça da página.
+Design aplicado e aprovado (2026-12-17, ajustes/design-sobre-experiencia-3d): close do logotipo gravado entre a cobertura e a EVA (seção das camadas passa de 4 para 4,5 telas); campo `rasante` na pose, que deita a luz principal no close da EVA sem uma terceira luz; luz de recorte configurável pela aparência; pontos do escaneamento em mistura aditiva com tamanhos variados que assentam no material, e linha de luz com brilho sem pós-processamento; sem MSAA (`antialias: false`), compensado pela densidade maior; camadas desenhadas de cima para baixo; redesenho só quando algo muda; densidade adaptativa que volta a subir (um passo após 5 s acima de 58 fps, valor que falhou fica bloqueado por 10 s); fundo roxo atrás do canvas nas seções do escaneamento, das camadas e do rodapé. Medido nesta máquina (GeForce 210): de 32–49 fps para 48–60 fps nas seções em 1440 px.
+
 Protótipo aprovado (2026-12-17): seções presas com `position: sticky` em vez do `pin` do ScrollTrigger (sem saltos com o Lenis); altura de cada seção derivada do roteiro; densidade adaptativa do renderizador (cai até 0,6 quando os quadros demoram e volta a subir); com movimento reduzido, Lenis e o menu da história ficam desligados e as poses são fixas. No protótipo não há gesto de arrastar, só a inclinação pelo cursor no topo; o arrasto de D-06 é decidido em modelo-3d/visualizador-3d.
 
 Revisão de 2026-12-17: no topo, a palmilha também inclina levemente seguindo o cursor (sem clique), com a inércia de D-05. Como a palmilha passa a acompanhar a página, o gesto de girar por arrasto fica restrito ao topo; a decisão final do gesto sai do protótipo e é registrada aqui.
@@ -131,7 +133,7 @@ O 3D não é carregado (classe `sem-3d` no `<html>`) se:
 3. o aparelho declara 2 GB ou menos de memória (`navigator.deviceMemory`, quando existe).
 E sai do 3D para o modo sem 3D (descarta o renderizador) se:
 4. o carregamento do pedaço do 3D falha ou dá erro;
-5. a média de quadros nos 3 primeiros segundos de laço fica abaixo de 40 fps (`quadros.js`).
+5. a média de quadros nos 3 primeiros segundos de laço fica abaixo de 40 fps (`src/3d/cena/quadros-baixos.js`; descarta 0,5 s de aquecimento antes da janela). A experiência avisa e a página descarta o renderizador e mostra um aviso discreto. Só nas amostras: `?3d=sempre` mantém o 3D para avaliação, e `?quadros-minimos` (apenas com `?teste`) força o recuo nos testes.
 No modo sem 3D: o topo fica com a imagem estática; a vista explodida vira uma sequência de quatro renders (abertura 0, 1/3, 2/3 e 1) trocados pela rolagem, com os rótulos em HTML (Fluxo de UX, "Sem WebGL ou em celular fraco").
 
 **D-09 — Movimento reduzido.**
@@ -224,12 +226,13 @@ carregarPalmilha(url) → Promise<{
 ### Módulo da experiência 3D (`src/js/experiencia-3d.js`) *(revisado em 2026-12-17, protótipo aprovado)*
 
 ```js
-iniciarExperiencia3d({ canvas, secoes, rotulos, urlModelo, movimentoReduzido, cursor, densidadeMinima }) → Promise<{
-  estado(),    // cópia do estado da cena (seção, pose alvo e atual, camadas, densidade), para teste e diagnóstico
+iniciarExperiencia3d({ canvas, secoes, rotulos, urlModelo, movimentoReduzido, cursor, densidadeMinima,
+                       aparencia, aoQuadrosBaixos(media), quadrosMinimos }) → Promise<{
+  estado(),    // cópia do estado da cena (seção, pose alvo e atual, camadas, densidade, quadrosIniciais, quadrosDoLaco), para teste e diagnóstico
   destruir(),  // libera geometrias, materiais e o contexto WebGL
 }>
 ```
-`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). O aviso de quadros baixos (D-08, item 5) entra nesta interface em ajustes/design-sobre-experiencia-3d.
+`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). `aparencia` traz as cores da página (luz de recorte, pontos do escaneamento); `aoQuadrosBaixos(media)` é chamado quando D-08, item 5, dispara, e é a página que decide sair do 3D.
 
 ### Estados no `<html>` (classes, lidas pelo CSS)
 

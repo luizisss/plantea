@@ -6,12 +6,14 @@ import {
   montarQuadros,
   POSE_BASE,
   poseNaPosicao,
+  posesDiferentes,
   secaoNaPosicao,
 } from '../../src/3d/cena/coreografia.js'
 import { DESLOCAMENTO_CAMADAS, pontoNaCamadaAberta, progressoDaCamada } from '../../src/3d/cena/explosao.js'
 import { DT_MAXIMO_S, fatorDeInercia, perseguir } from '../../src/3d/cena/inercia.js'
 import { criarPosesFixas, criarRoteiro, ETAPAS, FORMATOS, formatoDaTela } from '../../src/3d/cena/roteiro.js'
 import { criarDensidadeAdaptativa } from '../../src/3d/cena/densidade-adaptativa.js'
+import { criarMonitorDeQuadros, QUADROS_POR_SEGUNDO_MINIMOS } from '../../src/3d/cena/quadros-baixos.js'
 
 const ORDEM_DA_PAGINA = ['topo', 'escaneamento', 'camadas', 'para-quem', 'manifesto', 'chamada', 'rodape']
 const pose = (campos) => ({ ...POSE_BASE, ...campos })
@@ -151,3 +153,98 @@ test('densidade adaptativa: a 60 fps não muda', () => {
   for (let i = 0; i < 600; i++) assert.equal(densidade.registrarQuadro(1 / 60), null)
   assert.equal(densidade.densidade(), 2)
 })
+
+/** Registra quadros a uma taxa fixa durante um tempo; devolve a última densidade nova (ou null). */
+function registrarAPorSegundo(densidade, quadrosPorSegundo, segundos) {
+  let ultima = null
+  for (let t = 0; t < segundos - 1e-9; t += 1 / quadrosPorSegundo) {
+    ultima = densidade.registrarQuadro(1 / quadrosPorSegundo) ?? ultima
+  }
+  return ultima
+}
+
+test('densidade adaptativa: com folga por cinco janelas, volta a subir sem passar da inicial', () => {
+  const densidade = criarDensidadeAdaptativa({ inicial: 1, minima: 0.5 })
+  registrarAPorSegundo(densidade, 20, 2.05)
+  assert.equal(densidade.densidade(), 0.8)
+  registrarAPorSegundo(densidade, 60, 12)
+  assert.equal(densidade.densidade(), 1, 'subiu de volta à inicial depois da quarentena')
+  registrarAPorSegundo(densidade, 60, 10)
+  assert.equal(densidade.densidade(), 1, 'nunca acima da inicial')
+})
+
+test('densidade adaptativa: a densidade que acabou de falhar fica em quarentena', () => {
+  const densidade = criarDensidadeAdaptativa({ inicial: 1, minima: 0.5 })
+  registrarAPorSegundo(densidade, 20, 2.05)
+  registrarAPorSegundo(densidade, 60, 6)
+  assert.equal(densidade.densidade(), 0.8, 'cinco janelas boas não bastam logo depois da falha')
+})
+
+test('densidade adaptativa: entre 50 e 58 fps não sobe nem desce', () => {
+  const densidade = criarDensidadeAdaptativa({ inicial: 1, minima: 0.5 })
+  registrarAPorSegundo(densidade, 20, 2.05)
+  registrarAPorSegundo(densidade, 54, 20)
+  assert.equal(densidade.densidade(), 0.8)
+})
+
+test('quadros baixos: média abaixo do mínimo na janela de 3 s depois do aquecimento', () => {
+  const monitor = criarMonitorDeQuadros()
+  assert.equal(registrarNoMonitor(monitor, 30, 3.4), null, 'janela ainda aberta')
+  const resultado = registrarNoMonitor(monitor, 30, 0.2)
+  assert.ok(resultado.abaixo)
+  assert.ok(Math.abs(resultado.media - 30) < 0.5, `média ${resultado.media}`)
+  assert.equal(registrarNoMonitor(monitor, 30, 5), null, 'decide uma vez só')
+  assert.deepEqual(monitor.resultado(), resultado)
+})
+
+test('quadros baixos: a 60 fps não recua, e o mínimo é configurável', () => {
+  const rapido = criarMonitorDeQuadros()
+  assert.equal(registrarNoMonitor(rapido, 60, 4).abaixo, false)
+  const exigente = criarMonitorDeQuadros({ minimo: 1000 })
+  assert.equal(registrarNoMonitor(exigente, 60, 4).abaixo, true)
+  assert.equal(QUADROS_POR_SEGUNDO_MINIMOS, 40)
+})
+
+test('quadros baixos: o aquecimento (compilação) não entra na média', () => {
+  const monitor = criarMonitorDeQuadros()
+  monitor.registrarQuadro(0.45)
+  const resultado = registrarNoMonitor(monitor, 60, 3.2)
+  assert.equal(resultado.abaixo, false, `média ${resultado.media}`)
+})
+
+test('poses diferentes: tolerância absoluta, e o tamanho conta em proporção', () => {
+  const a = pose({ x: 0.5, tamanho: 6 })
+  assert.equal(posesDiferentes(a, { ...a }, 1e-4), false)
+  assert.equal(posesDiferentes(a, { ...a, x: 0.5002 }, 1e-4), true)
+  assert.equal(posesDiferentes(a, { ...a, tamanho: 6.0003 }, 1e-4), false, '0,005% do tamanho')
+  assert.equal(posesDiferentes(a, { ...a, tamanho: 6.01 }, 1e-4), true)
+})
+
+test('roteiro: close do logotipo entre a cobertura e a EVA, com etapa de texto própria', () => {
+  const quadros = montarQuadros(ORDEM_DA_PAGINA, criarRoteiro(FORMATOS.largo))
+  const camadas = ORDEM_DA_PAGINA.indexOf('camadas')
+  const cobertura = poseNaPosicao(quadros, camadas + 0.335)
+  const logotipo = poseNaPosicao(quadros, camadas + 0.455)
+  const eva = poseNaPosicao(quadros, camadas + 0.578)
+  assert.ok(logotipo.tamanho > cobertura.tamanho, 'mais perto que o close da cobertura')
+  assert.ok(logotipo.focoX < cobertura.focoX, 'no calcanhar (−x)')
+  assert.equal(logotipo.rotulos, 0, 'sem rótulo das camadas no close do logotipo')
+  assert.equal(eva.rasante, 1, 'luz rasante no close da EVA')
+  assert.equal(cobertura.rasante, 0)
+  assert.equal(etapaNaFracao(ETAPAS.camadas, 0.455), 'logotipo')
+  assert.equal(etapaNaFracao(ETAPAS.camadas, 0.335), 'cobertura')
+  assert.equal(etapaNaFracao(ETAPAS.camadas, 0.578), 'amortecimento')
+})
+
+test('roteiro: luz de estúdio (sem rasante) fora da vista explodida', () => {
+  const quadros = montarQuadros(ORDEM_DA_PAGINA, criarRoteiro(FORMATOS.estreito))
+  for (const posicao of [0.5, 1.5, 3.5, 4.5, 5.5, 6.5]) assert.equal(poseNaPosicao(quadros, posicao).rasante, 0, `posição ${posicao}`)
+})
+
+function registrarNoMonitor(monitor, quadrosPorSegundo, segundos) {
+  let resultado = null
+  for (let t = 0; t < segundos - 1e-9; t += 1 / quadrosPorSegundo) {
+    resultado = monitor.registrarQuadro(1 / quadrosPorSegundo) ?? resultado
+  }
+  return resultado
+}

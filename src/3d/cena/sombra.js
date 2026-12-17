@@ -1,10 +1,10 @@
-import { Box3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three'
+import { Box3, CanvasTexture, Color, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three'
 
-const OPACIDADE_MAXIMA = 0.42
 /** Distância da sombra abaixo da palmilha, em fração do comprimento dela na tela. */
 const AFASTAMENTO = 0.16
 const ACHATAMENTO = 0.16
 
+/** Núcleo escuro e curto (o contato) dentro de uma penumbra larga: define a base sem endurecer a borda. */
 function texturaDaSombra() {
   const lado = 128
   const tela = document.createElement('canvas')
@@ -13,7 +13,8 @@ function texturaDaSombra() {
   const contexto = tela.getContext('2d')
   const degrade = contexto.createRadialGradient(lado / 2, lado / 2, 0, lado / 2, lado / 2, lado / 2)
   degrade.addColorStop(0, 'rgba(0,0,0,1)')
-  degrade.addColorStop(0.45, 'rgba(0,0,0,0.5)')
+  degrade.addColorStop(0.3, 'rgba(0,0,0,0.82)')
+  degrade.addColorStop(0.62, 'rgba(0,0,0,0.28)')
   degrade.addColorStop(1, 'rgba(0,0,0,0)')
   contexto.fillStyle = degrade
   contexto.fillRect(0, 0, lado, lado)
@@ -21,13 +22,14 @@ function texturaDaSombra() {
 }
 
 /**
- * Sombra de contato suave: uma elipse desfocada voltada para a câmera, logo abaixo da palmilha.
- * Barata (sem mapa de sombra em tempo real, D-14).
+ * Sombra de contato: uma elipse desfocada voltada para a câmera, logo abaixo da palmilha.
+ * Barata (sem mapa de sombra em tempo real, D-14): um só retângulo com textura.
  * @param {Record<string, import('three').Object3D>} camadas
+ * @param {{ cor: string, opacidade: number }} aparencia cor da sombra (tingida pelo fundo fica mais natural) e opacidade máxima
  */
-export function criarSombraDeContato(camadas) {
+export function criarSombraDeContato(camadas, aparencia) {
   const material = new MeshBasicMaterial({
-    color: 0x000000,
+    color: new Color(aparencia.cor),
     map: texturaDaSombra(),
     transparent: true,
     depthWrite: false,
@@ -53,7 +55,7 @@ export function criarSombraDeContato(camadas) {
     const largura = tamanho.x * (1 + 0.08 * elevacao)
     sombra.scale.set(largura, largura * ACHATAMENTO, 1)
     sombra.position.set(centro.x, caixa.min.y - tamanho.x * AFASTAMENTO * (1 + 0.25 * elevacao), centro.z - tamanho.z)
-    material.opacity = OPACIDADE_MAXIMA * peso * (1 - 0.25 * elevacao)
+    material.opacity = aparencia.opacidade * peso * (1 - 0.25 * elevacao)
   }
 
   return { objeto: sombra, atualizar }

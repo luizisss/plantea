@@ -1,12 +1,4 @@
-import {
-  ACESFilmicToneMapping,
-  DirectionalLight,
-  PerspectiveCamera,
-  PMREMGenerator,
-  Scene,
-  SRGBColorSpace,
-  WebGLRenderer,
-} from 'three'
+import { ACESFilmicToneMapping, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, WebGLRenderer } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 /** Lente de fotografia de produto: pouca deformação de perspectiva. */
@@ -16,18 +8,17 @@ const INTENSIDADE_AMBIENTE = 0.7
 const PERTO_M = 0.005
 const LONGE_M = 20
 
-/** Luz principal (alta, à esquerda): sombreia o relevo dos mapas de normal. */
-const LUZ_PRINCIPAL = Object.freeze({ intensidade: 1.8, posicao: [-1.5, 2.5, 1.2] })
-/** Luz de recorte (atrás, à direita): desenha a borda das camadas contra o fundo claro. */
-const LUZ_DE_RECORTE = Object.freeze({ intensidade: 1.2, posicao: [1.8, 0.8, -1.5] })
-
 /**
- * Renderizador, câmera e luz de estúdio. Não conhece a palmilha nem a rolagem.
+ * Renderizador, câmera e ambiente de estúdio. Não conhece a palmilha, as luzes nem a rolagem.
+ *
+ * Sem antisserrilhado por amostragem múltipla (MSAA): medido numa GeForce 210, ele custava mais que
+ * desenhar com o dobro de pixels; a densidade adaptativa gasta melhor esse orçamento (bordas mais nítidas
+ * em densidade cheia do que com MSAA em densidade reduzida). Em telas de densidade 2 o serrilhado nem aparece.
  * @param {HTMLCanvasElement} canvas
  * @param {{ densidade: number }} opcoes densidade de pixels inicial
  */
 export function criarPalco(canvas, { densidade }) {
-  const renderizador = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  const renderizador = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' })
   renderizador.outputColorSpace = SRGBColorSpace
   renderizador.toneMapping = ACESFilmicToneMapping
   renderizador.toneMappingExposure = EXPOSICAO
@@ -40,12 +31,6 @@ export function criarPalco(canvas, { densidade }) {
   geradorDeAmbiente.dispose()
   cena.environment = ambiente
   cena.environmentIntensity = INTENSIDADE_AMBIENTE
-
-  for (const { intensidade, posicao } of [LUZ_PRINCIPAL, LUZ_DE_RECORTE]) {
-    const luz = new DirectionalLight(0xffffff, intensidade)
-    luz.position.set(...posicao)
-    cena.add(luz)
-  }
 
   const camera = new PerspectiveCamera(CAMPO_DE_VISAO_GRAUS, 1, PERTO_M, LONGE_M)
 
@@ -60,6 +45,21 @@ export function criarPalco(canvas, { densidade }) {
   }
   redimensionar()
 
+  /** Libera geometrias, materiais e texturas da cena (o renderizador não faz isso sozinho). */
+  function liberarCena() {
+    const texturas = new Set([ambiente])
+    cena.traverse((objeto) => {
+      objeto.geometry?.dispose()
+      const materiais = [objeto.material ?? []].flat()
+      for (const material of materiais) {
+        for (const valor of Object.values(material)) if (valor?.isTexture) texturas.add(valor)
+        for (const { value } of Object.values(material.uniforms ?? {})) if (value?.isTexture) texturas.add(value)
+        material.dispose()
+      }
+    })
+    for (const textura of texturas) textura.dispose()
+  }
+
   return {
     renderizador,
     cena,
@@ -71,9 +71,11 @@ export function criarPalco(canvas, { densidade }) {
       redimensionar()
     },
     desenhar: () => renderizador.render(cena, camera),
+    /** Libera a cena e devolve o contexto WebGL ao navegador (modo sem 3D, D-08). */
     destruir() {
-      ambiente.dispose()
+      liberarCena()
       renderizador.dispose()
+      renderizador.forceContextLoss()
     },
   }
 }

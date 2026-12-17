@@ -8,9 +8,17 @@ import { createServer } from 'vite'
 export const PORTA_DO_PROTOTIPO = 5174
 const RAIZ_DO_PROJETO = new URL('../../', import.meta.url)
 
-/** Endereço da página do protótipo, com `?teste` para expor o estado da cena. */
-export function enderecoDoPrototipo(servidor) {
-  return `${servidor.resolvedUrls.local[0]}amostras/experiencia.html?teste`
+/** Amostras da experiência 3D (arquivos em amostras/, sem a extensão). */
+export const AMOSTRAS = Object.freeze({ prototipo: 'experiencia', design: 'experiencia-design' })
+
+/**
+ * Endereço de uma amostra, com `?teste` para expor o estado da cena.
+ * @param {import('vite').ViteDevServer} servidor
+ * @param {string} [amostra] nome do arquivo em amostras/, sem a extensão
+ * @param {string} [parametros] parâmetros extras da URL, no formato `&a=b`
+ */
+export function enderecoDoPrototipo(servidor, amostra = AMOSTRAS.prototipo, parametros = '') {
+  return `${servidor.resolvedUrls.local[0]}amostras/${amostra}.html?teste${parametros}`
 }
 
 export async function subirServidor() {
@@ -42,7 +50,10 @@ export async function esperarCena(pagina) {
   await pagina.waitForFunction(() => window.__plantea !== undefined)
   const { motivo } = await pagina.evaluate(() => window.__plantea.pronto)
   if (motivo) return { motivo }
-  await pagina.waitForFunction(() => (window.__plantea.estado()?.quadrosDesenhados ?? 0) > 2)
+  await pagina.waitForFunction(() => {
+    const estado = window.__plantea.estado()
+    return estado !== null && estado.quadrosDesenhados > 0 && estado.quadrosDoLaco > 2
+  })
   return { motivo: null }
 }
 
@@ -74,13 +85,16 @@ const TOLERANCIA_ASSENTADA = 1e-3
 
 const QUADROS_ANTES_DE_CONFERIR = 3
 
-/** Espera alguns quadros novos (a rolagem chegar à cena) e a inércia levar a pose atual até o alvo. */
+/**
+ * Espera algumas voltas do laço (a rolagem chegar à cena) e a inércia levar a pose atual até o alvo.
+ * Conta voltas do laço, não quadros desenhados: a cena parada não é redesenhada.
+ */
 export async function esperarAssentar(pagina, limiteMs = 8000) {
-  const quadroInicial = await pagina.evaluate(() => window.__plantea.estado().quadrosDesenhados)
+  const quadroInicial = await pagina.evaluate(() => window.__plantea.estado().quadrosDoLaco)
   await pagina.waitForFunction(
     ({ tolerancia, minimo }) => {
       const estado = window.__plantea.estado()
-      if (estado.quadrosDesenhados < minimo) return false
+      if (estado.quadrosDoLaco < minimo) return false
       return Object.keys(estado.alvo).every((campo) => {
         const escala = campo === 'tamanho' ? estado.alvo.tamanho : 1
         return Math.abs(estado.alvo[campo] - estado.atual[campo]) / escala < tolerancia

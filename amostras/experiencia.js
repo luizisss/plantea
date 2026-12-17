@@ -1,33 +1,13 @@
 // Monta o protótipo da experiência 3D: só liga as peças de src/ à marcação desta página.
 import './experiencia.css'
-import { ETAPAS } from '../src/3d/cena/roteiro.js'
-import { acompanharCursor } from '../src/js/cursor.js'
-import { acompanharEtapas } from '../src/js/etapas.js'
 import { iniciarExperiencia3d } from '../src/js/experiencia-3d.js'
-import { acompanharProgresso, marcarSecaoAtual } from '../src/js/navegacao-da-historia.js'
-import { CONSULTA_PONTEIRO_FINO, iniciarRolagem } from '../src/js/rolagem.js'
+import { partesDaCena, prepararPaginaDaHistoria } from '../src/js/pagina-da-historia.js'
 import { motivoParaFicarSem3d } from '../src/js/suporte-3d.js'
-import { acenderPalavraPorPalavra } from '../src/js/texto-aceso.js'
 
 const URL_DO_MODELO = `${import.meta.env.BASE_URL}modelos/palmilha.glb`
 const parametros = new URLSearchParams(location.search)
-
 const raiz = document.documentElement
-raiz.classList.add('js')
-const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches
-raiz.classList.toggle('movimento-reduzido', movimentoReduzido)
-const ponteiroFino = matchMedia(CONSULTA_PONTEIRO_FINO).matches
-
-const rolagem = iniciarRolagem({ suave: ponteiroFino && !movimentoReduzido })
-
-for (const secao of document.querySelectorAll('[data-etapas]')) {
-  acompanharEtapas(secao, ETAPAS[secao.dataset.cena])
-}
-for (const paragrafo of document.querySelectorAll('[data-texto-aceso]')) {
-  acenderPalavraPorPalavra(paragrafo, { movimentoReduzido })
-}
-acompanharProgresso(document.querySelector('.progresso__barra'))
-marcarSecaoAtual(document.querySelector('.menu'))
+const preferencias = prepararPaginaDaHistoria()
 
 async function iniciar3d() {
   const motivo = motivoParaFicarSem3d()
@@ -35,17 +15,10 @@ async function iniciar3d() {
     raiz.classList.add('sem-3d')
     return { motivo, experiencia: null }
   }
-  const rotulos = Object.fromEntries(
-    [...document.querySelectorAll('.rotulos [data-camada]')].map((elemento) => [elemento.dataset.camada, elemento]),
-  )
   try {
     const experiencia = await iniciarExperiencia3d({
-      canvas: document.querySelector('.palco'),
-      secoes: [...document.querySelectorAll('[data-cena]')],
-      rotulos,
+      ...partesDaCena(preferencias),
       urlModelo: URL_DO_MODELO,
-      movimentoReduzido,
-      cursor: ponteiroFino && !movimentoReduzido ? acompanharCursor() : null,
       // ?nitido: capturas na densidade cheia mesmo numa GPU fraca (para avaliar luz e material).
       ...(parametros.has('nitido') ? { densidadeMinima: window.devicePixelRatio } : {}),
     })
@@ -67,9 +40,9 @@ if (parametros.has('teste')) {
       experienciaPronta = experiencia
       return { motivo }
     }),
-    lenisAtivo: rolagem.lenisAtivo,
-    movimentoReduzido,
-    rolarPara: rolagem.rolarPara,
+    lenisAtivo: preferencias.rolagem.lenisAtivo,
+    movimentoReduzido: preferencias.movimentoReduzido,
+    rolarPara: preferencias.rolagem.rolarPara,
     estado: () => experienciaPronta?.estado() ?? null,
   }
 }

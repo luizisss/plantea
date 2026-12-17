@@ -21,7 +21,8 @@ import { limitar01, suavizar } from './explosao.js'
  * @property {number} cursor   0 … 1, quanto a palmilha inclina seguindo o cursor
  * @property {number} flutuar  0 … 1, oscilação contínua
  * @property {number} sombra   0 … 1, opacidade da sombra de contato
- * @property {number} focoX    ponto da palmilha (m, espaço dela) colocado em (x, y) na tela
+ * @property {number} rasante  0 … 1, luz principal rasante (realça o relevo do material em close)
+ * @property {number} focoX   ponto da palmilha (m, espaço dela) colocado em (x, y) na tela
  * @property {number} focoY
  * @property {number} focoZ
  */
@@ -41,6 +42,7 @@ export const POSE_BASE = Object.freeze({
   cursor: 0.25,
   flutuar: 0.4,
   sombra: 0,
+  rasante: 0,
   focoX: 0,
   focoY: 0.008,
   focoZ: 0,
@@ -104,6 +106,20 @@ export function poseNaPosicao(quadros, posicao) {
   const proximo = quadros[seguinte]
   const t = limitar01((posicao - anterior.em) / (proximo.em - anterior.em))
   return interpolarPoses(anterior.pose, proximo.pose, suavizar(t))
+}
+
+/**
+ * Diferença entre duas poses acima da tolerância em algum campo (o tamanho conta em proporção, como o zoom
+ * é percebido). Serve para não redesenhar a cena quando ela já assentou.
+ * @param {Pose} a
+ * @param {Pose} b
+ * @param {number} tolerancia
+ */
+export function posesDiferentes(a, b, tolerancia) {
+  return Object.keys(POSE_BASE).some((campo) => {
+    const escala = CAMPOS_LOGARITMICOS.has(campo) ? Math.max(Math.abs(b[campo]), Number.EPSILON) : 1
+    return Math.abs(a[campo] - b[campo]) / escala > tolerancia
+  })
 }
 
 /**

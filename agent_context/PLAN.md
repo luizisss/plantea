@@ -356,11 +356,11 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run build` passa; testes de unidade e do protótipo passam (os da amostra nova inclusos); capturas de cada seção em 1440 e 390 px conferidas pelo orquestrador; quadros por segundo medidos antes e depois nesta máquina, sem piora; o Luiz vê a amostra rodando e aprova (ou pede ajustes) na tarefa revisao-design-lp.
 - Dependências: ajustes/prototipo-vista-explodida
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-17; build, 54/54 testes de unidade e 15/15 testes das amostras verificados pelo orquestrador; capturas conferidas em 1440 e 390 px; fps medidos antes e depois, sem piora. O Luiz viu a amostra, mostrou ao amigo por um link temporário do ngrok e aprovou: "o design está aprovado". Observação: `amostras/experiencia-design.html` entrou no build com noindex; sai do build antes da publicação ou é substituída pela página real)
 
-#### revisao-design-lp — Luiz revê o design da LP com o modelo e a história 3D
+#### revisao-design-lp — Luiz decide a estrutura das seções e o replanejamento das fases seguintes
 - Origem: pedido do usuário
-- Descrição: apresentar ao Luiz o modelo GLB e o protótipo da vista explodida rodando, junto das direções visuais A–D (`amostras/direcoes.html`, branch `prototipo/visual`), e decidir: direção visual (cores, tipografia, logotipo), estrutura de seções (incluindo a seção "personalização" sugerida pelo amigo), e o que muda nas tarefas de conteúdo, páginas, SEO e qualidade. O resultado vira atualização do PRD, SDD e PLAN registrada no CHANGELOG.
+- Descrição: a direção visual (direção E) e a experiência 3D já estão aprovadas (2026-12-17, ver ajustes/design-sobre-experiencia-3d). Falta decidir com o Luiz a estrutura final das seções (incluindo a seção "personalização" sugerida pelo amigo) e como a página real reaproveita a amostra aprovada; o resultado revisa as tarefas das fases fundacao (identidade-visual), conteudo, paginas, seo e qualidade, com PRD/SDD/PLAN atualizados e registrados no CHANGELOG.
 - Rastreável a: agent_context/CHANGELOG.md, entrada "Recomendações do desenvolvedor amigo"
 - Classificação: { complexidade: mecanica, risco: baixo }
 - Classificação da mudança: cosmética

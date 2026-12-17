@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Plantea — experiência 3D com o design da direção E (projeto de portfólio)</title>
+    <link rel="preload" href="%BASE%fontes/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE%fontes/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="./experiencia-design.js"></script>
+  </head>
+  <body>
+    <p class="aviso">Projeto de portfólio. A Plantea é uma marca fictícia e nada aqui está à venda.</p>
+
+    <div class="progresso" aria-hidden="true"><span class="progresso__barra"></span></div>
+
+    <nav class="menu" aria-label="Seções da página">
+      <a href="#topo"><span>Início</span></a>
+      <a href="#escaneamento"><span>Escaneamento</span></a>
+      <a href="#camadas"><span>Camadas</span></a>
+      <a href="#para-quem"><span>Para quem</span></a>
+      <a href="#manifesto"><span>Ideia</span></a>
+      <a href="#chamada"><span>Pedir</span></a>
+      <a href="#rodape"><span>Fim</span></a>
+    </nav>
+
+    <canvas
+      class="palco"
+      role="img"
+      aria-label="Palmilha Plantea em 3D, com três camadas: base de TPU em colmeia, amortecimento de espuma EVA e cobertura de tecido respirável com o logotipo gravado no calcanhar."
+    ></canvas>
+
+    <p class="aviso-recuo" role="status" hidden>
+      <span>A animação 3D foi desligada para a página rolar sem travar neste aparelho.</span>
+      <button type="button" class="aviso-recuo__fechar" aria-label="Fechar aviso">×</button>
+    </p>
+
+    <header class="cabecalho">
+      <a class="logo" href="#topo" aria-label="Plantea, início">Plantea</a>
+      <a class="cabecalho__link" href="#chamada">Quero a minha</a>
+    </header>
+
+    <main>
+      <section id="topo" class="secao secao--topo" data-cena="topo" aria-labelledby="topo-titulo">
+        <div class="texto texto--topo">
+          <h1 class="titulo titulo--heroi" id="topo-titulo">Feita a partir do seu <em class="acento">pé.</em></h1>
+          <p class="apoio">Você escaneia o pé com o celular. A gente modela a palmilha nas suas medidas e imprime em 3D.</p>
+          <a class="botao" href="#chamada">Quero a minha <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="aviso-sem-3d">A visualização 3D não está disponível neste navegador. Todo o conteúdo continua abaixo.</p>
+      </section>
+
+      <section id="escaneamento" class="secao secao--escura secao--presa secao--escaneamento" data-cena="escaneamento" data-etapas>
+        <div class="secao__fixo">
+          <div class="etapas">
+            <article data-etapa="escaneie">
+              <span class="numero">01</span>
+              <h2 class="titulo titulo--etapa"><em class="acento">Escaneie</em> o pé</h2>
+              <p>Com o celular, em casa, você fotografa o pé em volta. As fotos viram milhares de pontos.</p>
+            </article>
+            <article data-etapa="modela">
+              <span class="numero">02</span>
+              <h2 class="titulo titulo--etapa">A gente <em class="acento">modela</em></h2>
+              <p>Os pontos viram a forma da sua sola: o arco, o calcanhar e a largura da frente do pé.</p>
+            </article>
+            <article data-etapa="imprime">
+              <span class="numero">03</span>
+              <h2 class="titulo titulo--etapa">E <em class="acento">imprime</em> em 3D</h2>
+              <p>A base sai da impressora em camadas finas, já com o relevo do seu pé, e chega pelo correio.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="camadas" class="secao secao--escura secao--presa secao--camadas" data-cena="camadas" data-etapas>
+        <div class="secao__fixo">
+          <div class="etapas">
+            <article data-etapa="abertura">
+              <span class="numero">Por dentro</span>
+              <h2 class="titulo titulo--etapa">Três camadas, um <em class="acento">só</em> pé</h2>
+              <p>Cada camada tem uma função. Role para ver cada uma de perto.</p>
+            </article>
+            <article data-etapa="cobertura">
+              <span class="numero">Camada 1 · Tecido</span>
+              <h2 class="titulo titulo--etapa"><em class="acento">Cobertura</em></h2>
+              <p>Tecido respirável e perfurado, com costura na borda. É a parte que encosta no pé.</p>
+            </article>
+            <article data-etapa="logotipo">
+              <span class="numero">No calcanhar</span>
+              <h2 class="titulo titulo--etapa">Gravada, <em class="acento">não</em> impressa</h2>
+              <p>A marca é prensada no tecido: fica em baixo-relevo e não descasca com o uso.</p>
+            </article>
+            <article data-etapa="amortecimento">
+              <span class="numero">Camada 2 · EVA</span>
+              <h2 class="titulo titulo--etapa"><em class="acento">Amortecimento</em></h2>
+              <p>Espuma de EVA leve, com poros, que absorve parte do impacto de cada passo.</p>
+            </article>
+            <article data-etapa="base">
+              <span class="numero">Camada 3 · TPU</span>
+              <h2 class="titulo titulo--etapa"><em class="acento">Base</em> em colmeia</h2>
+              <p>TPU impresso em 3D: firme no arco e no calcanhar, leve no resto, no desenho da sua sola.</p>
+            </article>
+            <article data-etapa="remonta">
+              <span class="numero">Montada</span>
+              <h2 class="titulo titulo--etapa">Juntas, viram a <em class="acento">sua</em></h2>
+              <p>De 3 mm na frente a 6 mm no calcanhar.</p>
+            </article>
+          </div>
+          <ol class="rotulos" aria-label="Camadas da palmilha">
+            <li data-camada="cobertura"><strong>Cobertura</strong> <span>tecido respirável</span></li>
+            <li data-camada="amortecimento"><strong>Amortecimento</strong> <span>espuma EVA</span></li>
+            <li data-camada="base"><strong>Base</strong> <span>TPU em colmeia</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="para-quem" class="secao secao--para-quem" data-cena="para-quem" aria-labelledby="para-quem-titulo">
+        <div class="texto texto--largo">
+          <h2 class="titulo titulo--secao" id="para-quem-titulo">Para quem <em class="acento">vive</em> de pé</h2>
+          <ul class="cartoes">
+            <li class="cartao">
+              <svg class="cartao__icone" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" /><path d="M16 9v7l5 3" /></svg>
+              <h3 class="cartao__titulo">Passa o dia em pé</h3>
+              <p>Balcão, sala de aula, plantão. Uma palmilha no formato do seu pé acompanha o turno inteiro.</p>
+            </li>
+            <li class="cartao">
+              <svg class="cartao__icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 9h14M6 16h20M12 23h14" /><path d="M22 5l4 4-4 4M22 19l4 4-4 4" /></svg>
+              <h3 class="cartao__titulo">Corre ou treina</h3>
+              <p>EVA para amortecer as passadas, sobre uma base que não perde a forma com o uso.</p>
+            </li>
+            <li class="cartao">
+              <svg class="cartao__icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27s-10-6-10-14a6 6 0 0 1 10-4 6 6 0 0 1 10 4c0 8-10 14-10 14z" /></svg>
+              <h3 class="cartao__titulo">Sente desconforto ao caminhar</h3>
+              <p>Uma palmilha sob medida pode deixar o dia mais confortável. Não substitui a avaliação de um profissional de saúde.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="manifesto" class="secao secao--manifesto" data-cena="manifesto">
+        <div class="texto">
+          <p class="manifesto" data-texto-aceso>
+            Nenhum pé é igual ao outro. Por isso a palmilha começa pelo seu: cada curva vem do escaneamento, cada
+            camada tem um motivo, e o resultado é um apoio que acompanha você do primeiro ao último passo do dia.
+          </p>
+        </div>
+      </section>
+
+      <section id="chamada" class="secao secao--chamada" data-cena="chamada" aria-labelledby="chamada-titulo">
+        <div class="texto cartao-chamada">
+          <h2 class="titulo titulo--secao" id="chamada-titulo">Pronto para a <em class="acento">sua</em>?</h2>
+          <p>Peça uma demonstração. É um projeto de portfólio: nada é enviado nem cobrado.</p>
+          <a class="botao" href="#topo">Quero a minha <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer id="rodape" class="secao secao--escura secao--rodape" data-cena="rodape">
+      <div class="texto rodape__base">
+        <span class="logo logo--rodape">Plantea</span>
+        <p>Projeto de portfólio. Marca, produto e preços são fictícios.</p>
+        <p><a href="%PORTFOLIO_URL%">Ver o portfólio</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

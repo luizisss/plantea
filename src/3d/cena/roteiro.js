@@ -6,7 +6,7 @@ import { pontoNaCamadaAberta } from './explosao.js'
  *
  * As frações de cada seção dependem da altura dela no CSS (progresso medido do topo da seção no meio
  * da tela até o fim dela no meio da tela). Numa seção de altura h telas, a parte presa (sticky) vai
- * de 0,5/h a (h − 0,5)/h. Alturas usadas aqui: escaneamento 2,5 telas; camadas 4 telas.
+ * de 0,5/h a (h − 0,5)/h. Alturas usadas aqui: escaneamento 2,5 telas; camadas 4,5 telas.
  */
 
 export const FORMATOS = Object.freeze({ largo: 'largo', estreito: 'estreito' })
@@ -25,11 +25,12 @@ const VOLTA = Math.PI * 2
 export const ETAPAS = Object.freeze({
   escaneamento: Object.freeze({ escaneie: [0, 0.32], modela: [0.32, 0.52], imprime: [0.52, 1.01] }),
   camadas: Object.freeze({
-    abertura: [0, 0.3],
-    cobertura: [0.3, 0.46],
-    amortecimento: [0.46, 0.62],
-    base: [0.62, 0.78],
-    remonta: [0.78, 1.01],
+    abertura: [0, 0.28],
+    cobertura: [0.28, 0.4],
+    logotipo: [0.4, 0.52],
+    amortecimento: [0.52, 0.645],
+    base: [0.645, 0.77],
+    remonta: [0.77, 1.01],
   }),
 })
 
@@ -41,6 +42,8 @@ const PONTO_CLOSE = Object.freeze({
   base: [-0.055, 0.009, 0.012],
 })
 const PONTO_COLMEIA = Object.freeze([0.0, 0.008, -0.005])
+/** Centro do logotipo gravado no calcanhar da cobertura (modelo/palmilha.py, FRACAO_LOGOTIPO). */
+const PONTO_LOGOTIPO = Object.freeze([-0.089, 0.012, 0.0])
 
 const ESPACO_CLOSE = Object.freeze({ cobertura: 1, amortecimento: 1.5, base: 1.9 })
 const ESPACO_COLMEIA = 6
@@ -110,7 +113,14 @@ function posesDoFormato(formato) {
     escaneamento,
     visaoGeral,
     closeCobertura: close('cobertura', { tamanho: 1.9, rotX: 0.85, rotY: -0.35, rotZ: 0.1 }),
-    closeAmortecimento: close('amortecimento', { tamanho: 1.8, rotX: 0.42, rotY: -0.15, rotZ: 0.06 }),
+    // Rasante: a luz principal passa quase deitada sobre a espuma, para os poros fazerem sombra.
+    closeAmortecimento: close('amortecimento', { tamanho: 1.8, rotX: 0.42, rotY: -0.15, rotZ: 0.06, rasante: 1 }),
+    // Visto quase de cima, com a ponta à direita: o texto gravado se lê da esquerda para a direita.
+    // Meia luz rasante: o baixo-relevo das letras marca sombra sem escurecer o tecido branco.
+    closeLogotipo: {
+      ...close('cobertura', { rotulos: 0, rasante: 0.6, tamanho: largo ? 3.4 : 5, rotX: 1.12, rotY: 0.06, rotZ: -0.08 }),
+      ...focoNaCamada('cobertura', PONTO_LOGOTIPO, ESPACO_CLOSE.cobertura),
+    },
     closeBase: close('base', { tamanho: 2.0, rotX: 0.7, rotY: 0.3, rotZ: -0.05 }),
     aoLado,
     aoOutroLado: { ...aoLado, x: largo ? -0.56 : 0 },
@@ -159,16 +169,18 @@ export function criarRoteiro(formato) {
       [0.74, { ...p.escaneamento, material: 1, rotY: 0.12 }],
     ],
     camadas: [
-      [0.125, p.visaoGeral],
-      [0.25, aberta],
-      [0.34, p.closeCobertura],
-      [0.42, { ...p.closeCobertura, rotY: p.closeCobertura.rotY + 0.12 }],
-      [0.5, p.closeAmortecimento],
-      [0.58, { ...p.closeAmortecimento, rotY: p.closeAmortecimento.rotY + 0.1 }],
-      [0.66, p.closeBase],
-      [0.74, { ...p.closeBase, rotY: p.closeBase.rotY - 0.1 }],
-      [0.81, { ...aberta, rotY: -0.3 }],
-      [0.875, { ...p.visaoGeral, rotY: -0.2 }],
+      [0.111, p.visaoGeral],
+      [0.222, aberta],
+      [0.302, p.closeCobertura],
+      [0.364, { ...p.closeCobertura, rotY: p.closeCobertura.rotY + 0.12 }],
+      [0.427, p.closeLogotipo],
+      [0.484, { ...p.closeLogotipo, rotZ: p.closeLogotipo.rotZ + 0.05 }],
+      [0.547, p.closeAmortecimento],
+      [0.609, { ...p.closeAmortecimento, rotY: p.closeAmortecimento.rotY + 0.1 }],
+      [0.671, p.closeBase],
+      [0.733, { ...p.closeBase, rotY: p.closeBase.rotY - 0.1 }],
+      [0.804, { ...aberta, rotY: -0.3 }],
+      [0.889, { ...p.visaoGeral, rotY: -0.2 }],
     ],
     'para-quem': giroDoLado(0.4),
     manifesto: [
