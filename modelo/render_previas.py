@@ -5,7 +5,9 @@ Uso (sem janela):
         --python modelo/render_previas.py -- public/modelos/palmilha.glb shots
 
 Grava modelo-montado.png, modelo-aberto.png, modelo-ancoras.png,
-modelo-topo.png e modelo-calcanhar.png na pasta de saída.
+modelo-topo.png e modelo-calcanhar.png na pasta de saída, mais os closes de
+cada material: modelo-close-tecido.png (costura e furos), modelo-close-logo.png,
+modelo-close-eva.png e modelo-close-colmeia.png.
 Eixos do Blender depois da importação: X para a ponta, +Y medial, +Z para cima.
 """
 
@@ -37,6 +39,12 @@ VISTA_ABERTO = Vista("modelo-aberto.png", (0.05, -0.40, 0.20), (0.0, 0.0, 0.03))
 VISTA_ANCORAS = Vista("modelo-ancoras.png", (0.05, -0.40, 0.20), (0.0, 0.0, 0.03))
 VISTA_TOPO = Vista("modelo-topo.png", (0.0, 0.0, 0.6), (0.0, 0.0, 0.0), ortografica_m=0.32)
 VISTA_CALCANHAR = Vista("modelo-calcanhar.png", (-0.30, 0.17, 0.09), (-0.075, 0.0, 0.006), lente_mm=60.0)
+
+# Closes (cerca de 6 cm de largura de quadro), um por material.
+VISTA_CLOSE_TECIDO = Vista("modelo-close-tecido.png", (0.080, -0.095, 0.075), (0.065, -0.030, 0.004), lente_mm=60.0)
+VISTA_CLOSE_LOGO = Vista("modelo-close-logo.png", (-0.080, -0.055, 0.100), (-0.089, 0.0, 0.003), lente_mm=70.0)
+VISTA_CLOSE_EVA = Vista("modelo-close-eva.png", (0.075, -0.100, 0.085), (0.060, -0.030, 0.031), lente_mm=60.0)
+VISTA_CLOSE_COLMEIA = Vista("modelo-close-colmeia.png", (0.020, -0.085, 0.070), (0.0, -0.010, 0.003), lente_mm=60.0)
 
 
 def argumentos():
@@ -137,6 +145,15 @@ def afastar_camadas(camadas, afastamento_m):
         camada.location.z = indice * afastamento_m
 
 
+def renderizar_so(camadas_visiveis, camadas, camera, vista, pasta):
+    """Renderiza só as camadas pedidas (as de cima escondem a textura das de baixo)."""
+    for camada in camadas:
+        camada.hide_render = camada not in camadas_visiveis
+    renderizar(camera, vista, pasta)
+    for camada in camadas:
+        camada.hide_render = False
+
+
 def marcar_ancoras():
     """Esferas vermelhas nas âncoras, só para conferir a posição dos rótulos."""
     material = bpy.data.materials.new("marcador")
@@ -157,12 +174,15 @@ def principal():
     criar_luzes_estudio()
     camera = criar_camera()
 
-    for vista in (VISTA_MONTADO, VISTA_TOPO, VISTA_CALCANHAR):
+    for vista in (VISTA_MONTADO, VISTA_TOPO, VISTA_CALCANHAR, VISTA_CLOSE_TECIDO, VISTA_CLOSE_LOGO):
         renderizar(camera, vista, pasta)
+    base, amortecimento, _ = camadas
+    renderizar_so([base], camadas, camera, VISTA_CLOSE_COLMEIA, pasta)
 
     afastar_camadas(camadas, AFASTAMENTO_ABERTO_M)
     bpy.context.view_layer.update()
     renderizar(camera, VISTA_ABERTO, pasta)
+    renderizar_so([base, amortecimento], camadas, camera, VISTA_CLOSE_EVA, pasta)
     marcar_ancoras()
     renderizar(camera, VISTA_ANCORAS, pasta)
 

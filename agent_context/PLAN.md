@@ -89,7 +89,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run modelo`, `npm run test:unidade` (com teste novo: as três âncoras ficam a pelo menos 30 mm uma da outra no plano) e `npm run build` passam; GLB até 1,5 MB e 60 mil triângulos; prévias de close de cada material conferidas pelo orquestrador (costura, furos, poros, colmeia e logotipo legíveis).
 - Dependências: modelo-3d/refinar-forma-palmilha
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-17; GLB de 1 396 KB, 38 832 triângulos, 26/26 testes e build verificados pelo orquestrador; closes conferidos: colmeia com profundidade, costura em geometria, furos de ventilação, poros da EVA e logotipo gravado. Pontos conhecidos: trama do tecido sem fios nítidos fora da área do logotipo; sobram ~100 KB até o limite de 1,5 MB, então textura nova exige compressão)
 
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada

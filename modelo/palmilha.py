@@ -12,6 +12,13 @@ Construção: o contorno é uma spline fechada; o miolo é triangulado uma vez
 (Delaunay restrito ao contorno recuado do raio da borda); cada camada é a
 região entre duas superfícies empilhadas na vertical (relevo + espessuras
 acumuladas), fechada por uma parede de perfil arredondado.
+
+Acabamento: TPU e EVA usam ladrilhos periódicos (colmeia; espuma com poros).
+A cobertura usa uma textura de detalhe NÃO repetida, projetada de cima sobre a
+planta, porque furos de ventilação e logotipo não são periódicos; a mesma
+textura guarda uma ilha de alta resolução para o logotipo e uma amostra da
+linha torcida. Os pespontos da costura são geometria (pequenos sólidos sobre
+a cobertura), mapeados nessa amostra.
 """
 
 import math
@@ -59,6 +66,34 @@ CORES = {                      # sRGB, hexadecimal
     "EVA": "#C8B69A",
     "Tecido": "#ECE7DF",
 }
+COR_LINHA_COSTURA = "#9A8C7A"  # tom sobre tom, mais escuro que o tecido
+
+# Costura (pespontos de geometria sobre a cobertura).
+DISTANCIA_COSTURA_MM = 3.4     # da borda externa da cobertura ao eixo da costura
+PASSO_PONTO_MM = 3.6           # de um ponto ao seguinte
+COMPRIMENTO_PONTO_MM = 2.7     # parte visível da linha em cada ponto
+LARGURA_LINHA_MM = 0.8
+ALTURA_LINHA_MM = 0.2          # acima do tecido
+AFUNDAMENTO_LINHA_MM = 0.1     # a base do ponto entra no tecido (sem fresta)
+TORCOES_POR_PONTO = 6          # cabos da linha torcida ao longo de um ponto
+ALTURA_CABO_LINHA_MM = 0.04
+CONTRASTE_CABOS_LINHA = 0.18   # o vão entre cabos fica 18% mais escuro
+OCLUSAO_BASE_LINHA = 0.3       # a linha escurece onde encosta no tecido
+ESPACAMENTO_TRAJETO_COSTURA_MM = 0.25
+
+# Perfuração de ventilação (furos na textura do tecido).
+PASSO_FUROS_MM = 5.0
+RAIO_FURO_MM = 0.75
+TRECHO_FUROS = (0.40, 0.95)    # fração do comprimento: meio do pé e antepé (eixo da área oval)
+SEMIEIXO_LARGURA_FUROS = 0.38  # meia largura da área oval, em fração da largura
+FOLGA_FUROS_BORDA_MM = 11.0    # nenhum furo mais perto da borda que isso
+
+# Logotipo gravado no calcanhar da cobertura (fonte embutida do Blender).
+TEXTO_LOGOTIPO = "Plantea"
+LARGURA_LOGOTIPO_MM = 30.0
+FRACAO_LOGOTIPO = 0.17         # centro do logotipo, fração do comprimento
+PROFUNDIDADE_LOGOTIPO_MM = 0.14
+ESPACAMENTO_LETRAS_LOGOTIPO = 1.06  # 1 = o da fonte
 
 # ---------------------------------------------------------------------------
 # Contorno de referência (pé direito, tamanho 42): (x mm a partir do
@@ -95,22 +130,21 @@ class Camada:
     espessura_frente_mm: float
     segmentos_borda: int
     expoente_borda: float      # 2 = elipse; maior = parede mais reta
+    fracao_ancora: float       # âncora do rótulo: borda lateral, nesta fração do comprimento
 
 
+# Âncoras espalhadas ao longo da borda lateral (cerca de 60 mm entre vizinhas),
+# para os rótulos da vista explodida não se empilharem.
 CAMADAS = (  # de baixo para cima
-    Camada("base", "TPU", 3.5, 1.5, 8, 3.0),
-    Camada("amortecimento", "EVA", 2.0, 1.0, 6, 2.6),
-    Camada("cobertura", "Tecido", 0.5, 0.5, 4, 2.0),
+    Camada("base", "TPU", 3.5, 1.5, 8, 3.0, fracao_ancora=0.32),
+    Camada("amortecimento", "EVA", 2.0, 1.0, 6, 2.6, fracao_ancora=0.54),
+    Camada("cobertura", "Tecido", 0.5, 0.5, 4, 2.0, fracao_ancora=0.76),
 )
-
-# Ponto das âncoras dos rótulos: borda lateral, nesta fração do comprimento.
-FRACAO_ANCORA = 0.56
 
 
 @dataclass(frozen=True)
 class Textura:
-    periodo_u_mm: float
-    periodo_v_mm: float
+    """Imagens e parâmetros do material (o mapeamento UV fica em outro objeto)."""
     cor: object                # imagem (bpy.types.Image) ou None
     normal: object
     intensidade_normal: float
@@ -246,13 +280,18 @@ class Planta:
     def fracao_comprimento(self, pontos):
         return (pontos[:, 0] - self.x_min) / self.comprimento
 
+    def _lados_em(self, x):
+        return np.interp(x, self.lateral[:, 0], self.lateral[:, 1]), np.interp(x, self.medial[:, 0], self.medial[:, 1])
+
     def fracao_medial(self, pontos):
         """0 na borda lateral, 1 na borda medial, na mesma posição x."""
-        x = pontos[:, 0]
-        y_lateral = np.interp(x, self.lateral[:, 0], self.lateral[:, 1])
-        y_medial = np.interp(x, self.medial[:, 0], self.medial[:, 1])
+        y_lateral, y_medial = self._lados_em(pontos[:, 0])
         largura = np.maximum(y_medial - y_lateral, 1e-6)
         return np.clip((pontos[:, 1] - y_lateral) / largura, 0.0, 1.0)
+
+    def meio_da_largura(self, x):
+        y_lateral, y_medial = self._lados_em(x)
+        return (y_lateral + y_medial) / 2
 
     def distancia_borda(self, pontos):
         return np.array([self.arvore.find((x, y, 0.0))[2] for x, y in pontos])
@@ -375,13 +414,32 @@ def perfil_borda(camada):
 
 
 @dataclass(frozen=True)
+class Solido:
+    """Geometria fechada de uma camada, antes do mapeamento UV."""
+    vertices: np.ndarray       # (V, 3) mm
+    faces: list                # tuplas de índices: faces de cima, faces de baixo, faces da parede
+    faces_de_cima: int         # as faces de baixo vêm logo depois, na mesma quantidade
+    parede_por_canto: np.ndarray  # (cantos da parede, 2) mm: posição ao longo da borda e altura sobre o perfil
+
+
+@dataclass(frozen=True)
 class MalhaCamada:
     vertices: np.ndarray       # (V, 3) mm
     faces: list                # tuplas de índices
     uv_por_canto: np.ndarray   # (cantos, 2), na mesma ordem dos cantos das faces
 
 
-def montar_camada(miolo, alturas, camada, textura):
+def juntar_malhas(primeira, segunda):
+    deslocamento = len(primeira.vertices)
+    faces = primeira.faces + [tuple(i + deslocamento for i in face) for face in segunda.faces]
+    return MalhaCamada(
+        np.vstack((primeira.vertices, segunda.vertices)),
+        faces,
+        np.vstack((primeira.uv_por_canto, segunda.uv_por_canto)),
+    )
+
+
+def montar_camada(miolo, alturas, camada):
     """Sólido fechado entre duas superfícies, com parede de borda arredondada."""
     z_baixo, z_cima = alturas
     total = len(miolo.vertices)
@@ -410,28 +468,21 @@ def montar_camada(miolo, alturas, camada, textura):
             return int(total + borda[i])
         return 2 * total + (k - 1) * n + i
 
-    faces, uvs = [], []
-    planar = vertices[:, :2] / (textura.periodo_u_mm, textura.periodo_v_mm)
-    for tri in miolo.triangulos:
-        faces.append(tuple(int(i) for i in tri))
-        uvs.extend(planar[tri])
-    for tri in miolo.triangulos:
-        invertido = [int(total + i) for i in tri[::-1]]
-        faces.append(tuple(invertido))
-        uvs.extend(planar[invertido])
+    faces = [tuple(int(i) for i in tri) for tri in miolo.triangulos]
+    faces += [tuple(int(total + i) for i in tri[::-1]) for tri in miolo.triangulos]
 
     passos = np.linalg.norm(np.diff(np.vstack((pontos_borda, pontos_borda[:1])), axis=0), axis=1)
-    arco = np.concatenate(([0.0], np.cumsum(passos))) / textura.periodo_u_mm
-    descida = descida_na_parede(vertices, indice_anel, segmentos, n)
-    v_parede = (z_cima[borda][None, :] - descida) / textura.periodo_v_mm
+    arco = np.concatenate(([0.0], np.cumsum(passos)))
+    altura_no_perfil = z_cima[borda][None, :] - descida_na_parede(vertices, indice_anel, segmentos, n)
+    parede = []
     for k in range(segmentos):
         for i in range(n):
             seguinte = (i + 1) % n
             # (anel, ponto da borda, posição no arco); i + 1 no arco evita o salto na emenda.
             cantos = ((k, i, i), (k + 1, i, i), (k + 1, seguinte, i + 1), (k, seguinte, i + 1))
             faces.append(tuple(indice_anel(kk, ii) for kk, ii, _ in cantos))
-            uvs.extend((arco[posicao], v_parede[kk, ii]) for kk, ii, posicao in cantos)
-    return MalhaCamada(vertices, faces, np.array(uvs, dtype=float))
+            parede.extend((arco[posicao], altura_no_perfil[kk, ii]) for kk, ii, posicao in cantos)
+    return Solido(vertices, faces, len(miolo.triangulos), np.array(parede, dtype=float))
 
 
 def descida_na_parede(vertices, indice_anel, segmentos, n):
@@ -445,22 +496,205 @@ def descida_na_parede(vertices, indice_anel, segmentos, n):
     return np.vstack((np.zeros((1, n)), np.cumsum(passos, axis=0)))
 
 
-def ponto_ancora(planta, miolo, meio_borda):
-    """Ponto da borda lateral, no meio da altura da camada, em FRACAO_ANCORA do comprimento."""
+def ponto_ancora(planta, miolo, meio_borda, fracao_comprimento):
+    """Ponto da borda lateral, no meio da altura da camada, na fração do comprimento pedida."""
     pontos = miolo.vertices[miolo.borda]
     lateral = np.where(miolo.normais_borda[:, 1] < -0.5)[0]
-    alvo_x = planta.x_min + FRACAO_ANCORA * planta.comprimento
+    alvo_x = planta.x_min + fracao_comprimento * planta.comprimento
     i = lateral[np.argmin(np.abs(pontos[lateral, 0] - alvo_x))]
     xy = pontos[i] + miolo.normais_borda[i] * RAIO_BORDA_MM
     return np.array((xy[0], xy[1], meio_borda[i]))
 
 
 # ---------------------------------------------------------------------------
-# Texturas (geradas aqui, periódicas, gravadas em PNG e embutidas no GLB)
+# Acabamento por material: mapeamento UV (e, na cobertura, a costura)
 # ---------------------------------------------------------------------------
 
+def cantos_das_faces(faces):
+    return np.array([i for face in faces for i in face], dtype=int)
+
+
+class AcabamentoLadrilhado:
+    """Ladrilho periódico: projeção de cima nas faces de cima e de baixo; na parede,
+    posição ao longo da borda e altura sobre o perfil."""
+
+    def __init__(self, textura, periodo_u_mm, periodo_v_mm):
+        self.textura = textura
+        self.periodo = np.array((periodo_u_mm, periodo_v_mm))
+
+    def malha(self, solido):
+        planas = solido.faces[:2 * solido.faces_de_cima]
+        planar = solido.vertices[cantos_das_faces(planas), :2] / self.periodo
+        parede = solido.parede_por_canto / self.periodo
+        return MalhaCamada(solido.vertices, solido.faces, np.vstack((planar, parede)))
+
+
+class AcabamentoCobertura:
+    """Projeção de cima na textura de detalhe da cobertura, mais os pontos da costura.
+
+    As faces de cima que cabem inteiras na ilha do logotipo usam a região de alta
+    resolução; as demais, a região da planta. As duas mostram o mesmo desenho em mm,
+    então a emenda entre elas só muda a nitidez.
+    """
+
+    def __init__(self, textura, regioes, costura):
+        self.textura = textura
+        self.regioes = regioes
+        self.costura = costura
+
+    def malha(self, solido):
+        cantos = cantos_das_faces(solido.faces)
+        uv = self.regioes.planta.uv(solido.vertices[cantos])
+        inicio = 0
+        for face in solido.faces[:solido.faces_de_cima]:
+            pontos = solido.vertices[list(face)]
+            if self.regioes.logotipo.cobre(pontos):
+                uv[inicio:inicio + len(face)] = self.regioes.logotipo.uv(pontos)
+            inicio += len(face)
+        return juntar_malhas(MalhaCamada(solido.vertices, solido.faces, uv), self.costura)
+
+
+# ---------------------------------------------------------------------------
+# Costura: pontos de linha como pequenos sólidos sobre a cobertura
+# ---------------------------------------------------------------------------
+
+class SuperficieTriangulada:
+    """Altura (mm) de uma face de cima, interpolada nos mesmos triângulos da malha."""
+
+    VIZINHOS_PROCURADOS = 12
+
+    def __init__(self, miolo, z):
+        self.vertices, self.triangulos, self.z = miolo.vertices, miolo.triangulos, z
+        centros = self.vertices[self.triangulos].mean(axis=1)
+        self.arvore = kdtree.KDTree(len(centros))
+        for indice, (x, y) in enumerate(centros):
+            self.arvore.insert((x, y, 0.0), indice)
+        self.arvore.balance()
+
+    def altura(self, ponto):
+        for _, indice, _ in self.arvore.find_n((ponto[0], ponto[1], 0.0), self.VIZINHOS_PROCURADOS):
+            a, b, c = self.vertices[self.triangulos[indice]]
+            l1, l2 = np.linalg.solve(np.column_stack((b - a, c - a)), np.asarray(ponto) - a)
+            pesos = np.array((1.0 - l1 - l2, l1, l2))
+            if pesos.min() >= -1e-9:
+                return float(pesos @ self.z[self.triangulos[indice]])
+        raise RuntimeError(f"Ponto {tuple(ponto)} fora da face de cima.")
+
+
+class Trajeto:
+    """Polilinha fechada percorrida pelo comprimento de arco, com uma direção por ponto."""
+
+    def __init__(self, pontos, direcoes):
+        self.pontos = np.vstack((pontos, pontos[:1]))
+        self.direcoes = np.vstack((direcoes, direcoes[:1]))
+        passos = np.linalg.norm(np.diff(self.pontos, axis=0), axis=1)
+        self.acumulado = np.concatenate(([0.0], np.cumsum(passos)))
+
+    @property
+    def comprimento(self):
+        return self.acumulado[-1]
+
+    def em(self, posicao_mm):
+        """Ponto (mm) e direção unitária na posição pedida (dá a volta no fim)."""
+        s = posicao_mm % self.comprimento
+        ponto = np.array([np.interp(s, self.acumulado, self.pontos[:, k]) for k in (0, 1)])
+        direcao = np.array([np.interp(s, self.acumulado, self.direcoes[:, k]) for k in (0, 1)])
+        return ponto, direcao / np.linalg.norm(direcao)
+
+
+# Seção de um ponto, da base do lado de fora à do lado de dentro passando pelo topo:
+# (posição na largura de -1 a 1, altura de 0 a 1); altura None = base afundada no tecido.
+SECAO_PONTO = ((-1.0, None), (-0.55, 0.84), (0.0, 1.0), (0.55, 0.84), (1.0, None))
+# Anéis ao longo do ponto: (fração do comprimento, escala da largura, escala da altura).
+# As pontas se estreitam e descem, como a linha entrando no furo da agulha.
+ANEIS_PONTO = ((0.0, 0.45, 0.25), (0.2, 1.0, 1.0), (0.8, 1.0, 1.0), (1.0, 0.45, 0.25))
+
+
+def secao_ponto_mm():
+    """Pontos (largura, altura) da seção em mm; a base afundada fica abaixo de zero."""
+    return np.array([
+        (largura * LARGURA_LINHA_MM / 2, -AFUNDAMENTO_LINHA_MM if altura is None else altura * ALTURA_LINHA_MM)
+        for largura, altura in SECAO_PONTO
+    ])
+
+
+def contorno_da_secao_mm():
+    """Distância (mm) de cada ponto da seção ao primeiro, por fora da linha (a volta da amostra)."""
+    passos = np.linalg.norm(np.diff(secao_ponto_mm(), axis=0), axis=1)
+    return np.concatenate(([0.0], np.cumsum(passos)))
+
+
+def topologia_ponto():
+    """Faces de um ponto (índices locais) e, por canto, a posição (mm) na amostra da linha.
+
+    Ordem dos cantos: vista de trás (de quem anda pela costura), a seção vai no
+    sentido anti-horário, então as faces assim montadas apontam para fora.
+    """
+    lados, aneis = len(SECAO_PONTO), len(ANEIS_PONTO)
+    volta = contorno_da_secao_mm()
+
+    def canto(anel, k):
+        return anel * lados + k, (ANEIS_PONTO[anel][0] * COMPRIMENTO_PONTO_MM, volta[k])
+
+    faces, amostra = [], []
+    for anel in range(aneis - 1):
+        for k in range(lados):
+            seguinte = (k + 1) % lados
+            cantos = [canto(anel, k), canto(anel + 1, k), canto(anel + 1, seguinte), canto(anel, seguinte)]
+            faces.append(tuple(indice for indice, _ in cantos))
+            amostra.extend(posicao for _, posicao in cantos)
+    for anel, ordem in ((0, range(lados)), (aneis - 1, reversed(range(lados)))):
+        cantos = [canto(anel, k) for k in ordem]
+        faces.append(tuple(indice for indice, _ in cantos))
+        amostra.extend(posicao for _, posicao in cantos)
+    return faces, np.array(amostra)
+
+
+def vertices_ponto(trajeto, superficie, inicio_mm):
+    """Vértices (mm) de um ponto que começa nessa posição do trajeto, assentados no tecido."""
+    secao = secao_ponto_mm()
+    vertices = []
+    for fracao, escala_largura, escala_altura in ANEIS_PONTO:
+        centro, para_dentro = trajeto.em(inicio_mm + fracao * COMPRIMENTO_PONTO_MM)
+        for largura, altura in secao:
+            xy = centro + para_dentro * largura * escala_largura
+            acima = altura if altura < 0 else altura * escala_altura
+            vertices.append((xy[0], xy[1], superficie.altura(xy) + acima))
+    return vertices
+
+
+def montar_costura(planta, superficie, regiao_linha):
+    """Pespontos a DISTANCIA_COSTURA_MM da borda, em volta de toda a cobertura."""
+    contorno = reamostrar_fechada(planta.contorno, ESPACAMENTO_TRAJETO_COSTURA_MM)
+    para_dentro = -normais_externas(contorno)
+    trajeto = Trajeto(contorno + para_dentro * DISTANCIA_COSTURA_MM, para_dentro)
+    quantidade = round(trajeto.comprimento / PASSO_PONTO_MM)
+    passo = trajeto.comprimento / quantidade          # fecha a volta sem um ponto torto
+    faces_ponto, amostra_ponto = topologia_ponto()
+    uv_ponto = regiao_linha.uv(amostra_ponto)
+    vertices, faces = [], []
+    for indice in range(quantidade):
+        inicio = (indice + 0.5) * passo - COMPRIMENTO_PONTO_MM / 2
+        deslocamento = len(vertices)
+        vertices.extend(vertices_ponto(trajeto, superficie, inicio))
+        faces.extend(tuple(i + deslocamento for i in face) for face in faces_ponto)
+    return MalhaCamada(np.array(vertices), faces, np.tile(uv_ponto, (quantidade, 1)))
+
+
+# ---------------------------------------------------------------------------
+# Texturas: geradas aqui, gravadas em PNG ou JPEG e embutidas no GLB
+# ---------------------------------------------------------------------------
+
+SUPERAMOSTRAGEM = 2            # amostras por pixel em cada eixo (antisserrilhado)
+QUALIDADE_JPEG = 90
+
+
 def normal_de_altura(altura_mm, passo_x_mm, passo_y_mm):
-    """Mapa de normal em espaço tangente (+X = u, +Y = v) a partir de um relevo periódico."""
+    """Mapa de normal em espaço tangente (+X = u, +Y = v) a partir de um relevo.
+
+    As diferenças dão a volta nas bordas: exato num ladrilho periódico; numa região
+    não periódica, a borda errada cai na margem que nenhuma face usa.
+    """
     dx = (np.roll(altura_mm, -1, axis=1) - np.roll(altura_mm, 1, axis=1)) / (2 * passo_x_mm)
     dy = (np.roll(altura_mm, -1, axis=0) - np.roll(altura_mm, 1, axis=0)) / (2 * passo_y_mm)
     normal = np.dstack((-dx, -dy, np.ones_like(dx)))
@@ -468,37 +702,32 @@ def normal_de_altura(altura_mm, passo_x_mm, passo_y_mm):
     return normal * 0.5 + 0.5
 
 
+def reduzir(imagem, fator):
+    """Média de blocos fator x fator (de amostras para pixels)."""
+    altura, largura = imagem.shape[0] // fator, imagem.shape[1] // fator
+    blocos = imagem.reshape(altura, fator, largura, fator, *imagem.shape[2:])
+    return blocos.mean(axis=(1, 3))
+
+
+def normal_em_pixels(altura_mm, passo_amostra_mm):
+    """Normal calculada nas amostras e reduzida a pixels (preserva o relevo fino)."""
+    normal = reduzir(normal_de_altura(altura_mm, passo_amostra_mm, passo_amostra_mm) * 2 - 1, SUPERAMOSTRAGEM)
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    return normal * 0.5 + 0.5
+
+
+def desfocar(imagem, sigma_px):
+    """Desfoque gaussiano pela FFT (as bordas dão a volta, por isso só onde há margem)."""
+    fy = np.fft.fftfreq(imagem.shape[0])[:, None]
+    fx = np.fft.fftfreq(imagem.shape[1])[None, :]
+    filtro = np.exp(-2.0 * (math.pi * sigma_px) ** 2 * (fx ** 2 + fy ** 2))
+    return np.real(np.fft.ifft2(np.fft.fft2(imagem) * filtro))
+
+
 def grade_ladrilho(largura_px, altura_px, largura_mm, altura_mm):
     x = (np.arange(largura_px) + 0.5) / largura_px * largura_mm
     y = (np.arange(altura_px) + 0.5) / altura_px * altura_mm
     return np.meshgrid(x, y)
-
-
-# Largura da rampa entre o topo da parede e o fundo do alvéolo. Rampa curta e funda
-# vira um espelho estreito: com luz de lado, cada parede virada para a luz acende
-# como um risco claro.
-RAMPA_PAREDE_COLMEIA_MM = 1.1
-
-
-def colmeia(passo_mm, parede_mm, profundidade_mm, largura_px=256, altura_px=512):
-    """Trama hexagonal da base impressa: (relevo em mm, fator 1 na parede e 0 no alvéolo)."""
-    altura_ladrilho = passo_mm * math.sqrt(3)
-    x, y = grade_ladrilho(largura_px, altura_px, passo_mm, altura_ladrilho)
-    centros = ((0, 0), (passo_mm, 0), (0, altura_ladrilho), (passo_mm, altura_ladrilho),
-               (passo_mm / 2, altura_ladrilho / 2))
-    direcoes = ((1.0, 0.0), (0.5, math.sqrt(3) / 2), (-0.5, math.sqrt(3) / 2))
-    menor_distancia = np.full(x.shape, np.inf)
-    distancia_parede = np.zeros(x.shape)
-    for cx, cy in centros:
-        dx, dy = x - cx, y - cy
-        distancia = np.hypot(dx, dy)
-        mais_perto = distancia < menor_distancia
-        projecao = np.max([np.abs(dx * ux + dy * uy) for ux, uy in direcoes], axis=0)
-        distancia_parede = np.where(mais_perto, passo_mm / 2 - projecao, distancia_parede)
-        menor_distancia = np.minimum(distancia, menor_distancia)
-    fator_parede = 1.0 - suavizar(parede_mm / 2, parede_mm / 2 + RAMPA_PAREDE_COLMEIA_MM, distancia_parede)
-    relevo_mm = profundidade_mm * fator_parede
-    return relevo_mm, fator_parede, (passo_mm / largura_px, altura_ladrilho / altura_px)
 
 
 def ruido_periodico(tamanho_px, semente, expoente):
@@ -513,17 +742,285 @@ def ruido_periodico(tamanho_px, semente, expoente):
     return ruido / ruido.std()
 
 
+def cor_modulada(cor_hex, fator):
+    """Cor do parâmetro (linear) multiplicada por um fator por pixel."""
+    return cor_hex_linear(cor_hex)[None, None, :] * np.asarray(fator)[..., None]
+
+
+def gravar_imagem(pasta, nome, rgb, espaco_de_cor, formato):
+    """Cria a imagem no Blender, grava no formato pedido ("PNG" ou "JPEG") e a embute no .blend.
+
+    O exportador de glTF (formato de imagem AUTO) copia os bytes embutidos como estão:
+    JPEG vale para o que tem ruído (o PNG cresceria demais), PNG para o que é liso.
+    """
+    altura_px, largura_px, _ = rgb.shape
+    imagem = bpy.data.images.new(nome, largura_px, altura_px, alpha=False)
+    imagem.colorspace_settings.name = espaco_de_cor
+    rgba = np.concatenate((np.clip(rgb, 0.0, 1.0), np.ones((altura_px, largura_px, 1))), axis=2)
+    imagem.pixels.foreach_set(rgba.astype(np.float32).ravel())
+    extensao = {"PNG": "png", "JPEG": "jpg"}[formato]
+    imagem.filepath_raw = str(pasta / f"{nome}.{extensao}")
+    imagem.file_format = formato
+    imagem.save(quality=QUALIDADE_JPEG)
+    imagem.pack()
+    return imagem
+
+
+def gravar_cor(pasta, nome, cor_linear, formato):
+    return gravar_imagem(pasta, nome, linear_para_srgb(cor_linear), "sRGB", formato)
+
+
+def gravar_normal(pasta, nome, normal, formato):
+    return gravar_imagem(pasta, nome, normal, "Non-Color", formato)
+
+
+# --- TPU: colmeia impressa -------------------------------------------------
+
+# Largura da rampa entre o topo da parede e o fundo do alvéolo. Rampa curta e funda
+# vira um espelho estreito: com luz de lado, cada parede virada para a luz acende
+# como um risco claro.
+RAMPA_PAREDE_COLMEIA_MM = 1.1
+PASSO_COLMEIA_MM = 7.0
+PAREDE_COLMEIA_MM = 1.3
+PROFUNDIDADE_COLMEIA_MM = 0.4
+# O fundo do alvéolo é uma cuba rasa: a luz varia do pé da parede ao centro.
+CONCAVIDADE_ALVEOLO_MM = 0.1
+# Escurecimento junto ao pé da parede (oclusão), no mapa de cor.
+OCLUSAO_ALVEOLO = 0.45
+ALCANCE_OCLUSAO_MM = 0.6
+
+
+@dataclass(frozen=True)
+class CampoColmeia:
+    distancia_parede: np.ndarray   # mm, do ponto ao eixo da parede mais próxima
+    distancia_centro: np.ndarray   # mm, do ponto ao centro do alvéolo
+    passo_px: tuple                # mm por pixel em x e y
+
+
+def campo_colmeia(largura_px, altura_px):
+    """Distâncias da trama hexagonal num ladrilho periódico (largura = passo, altura = passo·√3)."""
+    passo = PASSO_COLMEIA_MM
+    altura_ladrilho = passo * math.sqrt(3)
+    x, y = grade_ladrilho(largura_px, altura_px, passo, altura_ladrilho)
+    centros = ((0, 0), (passo, 0), (0, altura_ladrilho), (passo, altura_ladrilho), (passo / 2, altura_ladrilho / 2))
+    direcoes = ((1.0, 0.0), (0.5, math.sqrt(3) / 2), (-0.5, math.sqrt(3) / 2))
+    menor_distancia = np.full(x.shape, np.inf)
+    distancia_parede = np.zeros(x.shape)
+    for cx, cy in centros:
+        dx, dy = x - cx, y - cy
+        distancia = np.hypot(dx, dy)
+        mais_perto = distancia < menor_distancia
+        projecao = np.max([np.abs(dx * ux + dy * uy) for ux, uy in direcoes], axis=0)
+        distancia_parede = np.where(mais_perto, passo / 2 - projecao, distancia_parede)
+        menor_distancia = np.minimum(distancia, menor_distancia)
+    return CampoColmeia(distancia_parede, menor_distancia, (passo / largura_px, altura_ladrilho / altura_px))
+
+
+def textura_colmeia(pasta):
+    campo = campo_colmeia(largura_px=512, altura_px=1024)
+    inicio_rampa = PAREDE_COLMEIA_MM / 2
+    fator_parede = 1.0 - suavizar(inicio_rampa, inicio_rampa + RAMPA_PAREDE_COLMEIA_MM, campo.distancia_parede)
+    no_fundo = 1.0 - fator_parede
+    raio_interno = PASSO_COLMEIA_MM / 2
+    cuba = CONCAVIDADE_ALVEOLO_MM * (1.0 - np.clip(campo.distancia_centro / raio_interno, 0.0, 1.0) ** 2)
+    relevo_mm = PROFUNDIDADE_COLMEIA_MM * fator_parede - no_fundo * cuba
+
+    alem_da_rampa = np.maximum(campo.distancia_parede - inicio_rampa - RAMPA_PAREDE_COLMEIA_MM, 0.0)
+    oclusao = 1.0 - OCLUSAO_ALVEOLO * no_fundo * np.exp(-alem_da_rampa / ALCANCE_OCLUSAO_MM)
+    brilho = (0.72 + 0.28 * fator_parede) * oclusao
+    textura = Textura(
+        cor=gravar_cor(pasta, "tpu_cor", cor_modulada(CORES["TPU"], brilho), "JPEG"),
+        normal=gravar_normal(pasta, "tpu_normal", normal_de_altura(relevo_mm, *campo.passo_px), "PNG"),
+        intensidade_normal=0.8, rugosidade=0.58,
+    )
+    return AcabamentoLadrilhado(textura, PASSO_COLMEIA_MM, PASSO_COLMEIA_MM * math.sqrt(3))
+
+
+# --- EVA: espuma com poros ---------------------------------------------------
+
+LADO_EVA_MM = 16.0
+TAMANHO_EVA_PX = 512
+CELULA_POROS_MM = 0.75         # um poro sorteado por célula (algumas ficam vazias)
+CELULAS_SEM_PORO = 0.4
+RAIO_MEDIANO_PORO_MM = 0.11
+RAIO_PORO_MM = (0.05, 0.34)
+PROFUNDIDADE_POR_RAIO = 0.6
+ESCURECIMENTO_PORO = 0.3
+
+
+def poros_periodicos(semente):
+    """Fundo (0..1) e profundidade (mm) dos poros num ladrilho periódico da espuma."""
+    passo = LADO_EVA_MM / TAMANHO_EVA_PX
+    gerador = np.random.default_rng(semente)
+    fundo = np.zeros((TAMANHO_EVA_PX, TAMANHO_EVA_PX))
+    profundidade = np.zeros_like(fundo)
+    celulas = int(LADO_EVA_MM / CELULA_POROS_MM)
+    tamanho_celula = LADO_EVA_MM / celulas
+    for i in range(celulas):
+        for j in range(celulas):
+            if gerador.random() < CELULAS_SEM_PORO:
+                continue
+            centro = (np.array((i, j)) + gerador.random(2)) * tamanho_celula
+            raio = float(np.clip(gerador.lognormal(math.log(RAIO_MEDIANO_PORO_MM), 0.4), *RAIO_PORO_MM))
+            alcance = int(raio / passo) + 2
+            colunas = np.arange(int(centro[0] / passo) - alcance, int(centro[0] / passo) + alcance + 1)
+            linhas = np.arange(int(centro[1] / passo) - alcance, int(centro[1] / passo) + alcance + 1)
+            xs, ys = np.meshgrid((colunas + 0.5) * passo, (linhas + 0.5) * passo)
+            perfil = np.clip(1.0 - (np.hypot(xs - centro[0], ys - centro[1]) / raio) ** 2, 0.0, 1.0)
+            janela = np.ix_(linhas % TAMANHO_EVA_PX, colunas % TAMANHO_EVA_PX)
+            fundo[janela] = np.maximum(fundo[janela], perfil)
+            profundidade[janela] = np.maximum(profundidade[janela], PROFUNDIDADE_POR_RAIO * raio * perfil)
+    return fundo, profundidade
+
+
+def textura_eva(pasta):
+    passo = LADO_EVA_MM / TAMANHO_EVA_PX
+    fundo_poro, profundidade_poro = poros_periodicos(semente=7)
+    relevo_mm = 0.02 * ruido_periodico(TAMANHO_EVA_PX, semente=42, expoente=1.2) - profundidade_poro
+    mancha = 1.0 + 0.03 * ruido_periodico(TAMANHO_EVA_PX, semente=3, expoente=1.6)
+    brilho = mancha * (1.0 - ESCURECIMENTO_PORO * fundo_poro)
+    textura = Textura(
+        cor=gravar_cor(pasta, "eva_cor", cor_modulada(CORES["EVA"], brilho), "JPEG"),
+        normal=gravar_normal(pasta, "eva_normal", normal_de_altura(relevo_mm, passo, passo), "JPEG"),
+        intensidade_normal=0.7, rugosidade=0.88,
+    )
+    return AcabamentoLadrilhado(textura, LADO_EVA_MM, LADO_EVA_MM)
+
+
+# --- Tecido: textura de detalhe da cobertura -------------------------------
+
+TAMANHO_TEXTURA_TECIDO_PX = 1024
+MM_POR_PX_PLANTA = 0.275       # 8 px por fio de 2,2 mm
+ALTURA_REGIAO_PLANTA_PX = 384  # 105,6 mm: cobre a largura da palmilha com folga
+LARGURA_ILHA_LOGOTIPO_MM = 52.0
+ALTURA_REGIAO_LOGOTIPO_PX = 432
+LINHA_REGIAO_LOGOTIPO_PX = 400
+LINHA_REGIAO_LINHA_PX = 860
+LARGURA_REGIAO_LINHA_PX = 256
+MARGEM_ILHA_PX = 3             # a ilha usa só faces a essa folga da borda da região
+
+PASSO_FIO_MM = 2.2
+ALTURA_FIO_MM = 0.15
 # Quanto o fio afunda ao passar por baixo do outro (0 = grade plana, 1 = afunda tudo).
 # O sobe-e-desce forma um xadrez que, de longe, se lê como riscas diagonais;
 # ondulação baixa mantém a trama visível de perto sem as riscas.
 ONDULACAO_FIO = 0.15
+PROFUNDIDADE_FURO_MM = 0.5     # atravessa a cobertura
+SUAVIDADE_FURO_MM = 0.08
+PROFUNDIDADE_SULCO_COSTURA_MM = 0.06
+LARGURA_SULCO_COSTURA_MM = 0.7
+DESFOQUE_LOGOTIPO_MM = 0.06
+ACHATAMENTO_TRAMA_LOGOTIPO = 0.7  # a prensa quente achata a trama dentro das letras
+SOMBRA_FUNDO_FURO = 0.35       # a EVA vista pelo furo, na sombra
+CONTRASTE_TRAMA = 0.12         # o vão entre fios fica 12% mais escuro
+ESCURECIMENTO_LOGOTIPO = 0.16
+ESCURECIMENTO_SULCO = 0.08
 
 
-def tecido_plano(fios_por_ladrilho, altura_fio_mm, passo_fio_mm, tamanho_px=256):
-    """Trama de tecido (um por cima, um por baixo): (relevo em mm, fator 0..1)."""
-    lado_mm = fios_por_ladrilho * passo_fio_mm
-    x, y = grade_ladrilho(tamanho_px, tamanho_px, lado_mm, lado_mm)
-    u, v = x / passo_fio_mm, y / passo_fio_mm
+@dataclass(frozen=True)
+class RegiaoTextura:
+    """Retângulo da textura de detalhe que mostra, sem distorção, um retângulo de um plano em mm."""
+    origem_mm: tuple
+    mm_por_px: float
+    coluna_px: int
+    linha_px: int
+    largura_px: int
+    altura_px: int
+
+    def uv(self, pontos_mm):
+        pixel = (np.asarray(pontos_mm)[:, :2] - self.origem_mm) / self.mm_por_px
+        return (pixel + (self.coluna_px, self.linha_px)) / TAMANHO_TEXTURA_TECIDO_PX
+
+    def cobre(self, pontos_mm):
+        pixel = (np.asarray(pontos_mm)[:, :2] - self.origem_mm) / self.mm_por_px
+        limite = np.array((self.largura_px, self.altura_px)) - MARGEM_ILHA_PX
+        return bool(np.all(pixel >= MARGEM_ILHA_PX) and np.all(pixel <= limite))
+
+    def grade(self):
+        """Coordenadas (mm) das amostras: SUPERAMOSTRAGEM por pixel em cada eixo."""
+        passo = self.mm_por_px / SUPERAMOSTRAGEM
+        x = self.origem_mm[0] + (np.arange(self.largura_px * SUPERAMOSTRAGEM) + 0.5) * passo
+        y = self.origem_mm[1] + (np.arange(self.altura_px * SUPERAMOSTRAGEM) + 0.5) * passo
+        return np.meshgrid(x, y)
+
+
+@dataclass(frozen=True)
+class RegioesTecido:
+    planta: RegiaoTextura      # a palmilha inteira vista de cima
+    logotipo: RegiaoTextura    # ilha de alta resolução em volta do logotipo
+    linha: RegiaoTextura       # amostra da linha da costura (comprimento do ponto x volta da seção)
+
+
+def centro_logotipo(planta):
+    x = planta.x_min + FRACAO_LOGOTIPO * planta.comprimento
+    return np.array((x, float(planta.meio_da_largura(np.array([x]))[0])))
+
+
+def regioes_tecido(planta):
+    largura_planta_mm = TAMANHO_TEXTURA_TECIDO_PX * MM_POR_PX_PLANTA
+    altura_planta_mm = ALTURA_REGIAO_PLANTA_PX * MM_POR_PX_PLANTA
+    regiao_planta = RegiaoTextura(
+        tuple(planta.centro - (largura_planta_mm / 2, altura_planta_mm / 2)), MM_POR_PX_PLANTA,
+        0, 0, TAMANHO_TEXTURA_TECIDO_PX, ALTURA_REGIAO_PLANTA_PX,
+    )
+    mm_por_px_logotipo = LARGURA_ILHA_LOGOTIPO_MM / TAMANHO_TEXTURA_TECIDO_PX
+    meia_ilha = np.array((LARGURA_ILHA_LOGOTIPO_MM, ALTURA_REGIAO_LOGOTIPO_PX * mm_por_px_logotipo)) / 2
+    regiao_logotipo = RegiaoTextura(
+        tuple(centro_logotipo(planta) - meia_ilha), mm_por_px_logotipo,
+        0, LINHA_REGIAO_LOGOTIPO_PX, TAMANHO_TEXTURA_TECIDO_PX, ALTURA_REGIAO_LOGOTIPO_PX,
+    )
+    mm_por_px_linha = COMPRIMENTO_PONTO_MM / LARGURA_REGIAO_LINHA_PX
+    regiao_linha = RegiaoTextura(
+        (0.0, 0.0), mm_por_px_linha, 0, LINHA_REGIAO_LINHA_PX,
+        LARGURA_REGIAO_LINHA_PX, math.ceil(contorno_da_secao_mm()[-1] / mm_por_px_linha),
+    )
+    return RegioesTecido(regiao_planta, regiao_logotipo, regiao_linha)
+
+
+def triangulos_logotipo(planta):
+    """Triângulos (T, 3, 2) em mm do texto do logotipo, na fonte embutida do Blender.
+
+    O texto corre ao longo do comprimento (para a ponta) com o topo das letras para o
+    lado medial: lê-se de cima com a ponta à direita, e de lado pelo lado lateral.
+    """
+    curva = bpy.data.curves.new("logotipo", "FONT")
+    curva.body = TEXTO_LOGOTIPO
+    curva.align_x, curva.align_y = "CENTER", "CENTER"
+    curva.space_character = ESPACAMENTO_LETRAS_LOGOTIPO
+    objeto = bpy.data.objects.new("logotipo", curva)
+    bpy.context.scene.collection.objects.link(objeto)
+    avaliado = objeto.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    malha = avaliado.to_mesh()
+    malha.calc_loop_triangles()
+    vertices = np.array([v.co[:2] for v in malha.vertices])
+    triangulos = vertices[np.array([t.vertices[:] for t in malha.loop_triangles])]
+    avaliado.to_mesh_clear()
+    bpy.data.objects.remove(objeto)
+    bpy.data.curves.remove(curva)
+
+    minimo, maximo = vertices.min(axis=0), vertices.max(axis=0)
+    escala = LARGURA_LOGOTIPO_MM / (maximo[0] - minimo[0])
+    return (triangulos - (minimo + maximo) / 2) * escala + centro_logotipo(planta)
+
+
+def mascara_triangulos(triangulos, x, y):
+    """1 nas amostras (grade regular) dentro de algum triângulo, 0 fora."""
+    eixo_x, eixo_y = x[0], y[:, 0]
+    mascara = np.zeros(x.shape)
+    for a, b, c in triangulos:
+        minimo, maximo = np.minimum.reduce((a, b, c)), np.maximum.reduce((a, b, c))
+        colunas = slice(np.searchsorted(eixo_x, minimo[0]), np.searchsorted(eixo_x, maximo[0]))
+        linhas = slice(np.searchsorted(eixo_y, minimo[1]), np.searchsorted(eixo_y, maximo[1]))
+        px, py = x[linhas, colunas], y[linhas, colunas]
+        lados = [(q[0] - p[0]) * (py - p[1]) - (q[1] - p[1]) * (px - p[0]) for p, q in ((a, b), (b, c), (c, a))]
+        dentro = (np.minimum.reduce(lados) >= 0) | (np.maximum.reduce(lados) <= 0)
+        mascara[linhas, colunas] = np.maximum(mascara[linhas, colunas], dentro)
+    return mascara
+
+
+def fator_trama(x, y):
+    """Trama de tecido (um por cima, um por baixo) em (x, y) mm: 0 no vão, 1 no topo do fio."""
+    u, v = x / PASSO_FIO_MM, y / PASSO_FIO_MM
 
     def secao_fio(fracao):
         return np.sqrt(np.clip(np.sin(math.pi * fracao), 0.0, 1.0))
@@ -533,58 +1030,110 @@ def tecido_plano(fios_por_ladrilho, altura_fio_mm, passo_fio_mm, tamanho_px=256)
 
     urdume = secao_fio(u % 1) * ondulacao(v + np.floor(u))
     trama = secao_fio(v % 1) * ondulacao(u + np.floor(v) + 1)
-    fator = np.maximum(urdume, trama)
-    passo = lado_mm / tamanho_px
-    return altura_fio_mm * fator, fator, (passo, passo)
+    return np.maximum(urdume, trama)
 
 
-def gravar_imagem(pasta, nome, rgb, cor_srgb):
-    """Cria a imagem no Blender, grava em PNG e a embute no .blend (o exportador a lê dali)."""
-    altura_px, largura_px, _ = rgb.shape
-    imagem = bpy.data.images.new(nome, largura_px, altura_px, alpha=False)
-    imagem.colorspace_settings.name = "sRGB" if cor_srgb else "Non-Color"
-    rgba = np.concatenate((rgb, np.ones((altura_px, largura_px, 1))), axis=2).astype(np.float32)
-    imagem.pixels.foreach_set(rgba.ravel())
-    imagem.filepath_raw = str(pasta / f"{nome}.png")
-    imagem.file_format = "PNG"
-    imagem.save()
-    imagem.pack()
-    return imagem
+def furos_permitidos(planta, centros):
+    """Furos numa área oval do meio do pé ao antepé, longe da borda (sem corte reto)."""
+    inicio, fim = TRECHO_FUROS
+    ao_longo = (planta.fracao_comprimento(centros) - (inicio + fim) / 2) / ((fim - inicio) / 2)
+    na_largura = (planta.fracao_medial(centros) - 0.5) / SEMIEIXO_LARGURA_FUROS
+    na_area = ao_longo ** 2 + na_largura ** 2 <= 1.0
+    return na_area & planta.contem(centros) & (planta.distancia_borda(centros) >= FOLGA_FUROS_BORDA_MM)
 
 
-def cor_modulada(cor_hex, fator):
-    """Cor do parâmetro multiplicada por um fator por pixel, codificada em sRGB."""
-    return linear_para_srgb(cor_hex_linear(cor_hex)[None, None, :] * fator[..., None])
+def centro_furo_mais_proximo(x, y):
+    """Centro (mm) do furo mais próximo de cada amostra, na grade hexagonal dos furos.
 
-
-def criar_texturas(pasta):
-    relevo_tpu, parede, passo_tpu = colmeia(passo_mm=7.0, parede_mm=1.3, profundidade_mm=0.4)
-    textura_tpu = Textura(
-        periodo_u_mm=7.0, periodo_v_mm=7.0 * math.sqrt(3),
-        cor=gravar_imagem(pasta, "tpu_cor", cor_modulada(CORES["TPU"], 0.62 + 0.38 * parede), True),
-        normal=gravar_imagem(pasta, "tpu_normal", normal_de_altura(relevo_tpu, *passo_tpu), False),
-        intensidade_normal=0.8, rugosidade=0.58,
+    A grade hexagonal é a união de duas sub-redes retangulares, a segunda deslocada
+    meio passo nos dois eixos; basta arredondar em cada uma e ficar com o mais perto.
+    """
+    linha_dupla = PASSO_FUROS_MM * math.sqrt(3)
+    (ax, ay), (bx, by) = (
+        ((np.round(x / PASSO_FUROS_MM - meio) + meio) * PASSO_FUROS_MM,
+         (np.round(y / linha_dupla - meio) + meio) * linha_dupla)
+        for meio in (0.0, 0.5)
     )
+    usa_segunda = np.hypot(x - bx, y - by) < np.hypot(x - ax, y - ay)
+    return np.where(usa_segunda, bx, ax), np.where(usa_segunda, by, ay)
 
-    lado_eva_mm, tamanho_eva_px = 24.0, 256
-    relevo_eva = 0.025 * ruido_periodico(tamanho_eva_px, semente=42, expoente=0.7)
-    passo_eva = lado_eva_mm / tamanho_eva_px
-    textura_eva = Textura(
-        periodo_u_mm=lado_eva_mm, periodo_v_mm=lado_eva_mm, cor=None,
-        normal=gravar_imagem(pasta, "eva_normal", normal_de_altura(relevo_eva, passo_eva, passo_eva), False),
-        intensidade_normal=0.6, rugosidade=0.88,
-    )
 
-    # Fio grosso e pouco contraste: fio fino demais vira moiré (faixas diagonais) de longe.
-    fios, passo_fio_mm = 6, 2.2
-    relevo_tecido, fio, passo_tecido = tecido_plano(fios, altura_fio_mm=0.08, passo_fio_mm=passo_fio_mm)
-    textura_tecido = Textura(
-        periodo_u_mm=fios * passo_fio_mm, periodo_v_mm=fios * passo_fio_mm,
-        cor=gravar_imagem(pasta, "tecido_cor", cor_modulada(CORES["Tecido"], 0.94 + 0.06 * fio), True),
-        normal=gravar_imagem(pasta, "tecido_normal", normal_de_altura(relevo_tecido, *passo_tecido), False),
-        intensidade_normal=0.5, rugosidade=0.72, brilho_tecido=0.6,
+def mascara_furos(planta, x, y):
+    """1 dentro dos furos de ventilação, 0 fora, com borda suave."""
+    cx, cy = centro_furo_mais_proximo(x, y)
+    centros, indice = np.unique(np.column_stack((cx.ravel(), cy.ravel())), axis=0, return_inverse=True)
+    permitido = furos_permitidos(planta, centros)[indice.ravel()].reshape(x.shape)
+    distancia = np.hypot(x - cx, y - cy)
+    borda = 1.0 - suavizar(RAIO_FURO_MM - SUAVIDADE_FURO_MM, RAIO_FURO_MM + SUAVIDADE_FURO_MM, distancia)
+    return borda * permitido
+
+
+def amostras_tecido(planta, regiao, glifos):
+    """Relevo (mm) e cor (linear) da cobertura nas amostras da região."""
+    x, y = regiao.grade()
+    passo = regiao.mm_por_px / SUPERAMOSTRAGEM
+    distancia = planta.distancia_borda(np.column_stack((x.ravel(), y.ravel()))).reshape(x.shape)
+    trama = fator_trama(x, y)
+    logotipo = np.clip(desfocar(mascara_triangulos(glifos, x, y), DESFOQUE_LOGOTIPO_MM / passo), 0.0, 1.0)
+    furo = mascara_furos(planta, x, y)
+    sulco = np.exp(-((distancia - DISTANCIA_COSTURA_MM) / LARGURA_SULCO_COSTURA_MM) ** 2)
+
+    relevo_mm = (ALTURA_FIO_MM * trama * (1.0 - ACHATAMENTO_TRAMA_LOGOTIPO * logotipo)
+                 - PROFUNDIDADE_LOGOTIPO_MM * logotipo
+                 - PROFUNDIDADE_SULCO_COSTURA_MM * sulco)
+    relevo_mm = relevo_mm * (1.0 - furo) - PROFUNDIDADE_FURO_MM * furo
+    brilho = ((1.0 - CONTRASTE_TRAMA * (1.0 - trama))
+              * (1.0 - ESCURECIMENTO_LOGOTIPO * logotipo)
+              * (1.0 - ESCURECIMENTO_SULCO * sulco))
+    tecido = cor_modulada(CORES["Tecido"], brilho)
+    fundo_furo = cor_hex_linear(CORES["EVA"]) * SOMBRA_FUNDO_FURO
+    cor = tecido * (1.0 - furo[..., None]) + fundo_furo * furo[..., None]
+    return relevo_mm, cor
+
+
+def amostras_linha(regiao):
+    """Relevo (mm) e cor (linear) da linha torcida: cabos em diagonal, mais escura nas bases."""
+    x, y = regiao.grade()
+    periodo = COMPRIMENTO_PONTO_MM / TORCOES_POR_PONTO
+    cabo = np.sqrt(np.clip(np.sin(math.pi * (((x + y) / periodo) % 1)), 0.0, 1.0))
+    volta = np.clip(y / contorno_da_secao_mm()[-1], 0.0, 1.0)
+    oclusao_base = 1.0 - OCLUSAO_BASE_LINHA * (1.0 - np.sin(math.pi * volta))
+    brilho = (1.0 - CONTRASTE_CABOS_LINHA * (1.0 - cabo)) * oclusao_base
+    return ALTURA_CABO_LINHA_MM * cabo, cor_modulada(COR_LINHA_COSTURA, brilho)
+
+
+def textura_tecido(pasta, planta, glifos):
+    regioes = regioes_tecido(planta)
+    tamanho = TAMANHO_TEXTURA_TECIDO_PX
+    cor = np.broadcast_to(cor_hex_linear(CORES["Tecido"]), (tamanho, tamanho, 3)).copy()
+    normal = np.broadcast_to((0.5, 0.5, 1.0), (tamanho, tamanho, 3)).copy()
+    amostras = (
+        (regioes.planta, amostras_tecido(planta, regioes.planta, glifos)),
+        (regioes.logotipo, amostras_tecido(planta, regioes.logotipo, glifos)),
+        (regioes.linha, amostras_linha(regioes.linha)),
     )
-    return {"TPU": textura_tpu, "EVA": textura_eva, "Tecido": textura_tecido}
+    for regiao, (relevo_mm, cor_amostras) in amostras:
+        janela = (slice(regiao.linha_px, regiao.linha_px + regiao.altura_px),
+                  slice(regiao.coluna_px, regiao.coluna_px + regiao.largura_px))
+        cor[janela] = reduzir(cor_amostras, SUPERAMOSTRAGEM)
+        normal[janela] = normal_em_pixels(relevo_mm, regiao.mm_por_px / SUPERAMOSTRAGEM)
+    textura = Textura(
+        cor=gravar_cor(pasta, "tecido_cor", cor, "JPEG"),
+        normal=gravar_normal(pasta, "tecido_normal", normal, "JPEG"),
+        intensidade_normal=1.0, rugosidade=0.72, brilho_tecido=0.6,
+    )
+    return textura, regioes
+
+
+def criar_acabamentos(pasta, planta, miolo, topo_cobertura):
+    """Acabamento de cada material (texturas, UV e, na cobertura, a costura)."""
+    textura, regioes = textura_tecido(pasta, planta, triangulos_logotipo(planta))
+    costura = montar_costura(planta, SuperficieTriangulada(miolo, topo_cobertura), regioes.linha)
+    return {
+        "TPU": textura_colmeia(pasta),
+        "EVA": textura_eva(pasta),
+        "Tecido": AcabamentoCobertura(textura, regioes, costura),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -701,14 +1250,16 @@ def principal():
     alturas = superficies(planta, miolo.vertices)
     triangulos = 0
     with tempfile.TemporaryDirectory() as pasta:
-        texturas = criar_texturas(Path(pasta))
+        acabamentos = criar_acabamentos(Path(pasta), planta, miolo, alturas[-1])
         for indice, camada in enumerate(CAMADAS):
             par_alturas = (alturas[indice], alturas[indice + 1])
-            textura = texturas[camada.material]
-            malha_camada = montar_camada(miolo, par_alturas, camada, textura)
-            objeto = criar_objeto_camada(camada.nome, malha_camada, criar_material(camada.material, textura), planta.centro)
+            acabamento = acabamentos[camada.material]
+            malha_camada = acabamento.malha(montar_camada(miolo, par_alturas, camada))
+            material = criar_material(camada.material, acabamento.textura)
+            objeto = criar_objeto_camada(camada.nome, malha_camada, material, planta.centro)
             meio_borda = (par_alturas[0] + par_alturas[1])[miolo.borda] / 2
-            criar_ancora(camada.nome, ponto_ancora(planta, miolo, meio_borda), objeto, planta.centro)
+            posicao_ancora = ponto_ancora(planta, miolo, meio_borda, camada.fracao_ancora)
+            criar_ancora(camada.nome, posicao_ancora, objeto, planta.centro)
             triangulos += sum(len(f) - 2 for f in malha_camada.faces)
         exportar_glb(saida)
     tamanho_kb = saida.stat().st_size / 1024
