@@ -33,16 +33,17 @@ COMPRIMENTO_MM = 270.0
 LARGURA_ANTEPE_MM = 99.0
 LARGURA_CALCANHAR_MM = 65.0
 
-ALTURA_ARCO_MM = 14.0          # pico do arco, na borda medial do meio do pé
-ALTURA_CONCHA_MM = 7.0         # borda levantada em volta do calcanhar
-LARGURA_CONCHA_MM = 18.0       # faixa da borda em que a concha sobe
+ALTURA_ARCO_MM = 9.5           # pico do arco, na borda medial do meio do pé
+ALTURA_CONCHA_MM = 12.5        # borda levantada em volta do calcanhar
+LARGURA_CONCHA_MM = 24.0       # faixa da borda em que a concha sobe
+EXPOENTE_CONCHA = 1.5          # perfil da subida: menor = começa a subir mais longe da borda
 ALTURA_BORDA_MM = 1.2          # leve aba em todo o contorno (aspecto moldado)
 LARGURA_BORDA_MM = 9.0
 ALTURA_PONTA_MM = 2.5          # leve elevação da região dos dedos
 
 # Trechos ao longo do comprimento (fração de 0 no calcanhar a 1 na ponta).
 FIM_CONCHA = (0.20, 0.43)      # a concha some entre estas frações
-SUBIDA_ARCO = (0.16, 0.39)
+SUBIDA_ARCO = (0.12, 0.34)
 DESCIDA_ARCO = (0.46, 0.70)
 INICIO_LADO_ARCO = 0.30        # fração da largura (0 lateral, 1 medial) em que o arco começa a subir
 INICIO_PONTA = 0.80
@@ -63,16 +64,21 @@ CORES = {                      # sRGB, hexadecimal
 # Contorno de referência (pé direito, tamanho 42): (x mm a partir do
 # calcanhar, y mm; positivo = medial). Ordem anti-horária vista de cima:
 # calcanhar -> lado lateral -> ponta -> lado medial.
+# Calcanhar: meia elipse. Lado lateral: largura máxima na cabeça do 5º
+# metatarso (~0,70 do comprimento), depois desce em diagonal até os dedos.
+# Ponta: ápice deslocado para o lado do dedão. Lado medial: quase reto ao
+# longo do dedão, com a reentrância do arco no meio do pé.
 # ---------------------------------------------------------------------------
 
 CONTORNO_REFERENCIA = (
-    (0.0, 0.0), (4.0, -18.0), (15.0, -28.0), (35.0, -32.5), (60.0, -33.5),
-    (90.0, -35.5), (120.0, -39.5), (150.0, -44.5), (180.0, -48.5),
-    (200.0, -49.0), (220.0, -45.5), (238.0, -38.0), (252.0, -26.5),
-    (262.0, -13.0), (268.5, 0.0), (270.0, 9.0), (267.5, 21.0), (259.0, 33.0),
-    (245.0, 42.5), (225.0, 48.5), (200.0, 50.0), (175.0, 47.0), (150.0, 40.0),
-    (125.0, 31.5), (100.0, 28.5), (75.0, 29.5), (55.0, 31.5), (35.0, 32.5),
-    (15.0, 28.0), (4.0, 18.0),
+    (0.0, 0.0), (2.0, -11.1), (8.0, -20.9), (17.0, -28.1), (28.0, -32.0),
+    (45.0, -33.0), (70.0, -34.5), (100.0, -37.5), (130.0, -41.5),
+    (160.0, -46.0), (185.0, -49.0), (200.0, -48.5), (218.0, -42.5),
+    (236.0, -33.0), (251.0, -21.0), (262.0, -8.5), (268.0, 3.5),
+    (270.0, 15.0), (268.5, 26.0), (263.0, 35.5), (252.0, 43.0),
+    (233.0, 48.0), (210.0, 50.0), (190.0, 49.5), (170.0, 47.0),
+    (150.0, 42.0), (130.0, 36.5), (110.0, 32.5), (90.0, 31.0), (70.0, 31.5),
+    (50.0, 32.5), (28.0, 32.0), (17.0, 28.1), (8.0, 20.9), (2.0, 11.1),
 )
 COMPRIMENTO_REFERENCIA_MM = 270.0
 LARGURA_ANTEPE_REFERENCIA_MM = 99.0
@@ -272,7 +278,7 @@ def relevo(planta, pontos):
 
     proximidade_concha = np.clip(1.0 - distancia / LARGURA_CONCHA_MM, 0.0, 1.0)
     regiao_calcanhar = 1.0 - suavizar(*FIM_CONCHA, u)
-    concha = ALTURA_CONCHA_MM * proximidade_concha ** 2 * regiao_calcanhar
+    concha = ALTURA_CONCHA_MM * proximidade_concha ** EXPOENTE_CONCHA * regiao_calcanhar
 
     trecho_arco = suavizar(*SUBIDA_ARCO, u) * (1.0 - suavizar(*DESCIDA_ARCO, u))
     lado_medial = suavizar(INICIO_LADO_ARCO, 1.0, planta.fracao_medial(pontos)) ** 1.3
@@ -416,17 +422,27 @@ def montar_camada(miolo, alturas, camada, textura):
 
     passos = np.linalg.norm(np.diff(np.vstack((pontos_borda, pontos_borda[:1])), axis=0), axis=1)
     arco = np.concatenate(([0.0], np.cumsum(passos))) / textura.periodo_u_mm
+    descida = descida_na_parede(vertices, indice_anel, segmentos, n)
+    v_parede = (z_cima[borda][None, :] - descida) / textura.periodo_v_mm
     for k in range(segmentos):
         for i in range(n):
             seguinte = (i + 1) % n
             # (anel, ponto da borda, posição no arco); i + 1 no arco evita o salto na emenda.
             cantos = ((k, i, i), (k + 1, i, i), (k + 1, seguinte, i + 1), (k, seguinte, i + 1))
             faces.append(tuple(indice_anel(kk, ii) for kk, ii, _ in cantos))
-            uvs.extend(
-                (arco[posicao], vertices[indice_anel(kk, ii), 2] / textura.periodo_v_mm)
-                for kk, ii, posicao in cantos
-            )
+            uvs.extend((arco[posicao], v_parede[kk, ii]) for kk, ii, posicao in cantos)
     return MalhaCamada(vertices, faces, np.array(uvs, dtype=float))
+
+
+def descida_na_parede(vertices, indice_anel, segmentos, n):
+    """Distância (mm) percorrida sobre o perfil da parede, do anel de cima até cada anel.
+
+    Medir a coordenada v da parede por essa distância, e não pela altura, evita
+    esticar a textura nas curvas de cima e de baixo, onde a altura quase não muda.
+    """
+    aneis = np.array([[vertices[indice_anel(k, i)] for i in range(n)] for k in range(segmentos + 1)])
+    passos = np.linalg.norm(np.diff(aneis, axis=0), axis=2)
+    return np.vstack((np.zeros((1, n)), np.cumsum(passos, axis=0)))
 
 
 def ponto_ancora(planta, miolo, meio_borda):
@@ -458,6 +474,12 @@ def grade_ladrilho(largura_px, altura_px, largura_mm, altura_mm):
     return np.meshgrid(x, y)
 
 
+# Largura da rampa entre o topo da parede e o fundo do alvéolo. Rampa curta e funda
+# vira um espelho estreito: com luz de lado, cada parede virada para a luz acende
+# como um risco claro.
+RAMPA_PAREDE_COLMEIA_MM = 1.1
+
+
 def colmeia(passo_mm, parede_mm, profundidade_mm, largura_px=256, altura_px=512):
     """Trama hexagonal da base impressa: (relevo em mm, fator 1 na parede e 0 no alvéolo)."""
     altura_ladrilho = passo_mm * math.sqrt(3)
@@ -474,7 +496,7 @@ def colmeia(passo_mm, parede_mm, profundidade_mm, largura_px=256, altura_px=512)
         projecao = np.max([np.abs(dx * ux + dy * uy) for ux, uy in direcoes], axis=0)
         distancia_parede = np.where(mais_perto, passo_mm / 2 - projecao, distancia_parede)
         menor_distancia = np.minimum(distancia, menor_distancia)
-    fator_parede = 1.0 - suavizar(parede_mm / 2, parede_mm / 2 + 0.6, distancia_parede)
+    fator_parede = 1.0 - suavizar(parede_mm / 2, parede_mm / 2 + RAMPA_PAREDE_COLMEIA_MM, distancia_parede)
     relevo_mm = profundidade_mm * fator_parede
     return relevo_mm, fator_parede, (passo_mm / largura_px, altura_ladrilho / altura_px)
 
@@ -491,6 +513,12 @@ def ruido_periodico(tamanho_px, semente, expoente):
     return ruido / ruido.std()
 
 
+# Quanto o fio afunda ao passar por baixo do outro (0 = grade plana, 1 = afunda tudo).
+# O sobe-e-desce forma um xadrez que, de longe, se lê como riscas diagonais;
+# ondulação baixa mantém a trama visível de perto sem as riscas.
+ONDULACAO_FIO = 0.15
+
+
 def tecido_plano(fios_por_ladrilho, altura_fio_mm, passo_fio_mm, tamanho_px=256):
     """Trama de tecido (um por cima, um por baixo): (relevo em mm, fator 0..1)."""
     lado_mm = fios_por_ladrilho * passo_fio_mm
@@ -500,8 +528,11 @@ def tecido_plano(fios_por_ladrilho, altura_fio_mm, passo_fio_mm, tamanho_px=256)
     def secao_fio(fracao):
         return np.sqrt(np.clip(np.sin(math.pi * fracao), 0.0, 1.0))
 
-    urdume = secao_fio(u % 1) * (0.55 + 0.45 * np.cos(math.pi * (v + np.floor(u))))
-    trama = secao_fio(v % 1) * (0.55 + 0.45 * np.cos(math.pi * (u + np.floor(v) + 1)))
+    def ondulacao(fase):
+        return 1.0 - ONDULACAO_FIO + ONDULACAO_FIO * np.cos(math.pi * fase)
+
+    urdume = secao_fio(u % 1) * ondulacao(v + np.floor(u))
+    trama = secao_fio(v % 1) * ondulacao(u + np.floor(v) + 1)
     fator = np.maximum(urdume, trama)
     passo = lado_mm / tamanho_px
     return altura_fio_mm * fator, fator, (passo, passo)
@@ -527,12 +558,12 @@ def cor_modulada(cor_hex, fator):
 
 
 def criar_texturas(pasta):
-    relevo_tpu, parede, passo_tpu = colmeia(passo_mm=7.0, parede_mm=1.3, profundidade_mm=0.7)
+    relevo_tpu, parede, passo_tpu = colmeia(passo_mm=7.0, parede_mm=1.3, profundidade_mm=0.4)
     textura_tpu = Textura(
         periodo_u_mm=7.0, periodo_v_mm=7.0 * math.sqrt(3),
-        cor=gravar_imagem(pasta, "tpu_cor", cor_modulada(CORES["TPU"], 0.55 + 0.45 * parede), True),
+        cor=gravar_imagem(pasta, "tpu_cor", cor_modulada(CORES["TPU"], 0.62 + 0.38 * parede), True),
         normal=gravar_imagem(pasta, "tpu_normal", normal_de_altura(relevo_tpu, *passo_tpu), False),
-        intensidade_normal=1.0, rugosidade=0.42,
+        intensidade_normal=0.8, rugosidade=0.58,
     )
 
     lado_eva_mm, tamanho_eva_px = 24.0, 256
@@ -544,13 +575,14 @@ def criar_texturas(pasta):
         intensidade_normal=0.6, rugosidade=0.88,
     )
 
-    fios, passo_fio_mm = 8, 1.1
-    relevo_tecido, fio, passo_tecido = tecido_plano(fios, altura_fio_mm=0.12, passo_fio_mm=passo_fio_mm)
+    # Fio grosso e pouco contraste: fio fino demais vira moiré (faixas diagonais) de longe.
+    fios, passo_fio_mm = 6, 2.2
+    relevo_tecido, fio, passo_tecido = tecido_plano(fios, altura_fio_mm=0.08, passo_fio_mm=passo_fio_mm)
     textura_tecido = Textura(
         periodo_u_mm=fios * passo_fio_mm, periodo_v_mm=fios * passo_fio_mm,
-        cor=gravar_imagem(pasta, "tecido_cor", cor_modulada(CORES["Tecido"], 0.86 + 0.14 * fio), True),
+        cor=gravar_imagem(pasta, "tecido_cor", cor_modulada(CORES["Tecido"], 0.94 + 0.06 * fio), True),
         normal=gravar_imagem(pasta, "tecido_normal", normal_de_altura(relevo_tecido, *passo_tecido), False),
-        intensidade_normal=0.8, rugosidade=0.72, brilho_tecido=0.6,
+        intensidade_normal=0.5, rugosidade=0.72, brilho_tecido=0.6,
     )
     return {"TPU": textura_tpu, "EVA": textura_eva, "Tecido": textura_tecido}
 
