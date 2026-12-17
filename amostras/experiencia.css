@@ -171,7 +171,7 @@ footer {
 }
 
 .secao--camadas {
-  height: 400vh;
+  height: 450vh;
 }
 
 .secao__fixo {
@@ -330,6 +330,18 @@ html:not(.js) .etapas > article {
 
 .com-3d .rotulos strong {
   font-size: 0.95rem;
+}
+
+/* Perto da borda direita, o texto vai para o outro lado da âncora (data-lado, escrito por rotulos.js). */
+.com-3d .rotulos li[data-lado='esquerda'] > * {
+  left: -46px;
+  transform: translateX(-100%);
+}
+
+.com-3d .rotulos li[data-lado='esquerda']::after {
+  left: -48px;
+  transform-origin: right;
+  transform: rotate(38deg);
 }
 
 .com-3d .rotulos span {

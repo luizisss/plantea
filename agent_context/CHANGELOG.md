@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-17 — Design da direção E aprovado sobre a experiência 3D
+Documento afetado: PRD.md, SDD.md, PLAN.md
+Motivo: o Luiz viu `amostras/experiencia-design.html` (direção E aplicada sobre a experiência 3D, com as correções de desempenho e de visual), mostrou ao amigo desenvolvedor por um link temporário (ngrok, já desligado) e respondeu: "meu amigo já viu, pode desligar e o design está aprovado".
+Impacto: PRD: "Design em revisão" vira "Design aprovado" (direção E). SDD: contrato de iniciarExperiencia3d com aparencia, aoQuadrosBaixos e quadrosMinimos; D-08 item 5 implementado (aquecimento de 0,5 s, a página decide o recuo, `?3d=sempre` só nas amostras); D-05 registra o close do logotipo, a seção das camadas com 4,5 telas, a luz rasante, os pontos aditivos, a ausência de MSAA, a densidade que volta a subir e o fundo roxo. PLAN: ajustes/design-sobre-experiencia-3d concluída; ajustes/revisao-design-lp passa a cobrir só a estrutura das seções e o replanejamento das fases seguintes. A amostra entrou no build com noindex e deve sair antes da publicação.
+
 ## 2026-12-17 — Protótipo da experiência 3D aprovado; design por cima com correções
 Documento afetado: PLAN.md, SDD.md
 Motivo: o Luiz viu o protótipo rodando e respondeu: "O movimento e o 3D estão ótimos, apenas senti o site um pouco travado... Apenas precisamos aplicar o design agora em cima para ver como ficará e você corrigir os pontos restantes que mencionou". Os pontos restantes são os que o orquestrador apontou ao mostrar o protótipo: cobertura branca com pouco contraste, close da EVA fraco, nuvem de pontos sem brilho, falta de brilho na linha de luz, close do logotipo fora do roteiro, recuo abaixo de 40 fps não implementado.

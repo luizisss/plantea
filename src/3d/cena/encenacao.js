@@ -1,5 +1,5 @@
 import { Box3, Euler, MathUtils, Quaternion, Vector3 } from 'three'
-import { BALANCO_CAMADAS, DESLOCAMENTO_CAMADAS, progressoDaCamada } from './explosao.js'
+import { BALANCO_CAMADAS, DESLOCAMENTO_CAMADAS, ORDEM_DA_CASCATA, progressoDaCamada } from './explosao.js'
 
 /** Inclinação máxima pelo cursor (D-06): cerca de 8°. */
 export const INCLINACAO_MAXIMA_CURSOR_RAD = MathUtils.degToRad(8)
@@ -24,6 +24,10 @@ export function criarEncenacao({ palmilha, camera }) {
   const orientacao = new Quaternion()
   const foco = new Vector3()
   const progressos = { cobertura: 0, amortecimento: 0, base: 0 }
+  // Em todo o roteiro a câmera vê a face de cima (rotX > 0). Desenhar de cima para baixo (cobertura
+  // primeiro) deixa a GPU descartar pelo teste de profundidade os pixels das camadas escondidas atrás;
+  // nos closes, isso era um terço do custo do quadro numa GPU fraca.
+  ORDEM_DA_CASCATA.forEach((nome, ordem) => (camadas[nome].renderOrder = ordem))
 
   function distanciaDaCamera(tamanho) {
     const visivelPorMetro = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * Math.min(camera.aspect, PROPORCAO_UTIL_MAXIMA)
@@ -43,7 +47,8 @@ export function criarEncenacao({ palmilha, camera }) {
   /**
    * @param {import('./coreografia.js').Pose} pose
    * @param {{ cursorX: number, cursorY: number, tempo: number }} vida cursor em −1 … 1; tempo em segundos
-   * @returns {{ elevacao: number }} −1 … 1, altura atual da flutuação (para a sombra)
+   * @returns {{ elevacao: number, orientacao: Quaternion }} elevacao: −1 … 1, altura atual da flutuação (para a
+   *   sombra); orientacao: a da palmilha neste quadro (para a luz rasante), só para leitura
    */
   function aplicar(pose, { cursorX, cursorY, tempo }) {
     const distancia = distanciaDaCamera(pose.tamanho)
@@ -72,7 +77,7 @@ export function criarEncenacao({ palmilha, camera }) {
       -foco.z,
     )
     grupo.updateMatrixWorld(true)
-    return { elevacao: onda * pose.flutuar }
+    return { elevacao: onda * pose.flutuar, orientacao }
   }
 
   return {

@@ -1,39 +1,25 @@
 // Capturas de cada momento do roteiro em 1440 e 390 px, em shots/ (pasta fora do git).
-// Uso: npm run capturas:prototipo   (URL_PROTOTIPO=... reaproveita um servidor já aberto)
+// Uso: npm run capturas:prototipo -- [prototipo|design]   (padrão: prototipo)
+//   URL_PROTOTIPO=... reaproveita um servidor já aberto (endereço completo da amostra, com ?teste).
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import {
-  abrirChrome,
-  enderecoDoPrototipo,
-  esperarAssentar,
-  esperarCena,
-  rolarParaPosicao,
-  subirServidor,
-} from './ambiente.mjs'
+import { abrirChrome, AMOSTRAS, enderecoDoPrototipo, esperarAssentar, esperarCena, rolarParaPosicao, subirServidor } from './ambiente.mjs'
+import { MOMENTOS } from './momentos.mjs'
 
 const PASTA = new URL('../../shots/', import.meta.url)
-
-const MOMENTOS = [
-  ['01-topo', 'topo', 0.5],
-  ['02-escaneamento-pontos', 'escaneamento', 0.26],
-  ['03-escaneamento-linha', 'escaneamento', 0.5],
-  ['04-camadas-abertas', 'camadas', 0.27],
-  ['05-close-cobertura', 'camadas', 0.38],
-  ['06-close-amortecimento', 'camadas', 0.54],
-  ['07-close-base', 'camadas', 0.7],
-  ['08-para-quem', 'para-quem', 0.45],
-  ['09-manifesto', 'manifesto', 0.5],
-  ['10-chamada', 'chamada', 0.5],
-  ['11-rodape', 'rodape', 1],
-]
 
 const TELAS = [
   { nome: '1440', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   { nome: '390', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 ]
 
+const amostra = AMOSTRAS[process.argv[2] ?? 'prototipo']
+if (!amostra) throw new Error(`Amostra desconhecida: ${process.argv[2]} (use ${Object.keys(AMOSTRAS).join(' ou ')})`)
+// ?nitido: densidade cheia; ?3d=sempre: a amostra com design não recua para o modo sem 3D numa GPU fraca.
+const parametros = `&nitido${amostra === AMOSTRAS.design ? '&3d=sempre' : ''}`
+
 const servidor = process.env.URL_PROTOTIPO ? null : await subirServidor()
-const endereco = `${process.env.URL_PROTOTIPO ?? enderecoDoPrototipo(servidor)}&nitido`
+const endereco = process.env.URL_PROTOTIPO ? `${process.env.URL_PROTOTIPO}${parametros}` : enderecoDoPrototipo(servidor, amostra, parametros)
 const navegador = await abrirChrome()
 try {
   await mkdir(PASTA, { recursive: true })
@@ -56,7 +42,7 @@ try {
       await rolarParaPosicao(pagina, secao, fracao)
       await esperarAssentar(pagina)
       await pagina.waitForTimeout(250)
-      const caminho = fileURLToPath(new URL(`experiencia-${nome}-${arquivo}.png`, PASTA))
+      const caminho = fileURLToPath(new URL(`${amostra}-${nome}-${arquivo}.png`, PASTA))
       await pagina.screenshot({ path: caminho })
       console.log(caminho)
     }
