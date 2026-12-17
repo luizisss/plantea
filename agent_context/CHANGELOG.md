@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-17 — Estrutura de seções aprovada e plano replanejado
+Documento afetado: PRD.md, SDD.md, PLAN.md
+Motivo: o orquestrador propôs a estrutura final das seções a partir do PRD e da experiência aprovada (faixa de aviso, topo, como funciona, personalização, por dentro, mapa de apoio, para quem é, especificações e garantia, perguntas frequentes, chamada final com formulário, rodapé; sem seção de manifesto), com a personalização em que o arco muda por botões de uso. O Luiz respondeu: "Aprovado, pode seguir com essa estrutura".
+Impacto: PRD: features 3, 5, 6 e 9 revistas, feature 16 (personalização) nova, caminho do visitante com a ordem das seções. SDD: D-05 com as poses de personalização, mapa de apoio, especificações, perguntas frequentes e chamada com formulário; contrato do GLB com os alvos de deformação `uso_corrida` e `uso_trabalho`; critérios F5, F9 e F16. PLAN: revisao-design-lp e aprovacao-identidade-visual concluídas; identidade-visual reativada com a direção E; nova tarefa modelo-3d/variacoes-uso-palmilha; gerar-renders, visualizador-3d, copy-paginas e pagina-principal revistas; ordem de execução refeita. A troca de cor e de tamanho continua fora de escopo.
+
 ## 2026-12-17 — Design da direção E aprovado sobre a experiência 3D
 Documento afetado: PRD.md, SDD.md, PLAN.md
 Motivo: o Luiz viu `amostras/experiencia-design.html` (direção E aplicada sobre a experiência 3D, com as correções de desempenho e de visual), mostrou ao amigo desenvolvedor por um link temporário (ngrok, já desligado) e respondeu: "meu amigo já viu, pode desligar e o design está aprovado".

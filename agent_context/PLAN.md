@@ -36,14 +36,14 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
 #### identidade-visual — Tokens, fonte local e logotipo
 - Origem: planejada
-- Descrição: com a `design-taste-frontend` (sem marca prévia: `node <taste>/scripts/start.mjs deal` e `start.mjs css`), gerar os tokens de cor, tipografia, espaçamento e raio do tema claro (confiança, tecnologia e conforto); baixar a fonte escolhida em `woff2` com subconjunto latino para `public/fontes/` com `preload`, `font-display: swap` e fonte de recuo com `size-adjust`; desenhar o logotipo "Plantea" (texto mais símbolo simples) em SVG.
+- Descrição: *(revista em 2026-12-17)* passar a direção E aprovada para a base do site: tokens de cor (roxo #2A1650, névoa #F7F5FB, coral #FF6A3D, verde #1F4D3A e derivados), tipografia (Anton nos títulos, Fraunces itálico na palavra de destaque, DM Sans no texto; os arquivos já estão em `public/fontes/` com as licenças OFL), espaçamento e raio em `src/estilos/`, extraídos de `amostras/experiencia-design.css` sem mudar o resultado visual; `preload` das fontes, `font-display: swap` e fontes de recuo com `size-adjust`; logotipo "Plantea" em SVG (palavra em Anton mais um símbolo simples).
 - Rastreável a: SDD D-11, D-13; PRD Features 13 e Fluxo de UX (sensação, tema claro)
 - Classificação: { complexidade: moderada, risco: baixo }
 - Classificação da mudança: cosmética
 - Critério de "pronto": arquivo de tokens em `src/estilos/`; `npm run build && npm run preview` e, na página aberta, nenhuma requisição a domínio externo (conferido pela aba de rede ou por `node <taste>/scripts/shoot.mjs`); o logotipo SVG tem `<title>` com "Plantea".
 - Dependências: fundacao/estrutura-projeto
 - Execução: sequencial (estilos de base compartilhados)
-- Status: suspensa (2026-12-16) — a identidade gerada (Hanken Grotesk, verde e amarelo) não agradou ao Luiz; o trabalho e o protótipo das direções A–D ficam na branch `prototipo/visual` e a identidade é decidida em ajustes/revisao-design-lp
+- Status: pendente (reativada em 2026-12-17 com a direção E aprovada)
 
 #### armar-portao-visual — Portão visual armado
 - Origem: planejada
@@ -91,25 +91,36 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Execução: sequencial
 - Status: concluída (2026-12-17; GLB de 1 396 KB, 38 832 triângulos, 26/26 testes e build verificados pelo orquestrador; closes conferidos: colmeia com profundidade, costura em geometria, furos de ventilação, poros da EVA e logotipo gravado. Pontos conhecidos: trama do tecido sem fios nítidos fora da área do logotipo; sobram ~100 KB até o limite de 1,5 MB, então textura nova exige compressão)
 
+#### variacoes-uso-palmilha — Formas da palmilha para cada uso (personalização)
+- Origem: pedido do usuário (estrutura de seções aprovada em 2026-12-17)
+- Descrição: em `modelo/palmilha.py`, gerar os alvos de deformação `uso_corrida` e `uso_trabalho` nas três malhas, conforme o contrato do GLB no SDD (a forma base é o dia a dia), e exportá-los no GLB; estender `testes/unidade/modelo-glb.test.mjs` para conferir os dois alvos nas três malhas, as espessuras de cada alvo e que as camadas não se atravessam; prévias de lado dos três usos com `modelo/render_previas.py`.
+- Rastreável a: PRD Feature 16; SDD contrato do GLB, D-05 (Personalização), Critério F16
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run modelo` gera o GLB sem erro e dentro dos limites (≤60 mil triângulos, ≤1,5 MB); `npm run test:unidade` passa com os testes novos; prévias dos três usos conferidas pelo orquestrador (diferença visível no arco e na largura).
+- Dependências: modelo-3d/detalhar-acabamento-palmilha
+- Execução: sequencial (regera o GLB)
+- Status: pendente
+
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada
-- Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que carrega o mesmo `public/modelos/palmilha.glb` no Chrome via Playwright e salva com sharp em `public/renders/`: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630.
+- Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que carrega o mesmo `public/modelos/palmilha.glb` no Chrome via Playwright e salva com sharp em `public/renders/`: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630. *(acrescentado em 2026-12-17)* Também: os três usos da personalização (vista de lado) e a vista de cima com as três zonas do mapa de apoio acesas, para o modo sem 3D.
 - Rastreável a: SDD D-10; Critério F14
 - Classificação: { complexidade: moderada, risco: baixo }
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run renders` termina sem erro e gera todos os arquivos da lista (o script falha se faltar algum); cada WebP de 1200 px tem até 150 KB; os renders de detalhe e a vista explodida são mostrados ao Luiz na tarefa conteudo/aprovacao-copy.
-- Dependências: modelo-3d/modelar-palmilha-blender, ajustes/revisao-design-lp
+- Dependências: modelo-3d/variacoes-uso-palmilha, ajustes/revisao-design-lp
 - Execução: sequencial (instala Playwright e sharp: lockfile)
 - Status: pendente
 
 #### visualizador-3d — Cena, gesto, vista explodida e recuo para o modo sem 3D
 - Origem: planejada
-- Descrição: (a revisar em ajustes/revisao-design-lp; parte do protótipo é reaproveitada) em `src/3d/cena/` e `src/js/carregar-3d.js` e `src/js/rolagem.js`: carregar o GLB, canvas fixo com a linha do tempo do GSAP ScrollTrigger (D-05) e Lenis (D-18), renderizador (densidade máxima 2, uma luz direcional e uma de ambiente, sem sombra em tempo real); gesto conforme D-06 (toque só na horizontal com `touch-action: pan-y`, mouse sem roda, botões Aproximar/Afastar/Voltar, teclado); abertura da vista explodida pela rolagem e rótulos projetados a partir da lista do HTML; carregamento depois do `load` em tempo ocioso; condições do modo sem 3D (D-08), inclusive a média abaixo de 40 fps; movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`.
+- Descrição: *(revista em 2026-12-17)* levar a experiência aprovada (`src/js/experiencia-3d.js`, `src/3d/cena/`, `amostras/experiencia-design.*`) para a página real e completar o roteiro de D-05 com as poses novas: personalização (botões de uso que mudam os pesos dos alvos de deformação, com inércia), mapa de apoio (zonas acesas no sombreador da cobertura, sincronizadas com o texto), especificações, perguntas frequentes (palmilha fora de cena e laço parado) e chamada final com o formulário. Carregamento do pedaço 3D por `import()` depois do `load` em tempo ocioso (D-07); condições do modo sem 3D de D-08 com os renders; movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`. O gesto de arrastar de D-06 é decidido aqui (hoje há só a inclinação pelo cursor no topo) e registrado no SDD.
 - Rastreável a: SDD D-05, D-06, D-07, D-08, D-09; Contratos § Módulo da cena e § Estados no `<html>`; Critérios F1, F3, Celular sem prender rolagem, Modo sem 3D, Movimento reduzido
 - Classificação: { complexidade: complexa, risco: baixo } — toca três ou mais módulos do SDD (cena, comportamento, apresentação); resolve pontos de decisão arquitetural (D-05, D-06, D-08)
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run build && npm run preview`, e `npx playwright test testes/e2e/visualizador.spec.js` passa, verificando pela perspectiva do visitante: o pedaço do 3D só é requisitado depois do `load`; `html.com-3d` após o primeiro quadro; em 390 px com toque emulado, arrasto vertical sobre o canvas rola a página e arrasto horizontal gira sem rolar; abertura crescente em três posições ao rolar para baixo e decrescente ao voltar; com WebGL desligado, `html.sem-3d` e a sequência de renders visível; com `reducedMotion: 'reduce'`, vista aberta com rótulos sem rolar; console sem erro.
-- Dependências: modelo-3d/modelar-palmilha-blender, paginas/pagina-principal, ajustes/aprovacao-design-pagina
+- Dependências: modelo-3d/variacoes-uso-palmilha, paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: sequencial
 - Status: pendente
 
@@ -128,7 +139,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
 #### copy-paginas — Texto das três páginas
 - Origem: planejada
-- Descrição: com a skill `copywriting` (diagnóstico antes de escrever) e `.agents/product-marketing.md`, escrever em `agent_context/projeto/COPY.md`, por seção: topo (com o aviso de portfólio), camadas e rótulos, para quem é, mapa de apoio, como funciona, bloco do produto (especificações exatamente como aprovadas, marcadas como fictícias), perguntas frequentes (preço, "funciona?", "preciso de receita?" com a resposta neutra, escaneamento), chamada final, formulário (rótulos, aviso de dados, mensagens de erro), rodapé, obrigado, 404, título e meta descrição, e a descrição em texto do modelo 3D.
+- Descrição: com a skill `copywriting` (diagnóstico antes de escrever) e `.agents/product-marketing.md`, escrever em `agent_context/projeto/COPY.md`, por seção: topo (com o aviso de portfólio), camadas e rótulos, para quem é, mapa de apoio, como funciona, bloco do produto (especificações exatamente como aprovadas, marcadas como fictícias), perguntas frequentes (preço, "funciona?", "preciso de receita?" com a resposta neutra, escaneamento), chamada final, formulário (rótulos, aviso de dados, mensagens de erro), rodapé, obrigado, 404, título e meta descrição, e a descrição em texto do modelo 3D. *(acrescentado em 2026-12-17)* Seguir a ordem de seções aprovada (PRD, Fluxo de UX): faixa de aviso, topo, como funciona, personalização (o que muda em cada uso, sem promessa de resultado), por dentro (camadas e logotipo), mapa de apoio, para quem é (com a frase que acende palavra por palavra), especificações e garantia, perguntas frequentes, chamada final com formulário, rodapé. Os textos provisórios de `amostras/experiencia-design.html` servem de ponto de partida.
 - Rastreável a: SDD § Critérios F1, F3–F12, F15, Nicho de saúde; Contratos § Formulário (mensagens)
 - Classificação: { complexidade: moderada, risco: medio } — texto de saúde que escorrega para promessa parece certo e não é; checado contra a lista de expressões proibidas
 - Classificação da mudança: cosmética
@@ -163,7 +174,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
 #### pagina-principal — Todas as seções da página, completa sem 3D
 - Origem: planejada
-- Descrição: com a `design-taste-frontend` e o texto aprovado do `COPY.md` sem mudar uma palavra, montar o `index.html` e os estilos: topo com a imagem estática do topo (`srcset`, `fetchpriority="high"`, dimensões) e o espaço do palco 3D; seção das camadas com a lista `<ol>` dos rótulos e a sequência de renders; para quem é com SVG próprio; mapa de apoio em SVG com três zonas; como funciona; bloco do produto; perguntas frequentes acessíveis por teclado; chamada final; marcação do formulário (`#pedido`, campos sem `name`, `action="%BASE%obrigado/"`, aviso antes do botão); rodapé com aviso e `%PORTFOLIO_URL%`. Todos os botões "Quero a minha" apontam para `#pedido`.
+- Descrição: com a `design-taste-frontend` e o texto aprovado do `COPY.md` sem mudar uma palavra, montar o `index.html` e os estilos: topo com a imagem estática do topo (`srcset`, `fetchpriority="high"`, dimensões) e o espaço do palco 3D; seção das camadas com a lista `<ol>` dos rótulos e a sequência de renders; para quem é com SVG próprio; mapa de apoio em SVG com três zonas; como funciona; bloco do produto; perguntas frequentes acessíveis por teclado; chamada final; marcação do formulário (`#pedido`, campos sem `name`, `action="%BASE%obrigado/"`, aviso antes do botão); rodapé com aviso e `%PORTFOLIO_URL%`. Todos os botões "Quero a minha" apontam para `#pedido`. *(acrescentado em 2026-12-17)* A página segue a ordem de seções aprovada e o visual de `amostras/experiencia-design.html` (direção E); o formulário fica dentro da chamada final; não há seção de manifesto. A amostra sai das entradas do build (`vite.config.js`) nesta tarefa.
 - Rastreável a: SDD D-07 (imagem), D-11, D-12 (marcação); Contratos § Formulário, § Rótulos; Critérios F1, F4–F9, F12, F14, Ação única
 - Classificação: { complexidade: complexa, risco: baixo } — primeira tarefa da fase (estabelece o padrão das outras páginas)
 - Classificação da mudança: comportamental
@@ -323,7 +334,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": textual, porque é uma decisão do Luiz: aprovação registrada no histórico da FICHA.md com a data e os ajustes aplicados.
 - Dependências: fundacao/identidade-visual
 - Execução: sequencial (fundacao/armar-portao-visual e paginas/pagina-principal esperam esta tarefa)
-- Status: pendente
+- Status: concluída (2026-12-17; cores e fontes da direção E aprovadas junto com o design; o logotipo é mostrado na aprovacao-design-pagina)
 
 #### aprovacao-design-pagina — Luiz aprova a página montada
 - Origem: pedido do usuário
@@ -367,7 +378,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": textual, porque é uma decisão do Luiz: decisões registradas no histórico da FICHA.md e no CHANGELOG, e PRD/SDD/PLAN atualizados.
 - Dependências: ajustes/design-sobre-experiencia-3d
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-17; estrutura de seções aprovada pelo Luiz: "Aprovado, pode seguir com essa estrutura". PRD features 3, 5, 6, 9 e a nova 16 (personalização), SDD D-05, contrato do GLB e critérios F5, F9, F16 atualizados; tarefas seguintes replanejadas)
 
 Aberta: outras correções e pedidos do Luiz descobertos durante a construção entram aqui. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
 
@@ -386,21 +397,18 @@ Aberta: outras correções e pedidos do Luiz descobertos durante a construção 
 
 ## Ordem de execução
 
+*(replanejada em 2026-12-17, depois do design e da estrutura de seções aprovados)*
+
 ```
-fundacao/estrutura-projeto                                   (concluída)
-  → [instalar o Blender: aguarda autorização do Luiz]
-  → modelo-3d/modelar-palmilha-blender
-  → modelo-3d/refinar-forma-palmilha
-  → modelo-3d/detalhar-acabamento-palmilha
-  → ajustes/prototipo-vista-explodida                         (concluída; movimento aprovado)
-  → ajustes/design-sobre-experiencia-3d                      (direção E + correções do protótipo)
-  → ajustes/revisao-design-lp                                (espera o Luiz: design, seções, identidade)
-  → (a partir daqui, a ordem é revista nessa revisão; a base atual é:)
-     fundacao/identidade-visual (refeita) → ajustes/aprovacao-identidade-visual → fundacao/armar-portao-visual
-     modelo-3d/gerar-renders; conteudo/copy-paginas → conteudo/revisao-copy → conteudo/aprovacao-copy
-  → paginas/pagina-principal → ajustes/aprovacao-design-pagina
-  → paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema, modelo-3d/visualizador-3d → modelo-3d/medidor-quadros
-  → qualidade/* → publicacao/* → documentacao/escrever-documentacao-tecnica
+concluídas: fundacao/estrutura-projeto, modelo-3d/modelar-palmilha-blender, refinar-forma-palmilha, detalhar-acabamento-palmilha,
+            ajustes/prototipo-vista-explodida, ajustes/design-sobre-experiencia-3d, ajustes/revisao-design-lp, ajustes/aprovacao-identidade-visual
+  → fundacao/identidade-visual (direção E na base do site) → fundacao/armar-portao-visual
+  → modelo-3d/variacoes-uso-palmilha → modelo-3d/gerar-renders
+  → conteudo/copy-paginas → conteudo/revisao-copy → conteudo/aprovacao-copy      (espera o Luiz: texto e renders)
+  → paginas/pagina-principal → ajustes/aprovacao-design-pagina                     (espera o Luiz: página montada)
+  → modelo-3d/visualizador-3d → modelo-3d/medidor-quadros
+  → paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema
+  → qualidade/* → publicacao/* (Pages só com o "pode publicar") → documentacao/escrever-documentacao-tecnica
 ```
 
 Na prática, tarefas que instalam dependência (lockfile) ou que sobem o servidor de teste na mesma porta rodam uma de cada vez, mesmo onde o diagrama mostra ramos paralelos. O plano não tem a fase `entrega` da fábrica (manual do cliente, vídeo, revisão pós-lançamento): o SDD não pede, porque o projeto é de portfólio e o mantenedor é o próprio Luiz.

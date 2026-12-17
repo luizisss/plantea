@@ -105,8 +105,13 @@ Cada seção do HTML declara a pose da palmilha (posição na tela, rotação, e
 | Topo | palmilha montada, grande, inclinada, flutuando; inclina seguindo o cursor (no máximo ~8°) |
 | Escaneamento | uma linha de luz percorre a palmilha; atrás dela o material real, à frente a nuvem de pontos (shader com plano de corte e pontos amostrados da malha) |
 | Vista explodida (presa, ~3 telas, `scrub`) | camadas se separam em cascata (atraso por camada); a câmera para em cada camada em close (cobertura, EVA, base) com rótulo preso à âncora e texto ao lado; remonta no fim |
-| Seções seguintes | palmilha menor, ao lado do conteúdo, girando com a rolagem; texto acende palavra por palavra |
-| Chamada final | close gigante da colmeia do TPU como fundo |
+| Personalização *(2026-12-17)* | palmilha de lado; três botões de uso trocam a forma por alvos de deformação do GLB (`uso_corrida`, `uso_trabalho`; o dia a dia é a forma base), com a inércia do objeto; o progresso da rolagem não mexe na forma |
+| Por dentro | a vista explodida aprovada (linha acima), com o close do logotipo |
+| Mapa de apoio *(2026-12-17)* | vista de cima; arco, calcanhar e antepé acendem em coral um por vez, sincronizados com o texto; as zonas são faixas do comprimento e da largura definidas em código e aplicadas no sombreador da cobertura, sem mudar o GLB |
+| Para quem é | palmilha menor, ao lado do conteúdo, girando com a rolagem; texto acende palavra por palavra |
+| Especificações | palmilha pequena girando devagar |
+| Perguntas frequentes | a palmilha sai de cena (escala e opacidade a zero) e o laço para de desenhar |
+| Chamada final | formulário sobre o close gigante da colmeia do TPU |
 | Rodapé | palmilha centralizada, girando com a rolagem |
 Luz: ambiente de estúdio gerado no próprio three.js (`RoomEnvironment` + PMREM, sem baixar HDRI), tom ACES Filmic, uma luz direcional para a sombra de contato. Pós-processamento só se o protótipo mostrar ganho e o orçamento de quadros (D-14) permitir. Os rótulos são HTML posicionados pela projeção das âncoras. Fora da tela (aba oculta) o laço para. Alternativa: história só na seção da vista explodida (desenho anterior), trocada porque o Luiz a achou pouco interativa e distante das referências.
 
@@ -214,6 +219,7 @@ GLB gerado por `modelo/palmilha.py`:
 - Vazios (âncoras dos rótulos): `ancora_base`, `ancora_amortecimento`, `ancora_cobertura`.
 - Unidade: metros (escala glTF); comprimento total 0,27 m ± 0,01; espessura somada 6 mm ± 0,3 no calcanhar e 3 mm ± 0,3 na frente.
 - Até 60 mil triângulos; arquivo até 1,5 MB.
+- *(2026-12-17)* Alvos de deformação (shape keys do Blender exportadas como morph targets) com os mesmos nomes nas três malhas: `uso_corrida` (arco mais alto, concha mais funda, espuma mais firme e fina na frente) e `uso_trabalho` (frente mais larga, espuma mais grossa). A forma base é o uso dia a dia. Cada alvo respeita as espessuras acima com tolerância de ±1 mm e não muda o comprimento; as camadas continuam sem se atravessar em qualquer combinação.
 
 ```js
 carregarPalmilha(url) → Promise<{
@@ -259,16 +265,17 @@ Nenhum (PRD, fora de escopo).
 | F2 Modelo | `npm run modelo` regera `public/modelos/palmilha.glb` sem erro; o teste de inspeção confirma as três malhas e as três âncoras com os nomes do contrato, a espessura somada (6 mm ± 0,3 no calcanhar, 3 mm ± 0,3 na frente), comprimento 0,27 m ± 0,01, até 60 mil triângulos e até 1,5 MB. Nos renders de detalhe, arco, concha e os materiais das três camadas são visíveis. |
 | F3 Experiência 3D | *(revisto em 2026-12-17)* A palmilha aparece em todas as seções do roteiro de D-05 com a pose de cada uma; rolando para baixo: topo inclinável pelo cursor, escaneamento, vista explodida presa com parada em close em cada camada (texto visível ao lado) e remontagem, close da colmeia na chamada final e rodapé; rolando para cima, tudo se desfaz na ordem inversa. Teste: em posições conhecidas da rolagem, a pose (posição, rotação, abertura das camadas) segue o roteiro e a ida e a volta dão os mesmos valores; com movimento reduzido, as poses são fixas. |
 | F4 Para quem é | Seção com o contexto de quem passa o dia em pé, corre ou sente desconforto ao caminhar, sem as palavras de promessa da lista do nicho, com render ou SVG próprio. |
-| F5 Mapa de apoio | SVG do pé com exatamente três zonas (arco, calcanhar, antepé), cada uma com texto curto de apoio; nenhum nome de doença ou de dor associado a zona. |
+| F5 Mapa de apoio | *(revisto em 2026-12-17)* Exatamente três zonas (arco, calcanhar, antepé) acendem na palmilha 3D vista de cima, cada uma com texto curto de apoio; no modo sem 3D, render da vista de cima com as zonas. Nenhum nome de doença ou dor no texto (busca das expressões proibidas). |
 | F6 Como funciona | Três passos, nesta ordem: escanear pelo celular; modelagem e impressão 3D; chegada pelo correio. |
 | F7 Bloco do produto | Um único bloco com três atributos, as sete especificações do PRD exatamente como aprovadas e a garantia de ajuste de 60 dias, com a marcação "fictício" visível. |
 | F8 Perguntas frequentes | Respondem preço, "funciona?", "preciso de receita?" (resposta neutra que diz que o projeto é fictício e que dor persistente deve ser avaliada por um profissional de saúde) e dúvidas sobre o escaneamento. Funcionam com teclado (`<details>`/`<summary>` ou botões com `aria-expanded`). |
-| F9 Chamada final | Botão "Quero a minha" que leva ao formulário. |
+| F9 Chamada final | *(revisto em 2026-12-17)* Seção com o formulário (F10) sobre o close da colmeia; todo botão "Quero a minha" leva até ele. |
 | F10 Formulário | Os quatro campos do contrato, com `label`; erro em texto ligado ao campo; envio inválido não navega; envio válido abre `obrigado/` sem parâmetros e sem requisição de rede; o aviso de dados fica antes do botão. Funciona também sem JavaScript (D-12). |
 | F11 Obrigado | Confirma o pedido de demonstração, repete que é fictício e tem link de volta para `%BASE%`. |
 | F12 Rodapé | "Projeto de portfólio, marca e produto fictícios" e o link do portfólio vindo de `site.config.js` (o teste compara o `href` com o valor do arquivo). |
 | F13 Identidade | Logotipo em SVG com texto "Plantea" e símbolo próprio, com nome acessível. |
 | F14 Imagens | Toda imagem do site está em `public/renders/` (gerada por `npm run renders`) ou é SVG do projeto; nenhuma imagem externa; renders em WebP com `srcset` e dimensões declaradas. |
+| F16 Personalização | *(2026-12-17)* Três botões de uso (dia a dia, corrida, trabalho), com `aria-pressed`, operáveis por teclado; cada um leva a palmilha à forma do seu alvo de deformação (teste: pesos dos alvos no estado da cena) e troca o texto que diz o que mudou; sem 3D ou com movimento reduzido, troca o render. O teste do GLB confirma os dois alvos nas três malhas e as espessuras de cada um. |
 | F15 404 | `404.html` no mesmo visual, com link absoluto para `/plantea/`; abrir `/plantea/qualquer-coisa` no servidor de teste mostra essa página com estilos carregados. |
 | Ação única | Todos os botões "Quero a minha" apontam para `#pedido`; não há outro botão de ação. |
 | Celular sem prender rolagem | Em 390 px com toque emulado, um arrasto vertical começando sobre o canvas rola a página; um arrasto horizontal gira o modelo e não rola. |
