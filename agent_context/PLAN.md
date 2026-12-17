@@ -80,6 +80,17 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Execução: sequencial
 - Status: concluída (2026-12-17; GLB de 995 320 bytes, 32 748 triângulos, 25/25 testes e build verificados pelo orquestrador; prévias conferidas: calcanhar redondo, ponta afunilada para o dedão, concha visível, tecido sem faixas, colmeia sem riscos. Pontos conhecidos: o fundo do calcanhar acompanha a concha e parece uma tigela em close baixo; trama do tecido pouco visível de longe; as três âncoras estão no mesmo ponto da borda e os rótulos ficam empilhados, o que fica para ajustes/prototipo-vista-explodida)
 
+#### detalhar-acabamento-palmilha — Acabamento de produto e materiais de estúdio no modelo
+- Origem: pedido do usuário (roteiro 3D aprovado em 2026-12-17: "Aprovado")
+- Descrição: em `modelo/palmilha.py`, acrescentar o acabamento de D-04: costura na borda da cobertura, perfuração de ventilação no tecido, poros na EVA, colmeia com profundidade lida de perto, logotipo "Plantea" gravado no calcanhar; espalhar as três âncoras em pontos diferentes da borda (hoje coincidem e os rótulos ficam empilhados); regerar o GLB e as prévias, incluindo closes de cada material.
+- Rastreável a: agent_context/CHANGELOG.md, entrada "Roteiro 3D da página inteira"; SDD D-04, Contratos § Modelo GLB, Critério F2
+- Classificação: { complexidade: moderada, risco: baixo } — mesmo contrato do GLB, mais textura e detalhe
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run modelo`, `npm run test:unidade` (com teste novo: as três âncoras ficam a pelo menos 30 mm uma da outra no plano) e `npm run build` passam; GLB até 1,5 MB e 60 mil triângulos; prévias de close de cada material conferidas pelo orquestrador (costura, furos, poros, colmeia e logotipo legíveis).
+- Dependências: modelo-3d/refinar-forma-palmilha
+- Execução: sequencial
+- Status: pendente
+
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada
 - Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que carrega o mesmo `public/modelos/palmilha.glb` no Chrome via Playwright e salva com sharp em `public/renders/`: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630.
@@ -325,14 +336,14 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Execução: sequencial (paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema e modelo-3d/visualizador-3d esperam esta tarefa)
 - Status: pendente
 
-#### prototipo-vista-explodida — Protótipo da história 3D pela rolagem
-- Origem: pedido do usuário
-- Descrição: página de protótipo fora do build (`amostras/explodida.html`) com three.js + GSAP ScrollTrigger + Lenis carregando o GLB real, seguindo a tabela de D-05 (montada → desmonta → parada em cada camada com texto provisório → remonta), seguindo a skill `agent_context/skills/threejs-scroll`; com recuo para movimento reduzido e toque nativo. Instala `gsap` e `lenis` no projeto.
-- Rastreável a: agent_context/CHANGELOG.md, entrada "Recomendações do desenvolvedor amigo"; SDD D-05, D-18, Critério F3
-- Classificação: { complexidade: complexa, risco: baixo } — resolve pontos de decisão arquitetural (D-05, D-18)
+#### prototipo-vista-explodida — Protótipo da experiência 3D da página inteira
+- Origem: pedido do usuário (roteiro aprovado em 2026-12-17)
+- Descrição: página de protótipo fora do build (`amostras/experiencia.html`) com visual simples e neutro e seções com texto provisório, seguindo o roteiro de D-05: canvas fixo atrás da página; palmilha que acompanha as seções; topo com inclinação pelo cursor; escaneamento (nuvem de pontos → material); vista explodida presa com closes e rótulos presos às âncoras; texto que acende palavra por palavra; close gigante da colmeia; rodapé. Luz de estúdio (`RoomEnvironment`), inércia `alvo`/`atual`, Lenis no computador e toque nativo, movimento reduzido (D-09), modo sem 3D (D-08). Segue a skill `agent_context/skills/threejs-scroll`. Instala `gsap` e `lenis` no projeto.
+- Rastreável a: agent_context/CHANGELOG.md, entrada "Roteiro 3D da página inteira"; SDD D-05, D-06, D-08, D-09, D-18, Critério F3
+- Classificação: { complexidade: complexa, risco: médio } — resolve pontos de decisão arquitetural (D-05, D-18) e define a experiência central do site
 - Classificação da mudança: comportamental
-- Critério de "pronto": `npm run build` continua passando; a página abre no servidor de desenvolvimento sem erro no console; teste Playwright do protótipo confirma a sequência da tabela de D-05 na ida e na volta (distância entre camadas em posições conhecidas) em 1440 e 390 px, e que em 390 px com toque emulado a rolagem é nativa; capturas das etapas em `shots/` para o Luiz.
-- Dependências: modelo-3d/refinar-forma-palmilha
+- Critério de "pronto": `npm run build` continua passando; a página abre no servidor de desenvolvimento sem erro no console; teste automatizado da página confirma as poses do roteiro em posições conhecidas da rolagem na ida e na volta, em 1440 e 390 px, e que em 390 px com toque emulado a rolagem é nativa; capturas de cada seção em `shots/`; o Luiz vê o protótipo rodando no navegador e aprova o movimento antes da revisão do design.
+- Dependências: modelo-3d/detalhar-acabamento-palmilha
 - Execução: sequencial (instala gsap e lenis: lockfile)
 - Status: pendente
 
@@ -369,7 +380,8 @@ fundacao/estrutura-projeto                                   (concluída)
   → [instalar o Blender: aguarda autorização do Luiz]
   → modelo-3d/modelar-palmilha-blender
   → modelo-3d/refinar-forma-palmilha
-  → ajustes/prototipo-vista-explodida
+  → modelo-3d/detalhar-acabamento-palmilha
+  → ajustes/prototipo-vista-explodida                         (espera o Luiz aprovar o movimento)
   → ajustes/revisao-design-lp                                (espera o Luiz: design, seções, identidade)
   → (a partir daqui, a ordem é revista nessa revisão; a base atual é:)
      fundacao/identidade-visual (refeita) → ajustes/aprovacao-identidade-visual → fundacao/armar-portao-visual
