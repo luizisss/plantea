@@ -69,6 +69,17 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Execução: sequencial (instala a biblioteca de leitura de glTF: lockfile)
 - Status: concluída (2026-12-16; GLB de 966 KB, 32 598 triângulos, 24/24 testes e build verificados pelo orquestrador; pontos fracos para ajustar depois da revisão do design: concha do calcanhar pouco visível, contorno e ponta a refinar, moiré na trama do tecido, riscos na colmeia com luz lateral)
 
+#### refinar-forma-palmilha — Corrigir contorno, concha, arco e texturas do modelo
+- Origem: pedido do usuário ("Corrija o que for necessário antes", 2026-12-17, ao ver as prévias do modelo)
+- Descrição: ajustar `modelo/palmilha.py` para corrigir os pontos fracos registrados em modelar-palmilha-blender: calcanhar com fim arredondado (hoje quase reto); ponta afunilada com o ápice do lado do dedão e o lado lateral descendo em diagonal do 5º metatarso aos dedos (hoje arco largo e simétrico); concha do calcanhar visível de lado (hoje 7 mm só na beirada); arco medial menos exagerado para tirar a cara de "colher"; trama do tecido mais grossa e com menos contraste (sem moiré); colmeia sem riscos claros com luz lateral. Acrescentar teste da altura da concha. Regerar o GLB e as prévias.
+- Rastreável a: SDD D-04, Contratos § Modelo GLB, Critério F2
+- Classificação: { complexidade: moderada, risco: baixo } — muda só parâmetros e geometria do gerador; o contrato do GLB (nomes, espessuras, comprimento, limites) não muda
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run modelo` gera o GLB sem erro; `npm run test:unidade` passa com todas as medidas do contrato mantidas e com o teste novo (o topo da cobertura junto à borda do calcanhar fica pelo menos 10 mm acima do centro do calcanhar); `npm run build` passa; prévias regeradas (montado, aberto, topo, calcanhar) conferidas pelo orquestrador: calcanhar arredondado, ponta afunilada para o lado do dedão, concha visível de lado, tecido sem faixas, colmeia sem riscos claros.
+- Dependências: modelo-3d/modelar-palmilha-blender
+- Execução: sequencial
+- Status: concluída (2026-12-17; GLB de 995 320 bytes, 32 748 triângulos, 25/25 testes e build verificados pelo orquestrador; prévias conferidas: calcanhar redondo, ponta afunilada para o dedão, concha visível, tecido sem faixas, colmeia sem riscos. Pontos conhecidos: o fundo do calcanhar acompanha a concha e parece uma tigela em close baixo; trama do tecido pouco visível de longe; as três âncoras estão no mesmo ponto da borda e os rótulos ficam empilhados, o que fica para ajustes/prototipo-vista-explodida)
+
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada
 - Descrição: criar a página interna de render (fora das entradas do build) e `scripts/renders.mjs` (`npm run renders`), que carrega o mesmo `public/modelos/palmilha.glb` no Chrome via Playwright e salva com sharp em `public/renders/`: topo; estágios da vista explodida (montada, aberta, cada camada); detalhe do arco; detalhe do calcanhar; vista de cima (base do mapa de apoio); todos em WebP nas larguras 480, 800 e 1200, mais `og.jpg` 1200×630.
@@ -321,7 +332,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Classificação: { complexidade: complexa, risco: baixo } — resolve pontos de decisão arquitetural (D-05, D-18)
 - Classificação da mudança: comportamental
 - Critério de "pronto": `npm run build` continua passando; a página abre no servidor de desenvolvimento sem erro no console; teste Playwright do protótipo confirma a sequência da tabela de D-05 na ida e na volta (distância entre camadas em posições conhecidas) em 1440 e 390 px, e que em 390 px com toque emulado a rolagem é nativa; capturas das etapas em `shots/` para o Luiz.
-- Dependências: modelo-3d/modelar-palmilha-blender
+- Dependências: modelo-3d/refinar-forma-palmilha
 - Execução: sequencial (instala gsap e lenis: lockfile)
 - Status: pendente
 
@@ -357,6 +368,7 @@ Aberta: outras correções e pedidos do Luiz descobertos durante a construção 
 fundacao/estrutura-projeto                                   (concluída)
   → [instalar o Blender: aguarda autorização do Luiz]
   → modelo-3d/modelar-palmilha-blender
+  → modelo-3d/refinar-forma-palmilha
   → ajustes/prototipo-vista-explodida
   → ajustes/revisao-design-lp                                (espera o Luiz: design, seções, identidade)
   → (a partir daqui, a ordem é revista nessa revisão; a base atual é:)

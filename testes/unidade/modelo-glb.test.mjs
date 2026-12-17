@@ -18,6 +18,8 @@ const ESPESSURA_FRENTE_MM = 3
 const TOLERANCIA_ESPESSURA_MM = 0.3
 const FRACAO_CALCANHAR = 0.1
 const FRACAO_FRENTE = 0.8
+const FRACAO_CONCHA = 0.09
+const SUBIDA_MINIMA_CONCHA_MM = 10
 const MAXIMO_TRIANGULOS = 60_000
 const MAXIMO_BYTES = 1_500_000
 
@@ -82,18 +84,35 @@ function alturasNaVertical(triangulos, x, z) {
   return alturas
 }
 
+/** Seção transversal da camada nessa fração do comprimento: posição x, vértices a até 3 mm dela e z do centro da largura. */
+function secaoTransversal(triangulos, fracaoComprimento) {
+  const { minimo, maximo } = caixaEnvolvente(triangulos)
+  const x = minimo[0] + fracaoComprimento * (maximo[0] - minimo[0])
+  const vertices = triangulos.flat().filter((vertice) => Math.abs(vertice[0] - x) < 0.003)
+  const larguraNaSecao = vertices.map((vertice) => vertice[2])
+  const zCentro = (Math.min(...larguraNaSecao) + Math.max(...larguraNaSecao)) / 2
+  return { x, vertices, zCentro }
+}
+
 /** Espessura somada (mm) do fundo da base ao topo da cobertura, no centro da largura, nessa fração do comprimento. */
 function espessuraSomadaMm(fracaoComprimento) {
   const base = triangulosPorCamada.get('base')
-  const { minimo, maximo } = caixaEnvolvente(base)
-  const x = minimo[0] + fracaoComprimento * (maximo[0] - minimo[0])
-  const larguraNaSecao = base.flat().filter((vertice) => Math.abs(vertice[0] - x) < 0.003).map((vertice) => vertice[2])
-  const z = (Math.min(...larguraNaSecao) + Math.max(...larguraNaSecao)) / 2
+  const { x, zCentro: z } = secaoTransversal(base, fracaoComprimento)
 
   const fundo = alturasNaVertical(base, x, z)
   const topo = alturasNaVertical(triangulosPorCamada.get('cobertura'), x, z)
   assert.ok(fundo.length > 0 && topo.length > 0, `a vertical em x=${x.toFixed(3)} não cruza as camadas`)
   return (Math.max(...topo) - Math.min(...fundo)) * 1000
+}
+
+/** Quanto (mm) o topo da cobertura junto à borda fica acima do topo no centro da largura, nessa fração do comprimento. */
+function subidaDaBordaMm(fracaoComprimento) {
+  const cobertura = triangulosPorCamada.get('cobertura')
+  const { x, vertices, zCentro } = secaoTransversal(cobertura, fracaoComprimento)
+  const topoNaBorda = Math.max(...vertices.map((vertice) => vertice[1]))
+  const topoNoCentro = alturasNaVertical(cobertura, x, zCentro)
+  assert.ok(topoNoCentro.length > 0, `a vertical em x=${x.toFixed(3)} não cruza a cobertura`)
+  return (topoNaBorda - Math.max(...topoNoCentro)) * 1000
 }
 
 test('tem as três malhas do contrato', () => {
@@ -137,6 +156,11 @@ test('espessura somada no calcanhar é 6 mm ± 0,3', () => {
 test('espessura somada na frente é 3 mm ± 0,3', () => {
   const espessura = espessuraSomadaMm(FRACAO_FRENTE)
   assert.ok(Math.abs(espessura - ESPESSURA_FRENTE_MM) <= TOLERANCIA_ESPESSURA_MM, `frente ${espessura.toFixed(2)} mm`)
+})
+
+test('a concha do calcanhar sobe pelo menos 10 mm na borda', () => {
+  const subida = subidaDaBordaMm(FRACAO_CONCHA)
+  assert.ok(subida >= SUBIDA_MINIMA_CONCHA_MM, `concha ${subida.toFixed(2)} mm`)
 })
 
 test('tem no máximo 60 mil triângulos', () => {
