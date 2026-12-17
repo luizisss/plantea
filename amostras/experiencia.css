@@ -1,0 +1,488 @@
+/* Protótipo do movimento: visual neutro de propósito (o design vem depois). */
+:root {
+  --fundo: #edece9;
+  --texto: #1c1c1e;
+  --apagado: #6b6b70;
+  --linha: rgba(28, 28, 30, 0.12);
+  --painel: rgba(237, 236, 233, 0.78);
+  --destaque: #1c1c1e;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: radial-gradient(120% 90% at 60% 40%, #f6f5f3 0%, var(--fundo) 55%, #e2e1dd 100%) fixed;
+}
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 6.2vw, 5.6rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+}
+
+h3 {
+  font-size: 1.15rem;
+  letter-spacing: 0;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: inherit;
+}
+
+/* Palco 3D fixo atrás de tudo. */
+.palco {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.com-3d .palco {
+  opacity: 1;
+}
+
+.sem-3d .palco {
+  display: none;
+}
+
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Barra de progresso e menu flutuante. */
+.progresso {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 10;
+  background: var(--linha);
+}
+
+.progresso__barra {
+  display: block;
+  height: 100%;
+  background: var(--destaque);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.menu {
+  position: fixed;
+  z-index: 10;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  font-size: 0.78rem;
+  text-decoration: none;
+  color: var(--apagado);
+}
+
+.menu a::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  transition: background 0.3s, transform 0.3s;
+}
+
+.menu a span {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.menu a[aria-current] {
+  color: var(--texto);
+}
+
+.menu a[aria-current]::after {
+  background: currentColor;
+  transform: scale(1.25);
+}
+
+.menu a[aria-current] span,
+.menu a:hover span,
+.menu a:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+
+/* Seções. */
+.secao {
+  position: relative;
+  min-height: 100vh;
+  padding: 14vh 8vw;
+  display: grid;
+  align-items: center;
+}
+
+.secao--presa {
+  padding: 0;
+  display: block;
+}
+
+.secao--escaneamento {
+  height: 250vh;
+}
+
+.secao--camadas {
+  height: 400vh;
+}
+
+.secao__fixo {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 14vh 8vw;
+  display: grid;
+  align-items: center;
+}
+
+.texto {
+  max-width: 32rem;
+}
+
+.texto--largo {
+  max-width: 46rem;
+}
+
+.aviso,
+.numero {
+  display: inline-block;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apagado);
+  margin-bottom: 1.2rem;
+}
+
+.apoio {
+  font-size: 1.15rem;
+  color: var(--apagado);
+  max-width: 26rem;
+}
+
+.botao {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: var(--destaque);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.aviso-sem-3d {
+  display: none;
+}
+
+.sem-3d .aviso-sem-3d {
+  display: block;
+  padding: 2rem;
+  border: 1px dashed var(--apagado);
+  border-radius: 1rem;
+  color: var(--apagado);
+  max-width: 24rem;
+}
+
+/* Etapas: um texto por vez dentro da seção presa. */
+.etapas {
+  display: grid;
+}
+
+.etapas > article {
+  grid-area: 1 / 1;
+  padding: 1.6rem 1.8rem;
+  border-radius: 1.2rem;
+  background: var(--painel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(-1rem);
+  transition: opacity 0.2s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.etapas > article.ativa {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease 0.18s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s;
+  pointer-events: auto;
+}
+
+.sem-3d .etapas > article,
+html:not(.js) .etapas > article {
+  grid-area: auto;
+  opacity: 1;
+  transform: none;
+  margin-bottom: 2rem;
+}
+
+/* Rótulos presos às âncoras das camadas. */
+.com-3d .rotulos {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.com-3d .rotulos li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.com-3d .rotulos li::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7);
+}
+
+.com-3d .rotulos li > * {
+  position: relative;
+  display: block;
+  width: max-content;
+  left: 46px;
+  top: -2.4rem;
+  white-space: nowrap;
+  padding: 0 0.45rem;
+  background: rgba(244, 243, 240, 0.88);
+}
+
+.com-3d .rotulos strong {
+  border-radius: 0.4rem 0.4rem 0 0;
+  padding-top: 0.15rem;
+}
+
+.com-3d .rotulos span {
+  border-radius: 0 0 0.4rem 0.4rem;
+  padding-bottom: 0.2rem;
+}
+
+.com-3d .rotulos li::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: -4px;
+  width: 44px;
+  height: 1px;
+  background: var(--texto);
+  transform-origin: left;
+  transform: rotate(-38deg);
+}
+
+.com-3d .rotulos strong {
+  font-size: 0.95rem;
+}
+
+.com-3d .rotulos span {
+  font-size: 0.8rem;
+  color: var(--apagado);
+}
+
+/* Para quem é. */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartoes li {
+  padding: 1.4rem;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--linha);
+}
+
+.cartoes p {
+  margin: 0;
+  color: var(--apagado);
+}
+
+/* Texto que acende palavra por palavra. */
+.secao--manifesto {
+  min-height: 150vh;
+  justify-items: end;
+}
+
+.manifesto {
+  font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.js .manifesto .palavra {
+  color: #b9b8b4;
+  transition: color 0.25s ease;
+}
+
+.js .manifesto .palavra.acesa {
+  color: var(--texto);
+}
+
+/* Chamada final sobre o close da colmeia. */
+.secao--chamada {
+  min-height: 120vh;
+  justify-items: center;
+  text-align: center;
+}
+
+.cartao-chamada {
+  padding: 2.5rem 2.5rem 2rem;
+  border-radius: 1.5rem;
+  background: rgba(244, 243, 240, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+/* Rodapé. */
+.secao--rodape {
+  align-items: end;
+  justify-items: center;
+  text-align: center;
+  padding-bottom: 8vh;
+}
+
+.secao--rodape .texto p {
+  margin: 0.2rem 0;
+  color: var(--apagado);
+}
+
+/* Celular: a palmilha fica acima do texto; o texto ganha painel para continuar legível. */
+@media (max-width: 767px) {
+  .secao,
+  .secao__fixo {
+    padding: 10vh 1.25rem 6vh;
+    align-items: end;
+  }
+
+  .secao--topo .texto,
+  .etapas > article,
+  .secao--manifesto .texto,
+  .cartoes li {
+    background: var(--painel);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 1.2rem;
+    padding: 1.2rem;
+  }
+
+  .secao--topo {
+    padding-top: 52vh;
+  }
+
+  .cartoes {
+    grid-template-columns: 1fr;
+  }
+
+  .secao--para-quem {
+    padding-top: 42vh;
+  }
+
+  .secao--manifesto {
+    justify-items: stretch;
+    padding-top: 45vh;
+  }
+
+  .secao--chamada {
+    align-items: center;
+  }
+
+  .menu {
+    top: auto;
+    bottom: 0.8rem;
+    right: 50%;
+    transform: translateX(50%);
+    flex-direction: row;
+    gap: 0.2rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 999px;
+    background: var(--painel);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .menu a {
+    padding: 0.3rem;
+  }
+
+  .menu a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palco,
+  .etapas > article,
+  .menu a::after,
+  .menu a span,
+  .js .manifesto .palavra {
+    transition: none;
+  }
+}

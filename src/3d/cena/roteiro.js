@@ -1,0 +1,207 @@
+import { pontoNaCamadaAberta } from './explosao.js'
+
+/**
+ * Roteiro da página (SDD D-05): a pose da palmilha em cada seção.
+ * Puro: só dados e a montagem deles por formato de tela.
+ *
+ * As frações de cada seção dependem da altura dela no CSS (progresso medido do topo da seção no meio
+ * da tela até o fim dela no meio da tela). Numa seção de altura h telas, a parte presa (sticky) vai
+ * de 0,5/h a (h − 0,5)/h. Alturas usadas aqui: escaneamento 2,5 telas; camadas 4 telas.
+ */
+
+export const FORMATOS = Object.freeze({ largo: 'largo', estreito: 'estreito' })
+
+/** Largura (px) a partir da qual a palmilha divide a tela com o texto em vez de ficar acima dele. */
+export const LARGURA_MINIMA_FORMATO_LARGO = 768
+
+/** @param {number} largura largura da janela em px */
+export function formatoDaTela(largura) {
+  return largura >= LARGURA_MINIMA_FORMATO_LARGO ? FORMATOS.largo : FORMATOS.estreito
+}
+
+const VOLTA = Math.PI * 2
+
+/** Etapas de texto dentro das seções presas, em fração do progresso da seção. */
+export const ETAPAS = Object.freeze({
+  escaneamento: Object.freeze({ escaneie: [0, 0.32], modela: [0.32, 0.52], imprime: [0.52, 1.01] }),
+  camadas: Object.freeze({
+    abertura: [0, 0.3],
+    cobertura: [0.3, 0.46],
+    amortecimento: [0.46, 0.62],
+    base: [0.62, 0.78],
+    remonta: [0.78, 1.01],
+  }),
+})
+
+/** Pontos de interesse da superfície de cada camada (m, espaço da palmilha; calcanhar em −x). */
+/** Perto da âncora de cada camada (borda lateral), para o rótulo continuar na tela no close. */
+const PONTO_CLOSE = Object.freeze({
+  cobertura: [0.045, 0.012, 0.018],
+  amortecimento: [0.0, 0.01, 0.022],
+  base: [-0.055, 0.009, 0.012],
+})
+const PONTO_COLMEIA = Object.freeze([0.0, 0.008, -0.005])
+
+const ESPACO_CLOSE = Object.freeze({ cobertura: 1, amortecimento: 1.5, base: 1.9 })
+const ESPACO_COLMEIA = 6
+
+function focoNaCamada(camada, ponto, espaco) {
+  const [focoX, focoY, focoZ] = pontoNaCamadaAberta(camada, ponto, espaco)
+  return { focoX, focoY, focoZ }
+}
+
+/** Poses nomeadas; o formato estreito só muda enquadramento (x, y, tamanho). */
+function posesDoFormato(formato) {
+  const largo = formato === FORMATOS.largo
+  const topo = {
+    x: largo ? 0.36 : 0.02,
+    y: largo ? -0.04 : 0.36,
+    tamanho: largo ? 0.52 : 0.92,
+    rotX: 0.78,
+    rotY: -0.95,
+    rotZ: 0.3,
+    cursor: 1,
+    flutuar: 1,
+    sombra: 1,
+  }
+  const escaneamento = {
+    x: largo ? 0.4 : 0,
+    y: largo ? 0 : 0.34,
+    tamanho: largo ? 0.46 : 0.9,
+    rotX: 1.05,
+    rotY: -0.12,
+    rotZ: -0.06,
+    cursor: 0.35,
+    flutuar: 0.3,
+    sombra: 0.6,
+  }
+  const visaoGeral = {
+    x: largo ? 0.26 : 0,
+    y: largo ? 0.02 : 0.3,
+    tamanho: largo ? 0.44 : 0.95,
+    rotX: 0.38,
+    rotY: -0.42,
+    rotZ: 0.05,
+    cursor: 0.3,
+    flutuar: 0.25,
+  }
+  const close = (camada, ajuste) => ({
+    x: largo ? 0.4 : 0,
+    y: largo ? 0 : 0.28,
+    abertura: 1,
+    espaco: ESPACO_CLOSE[camada],
+    rotulos: 1,
+    cursor: 0.2,
+    flutuar: 0.1,
+    ...focoNaCamada(camada, PONTO_CLOSE[camada], ESPACO_CLOSE[camada]),
+    ...ajuste,
+  })
+  const aoLado = {
+    x: largo ? 0.56 : 0,
+    y: largo ? 0.02 : 0.48,
+    tamanho: largo ? 0.36 : 0.6,
+    rotX: 0.85,
+    rotZ: 0.45,
+    flutuar: 0.6,
+    sombra: 0.5,
+  }
+  return {
+    topo,
+    escaneamento,
+    visaoGeral,
+    closeCobertura: close('cobertura', { tamanho: 1.9, rotX: 0.85, rotY: -0.35, rotZ: 0.1 }),
+    closeAmortecimento: close('amortecimento', { tamanho: 1.8, rotX: 0.42, rotY: -0.15, rotZ: 0.06 }),
+    closeBase: close('base', { tamanho: 2.0, rotX: 0.7, rotY: 0.3, rotZ: -0.05 }),
+    aoLado,
+    aoOutroLado: { ...aoLado, x: largo ? -0.56 : 0 },
+    colmeia: {
+      x: 0,
+      y: 0,
+      tamanho: largo ? 6 : 9,
+      rotX: 1.32,
+      rotZ: 0.35,
+      abertura: 1,
+      espaco: ESPACO_COLMEIA,
+      flutuar: 0,
+      cursor: 0.15,
+      ...focoNaCamada('base', PONTO_COLMEIA, ESPACO_COLMEIA),
+    },
+    rodape: {
+      x: 0,
+      y: largo ? 0.12 : 0.18,
+      tamanho: largo ? 0.34 : 0.78,
+      rotX: 0.5,
+      rotZ: 0.12,
+      flutuar: 1,
+      sombra: 1,
+      cursor: 0.5,
+    },
+  }
+}
+
+/**
+ * Roteiro completo para um formato de tela.
+ * @param {'largo'|'estreito'} formato
+ * @returns {import('./coreografia.js').Roteiro}
+ */
+export function criarRoteiro(formato) {
+  const p = posesDoFormato(formato)
+  const aberta = { ...p.visaoGeral, abertura: 1, rotulos: 1, rotY: -0.62 }
+  const giroDoLado = (inicio) => [
+    [0.1, { ...p.aoLado, rotY: inicio }],
+    [0.9, { ...p.aoLado, rotY: inicio + Math.PI }],
+  ]
+  return {
+    topo: [[0.5, p.topo]],
+    escaneamento: [
+      [0.2, { ...p.escaneamento, material: 0 }],
+      [0.32, { ...p.escaneamento, material: 0, rotY: -0.06 }],
+      [0.74, { ...p.escaneamento, material: 1, rotY: 0.12 }],
+    ],
+    camadas: [
+      [0.125, p.visaoGeral],
+      [0.25, aberta],
+      [0.34, p.closeCobertura],
+      [0.42, { ...p.closeCobertura, rotY: p.closeCobertura.rotY + 0.12 }],
+      [0.5, p.closeAmortecimento],
+      [0.58, { ...p.closeAmortecimento, rotY: p.closeAmortecimento.rotY + 0.1 }],
+      [0.66, p.closeBase],
+      [0.74, { ...p.closeBase, rotY: p.closeBase.rotY - 0.1 }],
+      [0.81, { ...aberta, rotY: -0.3 }],
+      [0.875, { ...p.visaoGeral, rotY: -0.2 }],
+    ],
+    'para-quem': giroDoLado(0.4),
+    manifesto: [
+      [0.1, { ...p.aoOutroLado, rotY: 0.4 + Math.PI }],
+      [0.9, { ...p.aoOutroLado, rotY: 0.4 + VOLTA }],
+    ],
+    chamada: [
+      [0.15, { ...p.colmeia, rotY: VOLTA + 0.2 }],
+      [0.85, { ...p.colmeia, rotY: VOLTA + 0.35, rotZ: p.colmeia.rotZ + 0.12 }],
+    ],
+    rodape: [
+      [0.05, { ...p.rodape, rotY: VOLTA - 0.6 }],
+      [0.5, { ...p.rodape, rotY: VOLTA + 1.2 }],
+    ],
+  }
+}
+
+/**
+ * Movimento reduzido (D-09): uma pose fixa por seção, trocada sem transição.
+ * Na seção das camadas, a vista fica aberta com os rótulos.
+ * @param {'largo'|'estreito'} formato
+ * @returns {Record<string, import('./coreografia.js').Pose|Partial<import('./coreografia.js').Pose>>}
+ */
+export function criarPosesFixas(formato) {
+  const p = posesDoFormato(formato)
+  const parada = { cursor: 0, flutuar: 0 }
+  return {
+    topo: { ...p.topo, ...parada },
+    escaneamento: { ...p.escaneamento, ...parada, material: 1 },
+    camadas: { ...p.visaoGeral, ...parada, abertura: 1, rotulos: 1 },
+    'para-quem': { ...p.aoLado, ...parada, rotY: 0.4 },
+    manifesto: { ...p.aoOutroLado, ...parada, rotY: 0.4 },
+    chamada: { ...p.colmeia, ...parada },
+    rodape: { ...p.rodape, ...parada, rotY: 0.3 },
+  }
+}

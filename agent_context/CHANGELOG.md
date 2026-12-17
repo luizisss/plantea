@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-17 — Protótipo da experiência 3D aprovado; design por cima com correções
+Documento afetado: PLAN.md, SDD.md
+Motivo: o Luiz viu o protótipo rodando e respondeu: "O movimento e o 3D estão ótimos, apenas senti o site um pouco travado... Apenas precisamos aplicar o design agora em cima para ver como ficará e você corrigir os pontos restantes que mencionou". Os pontos restantes são os que o orquestrador apontou ao mostrar o protótipo: cobertura branca com pouco contraste, close da EVA fraco, nuvem de pontos sem brilho, falta de brilho na linha de luz, close do logotipo fora do roteiro, recuo abaixo de 40 fps não implementado.
+Impacto: PLAN: ajustes/prototipo-vista-explodida concluída; nova tarefa ajustes/design-sobre-experiencia-3d (direção E sobre a experiência + correções + desempenho) antes de ajustes/revisao-design-lp. SDD: contrato do módulo passa a ser iniciarExperiencia3d (src/js/experiencia-3d.js) em vez de iniciarVisualizador; D-05 registra as decisões do protótipo (sticky no lugar do pin, alturas pelo roteiro, densidade adaptativa, Lenis e menu desligados no movimento reduzido; arrasto de D-06 adiado para modelo-3d/visualizador-3d).
+
 ## 2026-12-17 — Roteiro 3D da página inteira no nível das referências
 Documento afetado: PRD.md, SDD.md, PLAN.md
 Motivo: ao ver a amostra da direção E, o Luiz disse que o site estava "pouco interativo", com modelo 3D e animações fracos e "bem distante das referências". Ele mandou o chat do amigo (PDF), os links (eiaye.io/imersao, demo Exploded 3D da Goodhandover, skills awwwards-3d e cinematic-3d-website) e o prompt sugerido. O orquestrador estudou as referências (capturas da rolagem da eiaye e da Goodhandover, leitura das duas skills) e propôs um roteiro: a palmilha acompanha a página inteira; efeito de escaneamento; vista explodida presa com closes de cada material; close gigante da colmeia; modelo com acabamento de produto (costura, perfuração, poros, colmeia com profundidade, logotipo gravado); luz de estúdio. O Luiz respondeu "Aprovado".
