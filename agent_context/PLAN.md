@@ -54,7 +54,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `node <taste>/scripts/gate.mjs --start <pagina> --kind product --category "palmilha sob medida impressa em 3D" --primary "Quero a minha"` na pasta do projeto informa o portão armado.
 - Dependências: fundacao/identidade-visual, ajustes/aprovacao-identidade-visual
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-17; `gate.mjs --start dist/index.html --kind product ...` rodado pelo orquestrador: "a build is already open here (round 0 of 3); now checking dist/index.html". Nenhum arquivo versionado muda: o estado fica em .taste-skill/, ignorado pelo git; status registrado no PR da tarefa seguinte)
 
 ### Fase: modelo-3d
 
@@ -100,7 +100,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run modelo` gera o GLB sem erro e dentro dos limites (≤60 mil triângulos, ≤1,5 MB); `npm run test:unidade` passa com os testes novos; prévias dos três usos conferidas pelo orquestrador (diferença visível no arco e na largura).
 - Dependências: modelo-3d/detalhar-acabamento-palmilha
 - Execução: sequencial (regera o GLB)
-- Status: pendente
+- Status: concluída (2026-12-17; GLB de 1 456 952 bytes, 26 328 triângulos, 74/74 testes de unidade, build e 15/15 testes do protótipo verificados pelo orquestrador; prévias de lado e 3/4 dos três usos conferidas: corrida com arco +5,5 mm e concha +4 mm, trabalho com antepé 12% mais largo e espuma mais grossa. Troca aceita pelo orquestrador: para caber em 1,5 MB a malha do miolo passou de 3,2 para 4,2 mm, sem facetado visível nas prévias; se aparecer facetado nos closes do site, o caminho é quantizar o GLB (KHR_mesh_quantization) e voltar a 3,2 mm. Alvos sem normais de morph)
 
 #### gerar-renders — Script de renders e a primeira série de imagens
 - Origem: planejada
@@ -115,7 +115,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 
 #### visualizador-3d — Cena, gesto, vista explodida e recuo para o modo sem 3D
 - Origem: planejada
-- Descrição: *(revista em 2026-12-17)* levar a experiência aprovada (`src/js/experiencia-3d.js`, `src/3d/cena/`, `amostras/experiencia-design.*`) para a página real e completar o roteiro de D-05 com as poses novas: personalização (botões de uso que mudam os pesos dos alvos de deformação, com inércia), mapa de apoio (zonas acesas no sombreador da cobertura, sincronizadas com o texto), especificações, perguntas frequentes (palmilha fora de cena e laço parado) e chamada final com o formulário. Carregamento do pedaço 3D por `import()` depois do `load` em tempo ocioso (D-07); condições do modo sem 3D de D-08 com os renders; movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`. O gesto de arrastar de D-06 é decidido aqui (hoje há só a inclinação pelo cursor no topo) e registrado no SDD.
+- Descrição: *(revista em 2026-12-17)* levar a experiência aprovada (`src/js/experiencia-3d.js`, `src/3d/cena/`, `amostras/experiencia-design.*`) para a página real e completar o roteiro de D-05 com as poses novas: personalização (botões de uso que mudam os pesos dos alvos de deformação, com inércia), mapa de apoio (zonas acesas no sombreador da cobertura, sincronizadas com o texto), especificações, perguntas frequentes (palmilha fora de cena e laço parado) e chamada final com o formulário. Carregamento do pedaço 3D por `import()` depois do `load` em tempo ocioso (D-07); D-08 revisto (modo sem 3D só sem WebGL ou com falha, com os renders; modo leve em aparelho lento, trazido de ajustes/manter-3d-sempre); movimento reduzido (D-09); laço parado fora da tela e com a aba escondida; contador `?quadros`. O gesto de arrastar de D-06 é decidido aqui (hoje há só a inclinação pelo cursor no topo) e registrado no SDD.
 - Rastreável a: SDD D-05, D-06, D-07, D-08, D-09; Contratos § Módulo da cena e § Estados no `<html>`; Critérios F1, F3, Celular sem prender rolagem, Modo sem 3D, Movimento reduzido
 - Classificação: { complexidade: complexa, risco: baixo } — toca três ou mais módulos do SDD (cena, comportamento, apresentação); resolve pontos de decisão arquitetural (D-05, D-06, D-08)
 - Classificação da mudança: comportamental
@@ -369,6 +369,17 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Execução: sequencial
 - Status: concluída (2026-12-17; build, 54/54 testes de unidade e 15/15 testes das amostras verificados pelo orquestrador; capturas conferidas em 1440 e 390 px; fps medidos antes e depois, sem piora. O Luiz viu a amostra, mostrou ao amigo por um link temporário do ngrok e aprovou: "o design está aprovado". Observação: `amostras/experiencia-design.html` entrou no build com noindex; sai do build antes da publicação ou é substituída pela página real)
 
+#### manter-3d-sempre — O 3D fica sempre, com modo leve para aparelho lento
+- Origem: pedido do usuário (2026-12-17: "mantém o 3D sempre, no máximo alguma alternativa mais leve no site em geral para computadores lentos")
+- Descrição: trocar o recuo para o modo sem 3D (D-08 antigo, itens 2, 3 e 5) pelo modo leve de D-08 revisto: `src/js/suporte-3d.js` só devolve motivo para ficar sem 3D quando não há WebGL; economia de dados e pouca memória passam a pedir o início no modo leve; `aoQuadrosBaixos` aplica degraus (densidade mínima → menos pontos ou transição simples no escaneamento → sem sombra e sem brilho aditivo → efeitos da página mais simples), sem descartar o renderizador e sem aviso; classe `3d-leve` no `<html>`; `?3d=sempre` e o aviso de recuo saem da amostra; testes de ponta a ponta do protótipo e da amostra atualizados (o teste "abaixo do mínimo de quadros, sai do 3D" passa a conferir que o 3D fica e o modo leve entra).
+- Rastreável a: SDD D-08 (revisto), Contratos § Módulo da experiência 3D e § Estados no `<html>`, Critérios Modo sem 3D e Modo leve; PRD Fluxo de UX ("Aparelho lento")
+- Classificação: { complexidade: moderada, risco: baixo }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run build` sem erro; `npm run test:unidade` e `npm run test:prototipo` passam, incluindo os testes novos do critério Modo leve (com `?teste&quadros-minimos=999` o canvas segue desenhando, `<html>` tem `3d-leve` e não `sem-3d`; com `saveData`/`deviceMemory` simulados começa em `3d-leve` com 3D) e o de Modo sem 3D (WebGL desligado continua em `sem-3d`); medição de quadros por seção (`npm run quadros:prototipo`) sem piora no modo normal.
+- Dependências: ajustes/design-sobre-experiencia-3d
+- Execução: sequencial (mesmos módulos e porta de teste do protótipo; depois de modelo-3d/variacoes-uso-palmilha)
+- Status: pendente
+
 #### revisao-design-lp — Luiz decide a estrutura das seções e o replanejamento das fases seguintes
 - Origem: pedido do usuário
 - Descrição: a direção visual (direção E) e a experiência 3D já estão aprovadas (2026-12-17, ver ajustes/design-sobre-experiencia-3d). Falta decidir com o Luiz a estrutura final das seções (incluindo a seção "personalização" sugerida pelo amigo) e como a página real reaproveita a amostra aprovada; o resultado revisa as tarefas das fases fundacao (identidade-visual), conteudo, paginas, seo e qualidade, com PRD/SDD/PLAN atualizados e registrados no CHANGELOG.
@@ -403,7 +414,7 @@ Aberta: outras correções e pedidos do Luiz descobertos durante a construção 
 concluídas: fundacao/estrutura-projeto, modelo-3d/modelar-palmilha-blender, refinar-forma-palmilha, detalhar-acabamento-palmilha,
             ajustes/prototipo-vista-explodida, ajustes/design-sobre-experiencia-3d, ajustes/revisao-design-lp, ajustes/aprovacao-identidade-visual
   → fundacao/identidade-visual (direção E na base do site) → fundacao/armar-portao-visual
-  → modelo-3d/variacoes-uso-palmilha → modelo-3d/gerar-renders
+  → modelo-3d/variacoes-uso-palmilha → ajustes/manter-3d-sempre → modelo-3d/gerar-renders
   → conteudo/copy-paginas → conteudo/revisao-copy → conteudo/aprovacao-copy      (espera o Luiz: texto e renders)
   → paginas/pagina-principal → ajustes/aprovacao-design-pagina                     (espera o Luiz: página montada)
   → modelo-3d/visualizador-3d → modelo-3d/medidor-quadros
