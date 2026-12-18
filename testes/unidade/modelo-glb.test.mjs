@@ -24,6 +24,23 @@ const DISTANCIA_MINIMA_ANCORAS_M = 0.03
 const MAXIMO_TRIANGULOS = 60_000
 const MAXIMO_BYTES = 1_500_000
 
+const ALVOS_DE_USO = ['uso_corrida', 'uso_trabalho']
+const TOLERANCIA_ESPESSURA_ALVO_MM = 1
+const TOLERANCIA_COMPRIMENTO_ALVO_M = 0.0001
+const TOLERANCIA_CONTATO_M = 0.00001
+const FRACAO_ARCO = 0.4
+const SUBIDA_MINIMA_ARCO_CORRIDA_MM = 4
+const SUBIDA_MINIMA_CONCHA_CORRIDA_MM = 2
+const ALARGAMENTO_MINIMO_ANTEPE_TRABALHO_MM = 8
+const FRACOES_DO_COMPRIMENTO = Array.from({ length: 19 }, (_, i) => (i + 1) * 0.05)
+const FRACOES_DA_LARGURA = [0.25, 0.5, 0.75]
+const FORMAS_TESTADAS = [
+  ['base', {}],
+  ['uso_corrida', { uso_corrida: 1 }],
+  ['uso_trabalho', { uso_trabalho: 1 }],
+  ['corrida e trabalho juntos', { uso_corrida: 1, uso_trabalho: 1 }],
+]
+
 if (!existsSync(CAMINHO_GLB)) {
   throw new Error('public/modelos/palmilha.glb não existe; gere com `npm run modelo`.')
 }
@@ -32,16 +49,33 @@ const leitor = new NodeIO().setLogger(new Logger(Logger.Verbosity.ERROR))
 const documento = await leitor.read(fileURLToPath(CAMINHO_GLB))
 const nos = documento.getRoot().listNodes()
 const noPorNome = new Map(nos.map((no) => [no.getName(), no]))
-const triangulosPorCamada = new Map(NOMES_CAMADAS.map((nome) => [nome, triangulosNoMundo(noPorNome.get(nome))]))
+const triangulosPorCamada = formaDoUso({})
+
+/** Triângulos de cada camada com os pesos dos alvos de deformação aplicados: Map nome da camada -> triângulos no mundo. */
+function formaDoUso(pesos) {
+  return new Map(NOMES_CAMADAS.map((nome) => [nome, triangulosNoMundo(noPorNome.get(nome), pesos)]))
+}
+
+/** Posições da primitiva com cada alvo somado ao peso que ele tem em `pesos` (0 se ausente). */
+function posicoesDeformadas(primitiva, pesos) {
+  const posicoes = Float32Array.from(primitiva.getAttribute('POSITION').getArray())
+  for (const alvo of primitiva.listTargets()) {
+    const peso = pesos[alvo.getName()] ?? 0
+    if (peso === 0) continue
+    const deslocamentos = alvo.getAttribute('POSITION').getArray()
+    for (let i = 0; i < posicoes.length; i++) posicoes[i] += peso * deslocamentos[i]
+  }
+  return posicoes
+}
 
 /** Triângulos da malha do nó, já na posição do mundo: lista de [a, b, c], cada vértice [x, y, z]. */
-function triangulosNoMundo(no) {
+function triangulosNoMundo(no, pesos) {
   if (!no?.getMesh()) return []
   const matriz = no.getWorldMatrix()
   const triangulos = []
   for (const primitiva of no.getMesh().listPrimitives()) {
     assert.equal(primitiva.getMode(), MODO_TRIANGULOS)
-    const posicoes = primitiva.getAttribute('POSITION').getArray()
+    const posicoes = posicoesDeformadas(primitiva, pesos)
     const indices = primitiva.getIndices()?.getArray() ?? Array.from({ length: posicoes.length / 3 }, (_, i) => i)
     const vertice = (i) => transformar(matriz, posicoes[3 * i], posicoes[3 * i + 1], posicoes[3 * i + 2])
     for (let i = 0; i < indices.length; i += 3) {
@@ -85,35 +119,52 @@ function alturasNaVertical(triangulos, x, z) {
   return alturas
 }
 
-/** Seção transversal da camada nessa fração do comprimento: posição x, vértices a até 3 mm dela e z do centro da largura. */
+/** Seção transversal da camada nessa fração do comprimento: posição x, vértices a até 3 mm dela, e a largura (z mínimo, máximo e centro). */
 function secaoTransversal(triangulos, fracaoComprimento) {
   const { minimo, maximo } = caixaEnvolvente(triangulos)
   const x = minimo[0] + fracaoComprimento * (maximo[0] - minimo[0])
   const vertices = triangulos.flat().filter((vertice) => Math.abs(vertice[0] - x) < 0.003)
   const larguraNaSecao = vertices.map((vertice) => vertice[2])
-  const zCentro = (Math.min(...larguraNaSecao) + Math.max(...larguraNaSecao)) / 2
-  return { x, vertices, zCentro }
+  const zMinimo = Math.min(...larguraNaSecao)
+  const zMaximo = Math.max(...larguraNaSecao)
+  return { x, vertices, zMinimo, zMaximo, zCentro: (zMinimo + zMaximo) / 2 }
 }
 
 /** Espessura somada (mm) do fundo da base ao topo da cobertura, no centro da largura, nessa fração do comprimento. */
-function espessuraSomadaMm(fracaoComprimento) {
-  const base = triangulosPorCamada.get('base')
+function espessuraSomadaMm(fracaoComprimento, forma = triangulosPorCamada) {
+  const base = forma.get('base')
   const { x, zCentro: z } = secaoTransversal(base, fracaoComprimento)
 
   const fundo = alturasNaVertical(base, x, z)
-  const topo = alturasNaVertical(triangulosPorCamada.get('cobertura'), x, z)
+  const topo = alturasNaVertical(forma.get('cobertura'), x, z)
   assert.ok(fundo.length > 0 && topo.length > 0, `a vertical em x=${x.toFixed(3)} não cruza as camadas`)
   return (Math.max(...topo) - Math.min(...fundo)) * 1000
 }
 
+/** Altura (m) do ponto mais alto da cobertura nessa fração do comprimento (a borda, onde o arco e a concha sobem). */
+function topoNaBordaM(fracaoComprimento, forma = triangulosPorCamada) {
+  const { vertices } = secaoTransversal(forma.get('cobertura'), fracaoComprimento)
+  return Math.max(...vertices.map((vertice) => vertice[1]))
+}
+
 /** Quanto (mm) o topo da cobertura junto à borda fica acima do topo no centro da largura, nessa fração do comprimento. */
-function subidaDaBordaMm(fracaoComprimento) {
-  const cobertura = triangulosPorCamada.get('cobertura')
-  const { x, vertices, zCentro } = secaoTransversal(cobertura, fracaoComprimento)
-  const topoNaBorda = Math.max(...vertices.map((vertice) => vertice[1]))
+function subidaDaBordaMm(fracaoComprimento, forma = triangulosPorCamada) {
+  const cobertura = forma.get('cobertura')
+  const { x, zCentro } = secaoTransversal(cobertura, fracaoComprimento)
   const topoNoCentro = alturasNaVertical(cobertura, x, zCentro)
   assert.ok(topoNoCentro.length > 0, `a vertical em x=${x.toFixed(3)} não cruza a cobertura`)
-  return (topoNaBorda - Math.max(...topoNoCentro)) * 1000
+  return (topoNaBordaM(fracaoComprimento, forma) - Math.max(...topoNoCentro)) * 1000
+}
+
+/** Largura (mm) da camada nessa fração do comprimento. */
+function larguraMm(camada, fracaoComprimento, forma) {
+  const { zMinimo, zMaximo } = secaoTransversal(forma.get(camada), fracaoComprimento)
+  return (zMaximo - zMinimo) * 1000
+}
+
+function comprimentoM(forma) {
+  const { minimo, maximo } = caixaEnvolvente([...forma.values()].flat())
+  return maximo[0] - minimo[0]
 }
 
 test('tem as três malhas do contrato', () => {
@@ -183,4 +234,63 @@ test('tem no máximo 60 mil triângulos', () => {
 test('o arquivo tem no máximo 1,5 MB', () => {
   const bytes = statSync(CAMINHO_GLB).size
   assert.ok(bytes <= MAXIMO_BYTES, `${(bytes / 1024 / 1024).toFixed(2)} MB`)
+})
+
+test('as três malhas têm os alvos de deformação uso_corrida e uso_trabalho, com esses nomes', () => {
+  for (const nome of NOMES_CAMADAS) {
+    const alvos = noPorNome.get(nome).getMesh().listPrimitives().flatMap((p) => p.listTargets().map((alvo) => alvo.getName()))
+    assert.deepEqual(alvos, ALVOS_DE_USO, `alvos de "${nome}"`)
+  }
+})
+
+for (const [nomeDaForma, pesos] of FORMAS_TESTADAS.slice(1)) {
+  const forma = formaDoUso(pesos)
+
+  test(`espessura somada no calcanhar com ${nomeDaForma} fica em 6 mm ± 1`, () => {
+    const espessura = espessuraSomadaMm(FRACAO_CALCANHAR, forma)
+    assert.ok(Math.abs(espessura - ESPESSURA_CALCANHAR_MM) <= TOLERANCIA_ESPESSURA_ALVO_MM, `calcanhar ${espessura.toFixed(2)} mm`)
+  })
+
+  test(`espessura somada na frente com ${nomeDaForma} fica em 3 mm ± 1`, () => {
+    const espessura = espessuraSomadaMm(FRACAO_FRENTE, forma)
+    assert.ok(Math.abs(espessura - ESPESSURA_FRENTE_MM) <= TOLERANCIA_ESPESSURA_ALVO_MM, `frente ${espessura.toFixed(2)} mm`)
+  })
+
+  test(`o comprimento com ${nomeDaForma} não muda`, () => {
+    const diferenca = Math.abs(comprimentoM(forma) - comprimentoM(triangulosPorCamada))
+    assert.ok(diferenca <= TOLERANCIA_COMPRIMENTO_ALVO_M, `comprimento mudou ${(diferenca * 1000).toFixed(3)} mm`)
+  })
+}
+
+for (const [nomeDaForma, pesos] of FORMAS_TESTADAS) {
+  test(`as camadas não se atravessam na forma ${nomeDaForma}`, () => {
+    const forma = formaDoUso(pesos)
+    for (const fracao of FRACOES_DO_COMPRIMENTO) {
+      const secao = secaoTransversal(triangulosPorCamada.get('base'), fracao)
+      for (const posicaoNaLargura of FRACOES_DA_LARGURA) {
+        const z = secao.zMinimo + posicaoNaLargura * (secao.zMaximo - secao.zMinimo)
+        const [base, amortecimento, cobertura] = NOMES_CAMADAS.map((nome) => alturasNaVertical(forma.get(nome), secao.x, z))
+        const ponto = `x=${(fracao * 100).toFixed(0)}% do comprimento, ${(posicaoNaLargura * 100).toFixed(0)}% da largura`
+        assert.ok(base.length && amortecimento.length && cobertura.length, `a vertical não cruza as três camadas em ${ponto}`)
+        assert.ok(Math.max(...base) <= Math.min(...amortecimento) + TOLERANCIA_CONTATO_M, `base atravessa o amortecimento em ${ponto}`)
+        assert.ok(Math.max(...amortecimento) <= Math.min(...cobertura) + TOLERANCIA_CONTATO_M, `amortecimento atravessa a cobertura em ${ponto}`)
+      }
+    }
+  })
+}
+
+test('uso_corrida sobe o arco e afunda a concha em relação à forma base', () => {
+  const corrida = formaDoUso({ uso_corrida: 1 })
+  const subidaDoArco = (topoNaBordaM(FRACAO_ARCO, corrida) - topoNaBordaM(FRACAO_ARCO)) * 1000
+  const subidaDaConcha = subidaDaBordaMm(FRACAO_CONCHA, corrida) - subidaDaBordaMm(FRACAO_CONCHA)
+  assert.ok(subidaDoArco >= SUBIDA_MINIMA_ARCO_CORRIDA_MM, `arco subiu ${subidaDoArco.toFixed(2)} mm`)
+  assert.ok(subidaDaConcha >= SUBIDA_MINIMA_CONCHA_CORRIDA_MM, `concha subiu ${subidaDaConcha.toFixed(2)} mm`)
+})
+
+test('uso_trabalho alarga a frente em relação à forma base', () => {
+  const trabalho = formaDoUso({ uso_trabalho: 1 })
+  const alargamentos = NOMES_CAMADAS.map((nome) => larguraMm(nome, FRACAO_FRENTE, trabalho) - larguraMm(nome, FRACAO_FRENTE, triangulosPorCamada))
+  for (const alargamento of alargamentos) {
+    assert.ok(alargamento >= ALARGAMENTO_MINIMO_ANTEPE_TRABALHO_MM, `frente alargou ${alargamento.toFixed(2)} mm`)
+  }
 })
