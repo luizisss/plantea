@@ -37,7 +37,8 @@ Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob me
 - **Rolagem suave:** rolagem suavizada (Lenis) no computador, ligada ao mesmo relógio da animação; no toque fica a rolagem nativa do aparelho, e com movimento reduzido a suavização é desligada.
 - **Design aprovado:** *(2026-12-17)* direção E, síntese de B e D: títulos em Anton com uma palavra em Fraunces itálico coral, texto em DM Sans, roxo profundo #2A1650, névoa #F7F5FB, coral #FF6A3D, verde #1F4D3A; seções do escaneamento, das camadas e do rodapé em fundo roxo. Aprovada pelo Luiz sobre a experiência 3D rodando (`amostras/experiencia-design.html`), depois de mostrada também ao amigo desenvolvedor. A seção "personalização" e a estrutura final das seções ainda são decididas em ajustes/revisao-design-lp; troca de cor e de tamanho no visualizador continua fora de escopo.
 - **Comportamento no celular:** o visualizador 3D não prende a rolagem. Arrastar na vertical rola a página; girar o modelo exige um gesto deliberado. A decisão exata de interação fica no SDD.
-- **Sem WebGL ou em celular fraco:** fica a imagem estática do modelo, e a vista explodida vira uma sequência de renders, ou um render com os rótulos, para o conteúdo continuar inteiro.
+- **Aparelho lento:** *(revisto em 2026-12-17)* o 3D fica sempre; a página passa para um modo mais leve (menos nitidez, menos efeitos) sem tirar a palmilha nem a coreografia.
+- **Sem WebGL ou com falha ao carregar o 3D:** fica a imagem estática do modelo, e a vista explodida vira uma sequência de renders, ou um render com os rótulos, para o conteúdo continuar inteiro.
 - **Movimento reduzido:** com `prefers-reduced-motion`, sem animação contínua; a vista explodida aparece já aberta e com rótulos.
 - **Tom:** próximo e confiável, com explicação técnica simples, em português do Brasil.
 - **Sensação:** confiança, tecnologia e conforto. Tema claro e animações moderadas, com o 3D como atração principal.

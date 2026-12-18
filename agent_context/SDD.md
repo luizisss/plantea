@@ -16,7 +16,8 @@
 | Rótulo | O nome e o papel de uma camada, mostrado junto dela na vista explodida e também presente como texto comum na página. |
 | Render | Imagem estática (WebP) do modelo, gerada por script a partir do mesmo código do modelo. Não há fotos de banco. |
 | Imagem estática do topo | O render que abre a página no topo; é o LCP e o substituto do 3D quando ele não roda. |
-| Modo sem 3D | Estado da página quando não há WebGL, o aparelho é fraco, o 3D falha ou cai abaixo do mínimo de quadros: ficam os renders e os rótulos em texto. |
+| Modo sem 3D | Estado da página quando não há WebGL ou o 3D falha ao carregar: ficam os renders e os rótulos em texto. |
+| Modo leve | Estado do 3D num aparelho lento: a palmilha e a coreografia continuam, com menos densidade de pixels, menos pontos, sem sombra e brilho e com efeitos da página mais simples. |
 | Movimento reduzido | Preferência `prefers-reduced-motion: reduce` do sistema: sem animação contínua, vista explodida já aberta. |
 | Mapa de apoio | Desenho do pé visto de cima com as três zonas onde a palmilha dá apoio: **arco**, **calcanhar** e **antepé**. Nunca é mapa de dor. |
 | Pedido de demonstração | O envio do formulário: valida no navegador e leva à página de obrigado, sem enviar nem guardar dado. |
@@ -131,15 +132,14 @@ Revisão de 2026-12-17: no topo, a palmilha também inclina levemente seguindo o
 **D-07 — Carregamento: imagem primeiro, 3D depois.**
 A imagem estática do topo é um `<img>` WebP com `srcset` (larguras 480, 800, 1200), `fetchpriority="high"`, dimensões declaradas. Ela é o LCP. O código do 3D é um pedaço separado (`import()` dinâmico) carregado só depois do evento `load`, em `requestIdleCallback` (com recuo para `setTimeout`), e só se as condições abaixo forem verdadeiras. Quando o primeiro quadro do 3D fica pronto, ele aparece por cima da imagem com uma transição de opacidade (sem mudar tamanho, CLS zero).
 
-**D-08 — Quando a página fica no modo sem 3D.**
-O 3D não é carregado (classe `sem-3d` no `<html>`) se:
+**D-08 — O 3D fica sempre; modo leve para aparelho lento.** *(revisto em 2026-12-17 a pedido do Luiz: "mantém o 3D sempre, no máximo alguma alternativa mais leve no site em geral para computadores lentos")*
+O modo sem 3D (classe `sem-3d` no `<html>`) existe só quando o 3D não tem como rodar:
 1. não há WebGL2 nem WebGL;
-2. o navegador pede economia de dados (`navigator.connection.saveData`);
-3. o aparelho declara 2 GB ou menos de memória (`navigator.deviceMemory`, quando existe).
-E sai do 3D para o modo sem 3D (descarta o renderizador) se:
-4. o carregamento do pedaço do 3D falha ou dá erro;
-5. a média de quadros nos 3 primeiros segundos de laço fica abaixo de 40 fps (`src/3d/cena/quadros-baixos.js`; descarta 0,5 s de aquecimento antes da janela). A experiência avisa e a página descarta o renderizador e mostra um aviso discreto. Só nas amostras: `?3d=sempre` mantém o 3D para avaliação, e `?quadros-minimos` (apenas com `?teste`) força o recuo nos testes.
-No modo sem 3D: o topo fica com a imagem estática; a vista explodida vira uma sequência de quatro renders (abertura 0, 1/3, 2/3 e 1) trocados pela rolagem, com os rótulos em HTML (Fluxo de UX, "Sem WebGL ou em celular fraco").
+2. o carregamento do pedaço do 3D ou do modelo falha ou dá erro.
+Em qualquer outro caso o 3D fica. Aparelho lento recebe o **modo leve** (classe `3d-leve` no `<html>`), sem perder a palmilha nem a coreografia:
+3. começa no modo leve se o navegador pede economia de dados (`navigator.connection.saveData`) ou o aparelho declara 2 GB ou menos de memória (`navigator.deviceMemory`);
+4. entra no modo leve, em degraus, quando a média de quadros fica abaixo de 40 fps (`src/3d/cena/quadros-baixos.js`, com 0,5 s de aquecimento): (a) densidade de pixels mínima; (b) nuvem de pontos do escaneamento reduzida ou trocada por uma transição simples de material; (c) sem sombra de contato e sem brilho aditivo; (d) efeitos da página em geral mais leves (texto que acende sem animação por palavra, sem a inclinação pelo cursor). Cada degrau é aplicado uma vez, sem voltar atrás na mesma visita, e não há aviso ao visitante. `?3d=sempre` deixa de existir; `?quadros-minimos` (só com `?teste`) força os degraus nos testes.
+No modo sem 3D: o topo fica com a imagem estática; a vista explodida vira uma sequência de quatro renders (abertura 0, 1/3, 2/3 e 1) trocados pela rolagem, com os rótulos em HTML (Fluxo de UX, "Sem WebGL").
 
 **D-09 — Movimento reduzido.**
 Com `prefers-reduced-motion: reduce`: sem giro automático nem transições; o visualizador do topo continua girável pelo gesto (é ação do visitante, não animação); a seção das camadas mostra o render aberto (abertura 1) com os rótulos, sem depender da rolagem. Revelações de seção ficam desligadas. *(Acrescentado em 2026-12-17:)* sem inclinação pelo cursor, sem escaneamento animado (a palmilha aparece já com material) e sem acompanhamento de seção em seção: a palmilha fica numa pose fixa por seção, trocada sem transição.
@@ -165,7 +165,7 @@ Método: **simulação automatizada e repetível**, mais uma conferência em apa
 - Critério de aceite: em cada trecho, **mediana ≥ 58 fps** e **percentil 95 do intervalo entre quadros ≤ 20 ms**, e o 3D não pode ter caído no modo sem 3D durante a medição.
 - Saída: um JSON em `shots/quadros-AAAA-MM-DD.json` (pasta ignorada pelo git) e o resumo no terminal; o resultado entra no relatório de qualidade.
 - Conferência em aparelho real: o Luiz abre a página com `?quadros` no próprio celular, que mostra um contador de fps no canto; registra o modelo do aparelho e os valores dos dois trechos. Serve para confirmar a simulação, não substitui o critério automático.
-- Limite conhecido: desacelerar a CPU não desacelera a GPU do computador. Por isso o orçamento de geometria e de pixels (D-04, densidade máxima 2, sem sombra em tempo real, uma luz direcional e uma luz de ambiente) é parte do critério, e o recuo automático de D-08 protege o celular fraco.
+- Limite conhecido: desacelerar a CPU não desacelera a GPU do computador. Por isso o orçamento de geometria e de pixels (D-04, densidade máxima 2, sem sombra em tempo real, uma luz direcional e uma luz de ambiente) é parte do critério, e o modo leve de D-08 protege o celular fraco sem tirar o 3D.
 
 **D-15 — Publicação pelo GitHub Actions.**
 Um workflow em `.github/workflows/` roda `npm ci` e `npm run build` e publica `dist/` no GitHub Pages pelas ações oficiais do Pages. `dist/` não vai para o repositório. O arquivo pode ser escrito antes, mas o Pages só é ativado na Etapa 7, com aprovação do Luiz (PRD, Hospedagem). Alternativa: branch `gh-pages` com `dist/` versionado; descartada porque mistura saída de build com código.
@@ -238,14 +238,15 @@ iniciarExperiencia3d({ canvas, secoes, rotulos, urlModelo, movimentoReduzido, cu
   destruir(),  // libera geometrias, materiais e o contexto WebGL
 }>
 ```
-`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). `aparencia` traz as cores da página (luz de recorte, pontos do escaneamento); `aoQuadrosBaixos(media)` é chamado quando D-08, item 5, dispara, e é a página que decide sair do 3D.
+`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). `aparencia` traz as cores da página (luz de recorte, pontos do escaneamento); `aoQuadrosBaixos(media)` é chamado quando D-08, item 4, dispara; a experiência e a página aplicam o próximo degrau do modo leve, nunca saem do 3D.
 
 ### Estados no `<html>` (classes, lidas pelo CSS)
 
 | Classe | Quando |
 |---|---|
 | `js` | JavaScript rodou |
-| `sem-3d` | qualquer condição de D-08 |
+| `sem-3d` | D-08, itens 1 e 2 (sem WebGL ou falha ao carregar) |
+| `3d-leve` | D-08, itens 3 e 4 (aparelho lento: o 3D fica, mais leve) |
 | `com-3d` | o primeiro quadro do 3D foi desenhado |
 | `movimento-reduzido` | `prefers-reduced-motion: reduce` |
 
@@ -280,6 +281,7 @@ Nenhum (PRD, fora de escopo).
 | Ação única | Todos os botões "Quero a minha" apontam para `#pedido`; não há outro botão de ação. |
 | Celular sem prender rolagem | Em 390 px com toque emulado, um arrasto vertical começando sobre o canvas rola a página; um arrasto horizontal gira o modelo e não rola. |
 | Modo sem 3D | Com WebGL desligado (e, num segundo teste, com o pedaço do 3D bloqueado), a página tem a imagem do topo, a sequência de renders da vista explodida e os rótulos em texto, sem erro no console. |
+| Modo leve *(2026-12-17)* | Com `?teste&quadros-minimos=999` (abaixo do mínimo em qualquer máquina), o canvas continua desenhando, `<html>` ganha `3d-leve` e nunca `sem-3d`, os degraus aparecem no estado da cena e não há aviso; com `saveData` ou `deviceMemory` 2 simulados, a página começa em `3d-leve` com o 3D ligado. |
 | Movimento reduzido | Com `reducedMotion: 'reduce'`, a seção das camadas mostra a vista aberta com os rótulos sem rolar, e não há animação contínua. |
 | Desempenho | Lighthouse celular ≥ 90 (mediana de 3); LCP ≤ 2,5 s; CLS ≤ 0,1; TBT como aproximação de INP no laboratório ≤ 200 ms. |
 | 60 fps | `npm run medir:quadros` passa nos dois trechos pelo critério de D-14. |
@@ -310,7 +312,7 @@ Nenhum serviço em tempo de execução: sem fonte externa, sem CDN, sem rastream
 | Risco | Mitigação |
 |---|---|
 | O relevo gerado em código fica artificial ou com defeitos (faces invertidas, camadas se atravessando) | Modelo em funções puras com testes de unidade (espessura, ordem das camadas); renders de detalhe conferidos pelo Luiz antes do visual final; tarefa própria no plano para o modelo, antes da cena. |
-| 60 fps não se sustenta em celular comum | Orçamento de triângulos e densidade de pixels (D-04, D-14); laço de quadros parado fora da área visível e com a aba escondida; recuo automático para o modo sem 3D abaixo de 40 fps (D-08). |
+| 60 fps não se sustenta em celular comum | Orçamento de triângulos e densidade de pixels (D-04, D-14); laço de quadros parado fora da área visível e com a aba escondida; modo leve em degraus abaixo de 40 fps, sem sair do 3D (D-08). |
 | Medição por simulação não representa a GPU do celular | Conferência em aparelho real com `?quadros` (D-14), registrada no relatório; limite declarado. |
 | O 3D piora LCP ou INP | Imagem estática como LCP; 3D carregado após `load` e em tempo ocioso, num pedaço separado; nada do 3D na thread principal antes disso. |
 | Gesto no celular prende a rolagem | `touch-action: pan-y`, giro só no eixo horizontal, sem pinça nem roda (D-06); teste automatizado de arrasto vertical. |

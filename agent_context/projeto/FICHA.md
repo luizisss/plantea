@@ -6,7 +6,7 @@
 - Etapa atual: 5. Construção (em andamento)
 - Última etapa concluída: 4. Plano (2026-12-16, aprovado sem ajustes)
 - Fase do plano em andamento (Etapa 5): modelo-3d (reordenado em 2026-12-16 pelas recomendações do desenvolvedor amigo do Luiz)
-- Próximo passo: fundacao/armar-portao-visual → modelo-3d/variacoes-uso-palmilha → modelo-3d/gerar-renders → conteudo/copy-paginas (estrutura de seções aprovada em 2026-12-17; ordem completa em PLAN.md). Blender 4.5.10 LTS portátil em C:/Users/luizs/Ferramentas/blender-4.5.10-windows-x64 (variável BLENDER para npm run modelo).
+- Próximo passo: ajustes/manter-3d-sempre (3D sempre, modo leve) → modelo-3d/gerar-renders → conteudo/copy-paginas (estrutura de seções aprovada em 2026-12-17; ordem completa em PLAN.md). Blender 4.5.10 LTS portátil em C:/Users/luizs/Ferramentas/blender-4.5.10-windows-x64 (variável BLENDER para npm run modelo).
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 
