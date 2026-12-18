@@ -7,7 +7,10 @@ Uso (sem janela):
 Grava modelo-montado.png, modelo-aberto.png, modelo-ancoras.png,
 modelo-topo.png e modelo-calcanhar.png na pasta de saída, mais os closes de
 cada material: modelo-close-tecido.png (costura e furos), modelo-close-logo.png,
-modelo-close-eva.png e modelo-close-colmeia.png.
+modelo-close-eva.png e modelo-close-colmeia.png. Para cada uso (dia a dia, corrida,
+trabalho) grava modelo-uso-<uso>-lado.png (vista de lado, pelo lado medial, onde
+o arco aparece no perfil) e modelo-uso-<uso>-3-4.png (3/4 de cima, onde a largura
+da frente aparece).
 Eixos do Blender depois da importação: X para a ponta, +Y medial, +Z para cima.
 """
 
@@ -38,6 +41,11 @@ VISTA_MONTADO = Vista("modelo-montado.png", (-0.20, 0.30, 0.21), (0.012, 0.0, 0.
 VISTA_ABERTO = Vista("modelo-aberto.png", (0.05, -0.40, 0.20), (0.0, 0.0, 0.03))
 VISTA_ANCORAS = Vista("modelo-ancoras.png", (0.05, -0.40, 0.20), (0.0, 0.0, 0.03))
 VISTA_TOPO = Vista("modelo-topo.png", (0.0, 0.0, 0.6), (0.0, 0.0, 0.0), ortografica_m=0.32)
+ALVOS_DE_USO = ("uso_corrida", "uso_trabalho")
+USOS = (("dia-a-dia", {}), ("corrida", {"uso_corrida": 1.0}), ("trabalho", {"uso_trabalho": 1.0}))
+VISTA_USO_LADO = (0.0, 0.70, 0.045), (0.0, 0.0, 0.012), 70.0   # posição, alvo, lente
+VISTA_USO_3_4 = (0.22, 0.30, 0.26), (0.02, 0.0, 0.004), 55.0
+
 VISTA_CALCANHAR = Vista("modelo-calcanhar.png", (-0.30, 0.17, 0.09), (-0.075, 0.0, 0.006), lente_mm=60.0)
 
 # Closes (cerca de 6 cm de largura de quadro), um por material.
@@ -165,6 +173,22 @@ def marcar_ancoras():
         bpy.context.active_object.data.materials.append(material)
 
 
+def aplicar_pesos_de_uso(camadas, pesos):
+    """Pesos dos alvos de deformação em cada camada (alvo fora de `pesos` fica em 0)."""
+    for camada in camadas:
+        alvos = camada.data.shape_keys.key_blocks
+        for nome in ALVOS_DE_USO:
+            alvos[nome].value = pesos.get(nome, 0.0)
+
+
+def renderizar_usos(camadas, camera, pasta):
+    for nome_do_uso, pesos in USOS:
+        aplicar_pesos_de_uso(camadas, pesos)
+        for sufixo, (posicao, alvo, lente) in (("lado", VISTA_USO_LADO), ("3-4", VISTA_USO_3_4)):
+            renderizar(camera, Vista(f"modelo-uso-{nome_do_uso}-{sufixo}.png", posicao, alvo, lente), pasta)
+    aplicar_pesos_de_uso(camadas, {})
+
+
 def principal():
     caminho_glb, pasta = argumentos()
     pasta.mkdir(parents=True, exist_ok=True)
@@ -178,6 +202,7 @@ def principal():
         renderizar(camera, vista, pasta)
     base, amortecimento, _ = camadas
     renderizar_so([base], camadas, camera, VISTA_CLOSE_COLMEIA, pasta)
+    renderizar_usos(camadas, camera, pasta)
 
     afastar_camadas(camadas, AFASTAMENTO_ABERTO_M)
     bpy.context.view_layer.update()

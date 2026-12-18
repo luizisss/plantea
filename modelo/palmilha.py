@@ -24,7 +24,7 @@ a cobertura), mapeados nessa amostra.
 import math
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import bmesh
@@ -59,7 +59,7 @@ INICIO_PONTA = 0.80
 TRANSICAO_ESPESSURA = (0.30, 0.70)
 
 RAIO_BORDA_MM = 1.0            # quanto a borda arredondada avança para fora
-ESPACAMENTO_MALHA_MM = 3.2     # lado aproximado dos triângulos do miolo
+ESPACAMENTO_MALHA_MM = 4.2     # lado aproximado dos triângulos do miolo; mais fino estoura 1,5 MB com os alvos de deformação
 
 CORES = {                      # sRGB, hexadecimal
     "TPU": "#34383D",
@@ -140,6 +140,27 @@ CAMADAS = (  # de baixo para cima
     Camada("amortecimento", "EVA", 2.0, 1.0, 6, 2.6, fracao_ancora=0.54),
     Camada("cobertura", "Tecido", 0.5, 0.5, 4, 2.0, fracao_ancora=0.76),
 )
+
+
+@dataclass(frozen=True)
+class Uso:
+    """Forma da palmilha para um uso; a base do GLB é o dia a dia, os outros viram alvos de deformação."""
+    nome: str
+    altura_arco_mm: float
+    altura_concha_mm: float
+    alargamento_antepe: float                                # fração a mais de largura no antepé
+    espessuras: dict = field(default_factory=dict)           # nome da camada -> (calcanhar, frente) em mm
+
+
+USO_DIA_A_DIA = Uso("dia_a_dia", ALTURA_ARCO_MM, ALTURA_CONCHA_MM, 0.0)
+# Corrida: arco mais alto, concha mais funda, espuma mais firme (fina) na frente.
+USO_CORRIDA = Uso("uso_corrida", 15.0, 16.5, 0.0, {"amortecimento": (2.0, 0.7)})
+# Trabalho: antepé mais largo, espuma mais grossa.
+USO_TRABALHO = Uso("uso_trabalho", ALTURA_ARCO_MM, ALTURA_CONCHA_MM, 0.12, {"amortecimento": (2.6, 1.7)})
+USOS_ALVO = (USO_CORRIDA, USO_TRABALHO)
+
+# Trecho do comprimento (fração) em que o antepé alarga por inteiro.
+TRECHO_ALARGAMENTO = (0.45, 0.80)
 
 
 @dataclass(frozen=True)
@@ -310,38 +331,46 @@ class Planta:
 # Relevo e espessura
 # ---------------------------------------------------------------------------
 
-def relevo(planta, pontos):
-    """Altura (mm) da face de baixo da base em cada ponto (x, y)."""
+def relevo(planta, pontos, uso):
+    """Altura (mm) da face de baixo da base em cada ponto (x, y), para o uso."""
     u = planta.fracao_comprimento(pontos)
     distancia = planta.distancia_borda(pontos)
 
     proximidade_concha = np.clip(1.0 - distancia / LARGURA_CONCHA_MM, 0.0, 1.0)
     regiao_calcanhar = 1.0 - suavizar(*FIM_CONCHA, u)
-    concha = ALTURA_CONCHA_MM * proximidade_concha ** EXPOENTE_CONCHA * regiao_calcanhar
+    concha = uso.altura_concha_mm * proximidade_concha ** EXPOENTE_CONCHA * regiao_calcanhar
 
     trecho_arco = suavizar(*SUBIDA_ARCO, u) * (1.0 - suavizar(*DESCIDA_ARCO, u))
     lado_medial = suavizar(INICIO_LADO_ARCO, 1.0, planta.fracao_medial(pontos)) ** 1.3
-    arco = ALTURA_ARCO_MM * trecho_arco * lado_medial
+    arco = uso.altura_arco_mm * trecho_arco * lado_medial
 
     aba = ALTURA_BORDA_MM * np.clip(1.0 - distancia / LARGURA_BORDA_MM, 0.0, 1.0) ** 2
     ponta = ALTURA_PONTA_MM * suavizar(INICIO_PONTA, 1.0, u) ** 2
     return maximo_suave(concha, arco, aba) + ponta
 
 
-def espessura(camada, fracao):
-    transicao = suavizar(*TRANSICAO_ESPESSURA, fracao)
-    return camada.espessura_calcanhar_mm + (camada.espessura_frente_mm - camada.espessura_calcanhar_mm) * transicao
+def espessura(camada, fracao, uso):
+    calcanhar, frente = uso.espessuras.get(camada.nome, (camada.espessura_calcanhar_mm, camada.espessura_frente_mm))
+    return calcanhar + (frente - calcanhar) * suavizar(*TRANSICAO_ESPESSURA, fracao)
 
 
-def superficies(planta, pontos):
-    """Alturas das quatro superfícies (fundo da base ... topo da cobertura)."""
+def superficies(planta, pontos, uso):
+    """Alturas das quatro superfícies (fundo da base ... topo da cobertura), para o uso."""
     fracao = planta.fracao_comprimento(pontos)
-    atual = relevo(planta, pontos)
+    atual = relevo(planta, pontos, uso)
     alturas = [atual]
     for camada in CAMADAS:
-        atual = atual + espessura(camada, fracao)
+        atual = atual + espessura(camada, fracao, uso)
         alturas.append(atual)
     return alturas
+
+
+def alargar_antepe(planta, vertices, uso):
+    """Vértices (x, y, z) com o antepé alargado em y, sem mudar o comprimento nem a altura."""
+    alargados = vertices.copy()
+    fator = 1.0 + uso.alargamento_antepe * suavizar(*TRECHO_ALARGAMENTO, planta.fracao_comprimento(vertices))
+    alargados[:, 1] *= fator
+    return alargados
 
 
 # ---------------------------------------------------------------------------
@@ -537,10 +566,11 @@ class AcabamentoCobertura:
     então a emenda entre elas só muda a nitidez.
     """
 
-    def __init__(self, textura, regioes, costura):
+    def __init__(self, textura, regioes, planta, miolo):
         self.textura = textura
         self.regioes = regioes
-        self.costura = costura
+        self.planta = planta
+        self.miolo = miolo
 
     def malha(self, solido):
         cantos = cantos_das_faces(solido.faces)
@@ -551,7 +581,9 @@ class AcabamentoCobertura:
             if self.regioes.logotipo.cobre(pontos):
                 uv[inicio:inicio + len(face)] = self.regioes.logotipo.uv(pontos)
             inicio += len(face)
-        return juntar_malhas(MalhaCamada(solido.vertices, solido.faces, uv), self.costura)
+        topo = solido.vertices[:len(self.miolo.vertices), 2]
+        costura = montar_costura(self.planta, SuperficieTriangulada(self.miolo, topo), self.regioes.linha)
+        return juntar_malhas(MalhaCamada(solido.vertices, solido.faces, uv), costura)
 
 
 # ---------------------------------------------------------------------------
@@ -1125,14 +1157,13 @@ def textura_tecido(pasta, planta, glifos):
     return textura, regioes
 
 
-def criar_acabamentos(pasta, planta, miolo, topo_cobertura):
+def criar_acabamentos(pasta, planta, miolo):
     """Acabamento de cada material (texturas, UV e, na cobertura, a costura)."""
     textura, regioes = textura_tecido(pasta, planta, triangulos_logotipo(planta))
-    costura = montar_costura(planta, SuperficieTriangulada(miolo, topo_cobertura), regioes.linha)
     return {
         "TPU": textura_colmeia(pasta),
         "EVA": textura_eva(pasta),
-        "Tecido": AcabamentoCobertura(textura, regioes, costura),
+        "Tecido": AcabamentoCobertura(textura, regioes, planta, miolo),
     }
 
 
@@ -1210,6 +1241,14 @@ def criar_ancora(nome_camada, posicao_mm, camada_objeto, centro_mm):
     return ancora
 
 
+def adicionar_alvos_de_deformacao(objeto, vertices_por_alvo_m):
+    """Alvos (shape keys) com os vértices de cada forma; a malha do objeto é a forma base."""
+    objeto.shape_key_add(name="Basis", from_mix=False)
+    for nome, vertices_m in vertices_por_alvo_m.items():
+        alvo = objeto.shape_key_add(name=nome, from_mix=False)
+        alvo.data.foreach_set("co", vertices_m.astype(np.float32).ravel())
+
+
 def limpar_cena():
     for objeto in list(bpy.data.objects):
         bpy.data.objects.remove(objeto)
@@ -1223,6 +1262,9 @@ def exportar_glb(caminho):
         use_selection=False,
         export_yup=True,
         export_apply=True,
+        export_morph=True,
+        export_morph_normal=False,
+        export_morph_tangent=False,
         export_texcoords=True,
         export_normals=True,
         export_tangents=False,
@@ -1242,21 +1284,33 @@ def caminho_de_saida(argumentos):
     return Path(depois_do_separador[0]).resolve()
 
 
+def vertices_do_uso(planta, miolo, acabamento, indice_camada, uso):
+    """Vértices (mm) da camada na forma do uso: mesma ordem e quantidade que na forma base."""
+    alturas = superficies(planta, miolo.vertices, uso)
+    par_alturas = (alturas[indice_camada], alturas[indice_camada + 1])
+    solido = montar_camada(miolo, par_alturas, CAMADAS[indice_camada])
+    return alargar_antepe(planta, acabamento.malha(solido).vertices, uso)
+
+
 def principal():
     saida = caminho_de_saida(sys.argv)
     limpar_cena()
     planta = Planta(catmull_rom_fechada(pontos_de_controle()))
     miolo = triangular_miolo(planta)
-    alturas = superficies(planta, miolo.vertices)
+    alturas = superficies(planta, miolo.vertices, USO_DIA_A_DIA)
     triangulos = 0
     with tempfile.TemporaryDirectory() as pasta:
-        acabamentos = criar_acabamentos(Path(pasta), planta, miolo, alturas[-1])
+        acabamentos = criar_acabamentos(Path(pasta), planta, miolo)
         for indice, camada in enumerate(CAMADAS):
             par_alturas = (alturas[indice], alturas[indice + 1])
             acabamento = acabamentos[camada.material]
             malha_camada = acabamento.malha(montar_camada(miolo, par_alturas, camada))
             material = criar_material(camada.material, acabamento.textura)
             objeto = criar_objeto_camada(camada.nome, malha_camada, material, planta.centro)
+            adicionar_alvos_de_deformacao(objeto, {
+                uso.nome: para_metros(vertices_do_uso(planta, miolo, acabamento, indice, uso), planta.centro)
+                for uso in USOS_ALVO
+            })
             meio_borda = (par_alturas[0] + par_alturas[1])[miolo.borda] / 2
             posicao_ancora = ponto_ancora(planta, miolo, meio_borda, camada.fracao_ancora)
             criar_ancora(camada.nome, posicao_ancora, objeto, planta.centro)
