@@ -9,12 +9,14 @@ const CLASSE_ATIVA = 'ativa'
  * (em fração do progresso da seção) contém o progresso atual recebe a classe `ativa`.
  * @param {HTMLElement} secao
  * @param {Record<string, [number, number]>} etapas faixas por nome de etapa
+ * @returns {{ ativa: () => string|null }} `ativa` devolve o nome da etapa atual (quem desenha lê a cada quadro)
  */
 export function acompanharEtapas(secao, etapas) {
   const elementos = [...secao.querySelectorAll('[data-etapa]')]
+  let etapaAtiva = null
   const marcar = (fracao) => {
-    const ativa = etapaNaFracao(etapas, fracao)
-    for (const elemento of elementos) elemento.classList.toggle(CLASSE_ATIVA, elemento.dataset.etapa === ativa)
+    etapaAtiva = etapaNaFracao(etapas, fracao)
+    for (const elemento of elementos) elemento.classList.toggle(CLASSE_ATIVA, elemento.dataset.etapa === etapaAtiva)
   }
   const gatilho = ScrollTrigger.create({
     trigger: secao,
@@ -24,4 +26,5 @@ export function acompanharEtapas(secao, etapas) {
     onRefresh: (proprio) => marcar(proprio.progress),
   })
   marcar(gatilho.progress)
+  return { ativa: () => etapaAtiva }
 }

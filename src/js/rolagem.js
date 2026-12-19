@@ -19,7 +19,8 @@ export function iniciarRolagem({ suave }) {
     return {
       lenisAtivo: false,
       rolarPara(y) {
-        window.scrollTo(0, y)
+        // Um salto, não uma rolagem animada: a página tem `scroll-behavior: smooth` para os links de âncora.
+        window.scrollTo({ top: y, left: 0, behavior: 'instant' })
         ScrollTrigger.update()
       },
     }
@@ -27,6 +28,8 @@ export function iniciarRolagem({ suave }) {
 
   const lenis = new Lenis({ autoRaf: false, anchors: true })
   lenis.on('scroll', ScrollTrigger.update)
+  // O layout muda sem o navegador avisar (as seções presas ganham altura quando o 3D entra): o Lenis mede de novo.
+  ScrollTrigger.addEventListener('refresh', () => lenis.resize())
   const avancarLenis = (tempo) => lenis.raf(tempo * 1000)
   gsap.ticker.add(avancarLenis)
   gsap.ticker.lagSmoothing(0)

@@ -9,9 +9,10 @@ import { acenderPalavraPorPalavra } from './texto-aceso.js'
 /**
  * Liga a parte HTML da história, comum a toda página com a palmilha: classes do `<html>`, rolagem
  * (Lenis só com mouse e sem movimento reduzido, D-18), etapas das seções presas, texto que acende,
- * barra de progresso e menu.
+ * e, nas páginas que os têm, barra de progresso e menu.
  * @returns {{ movimentoReduzido: boolean, ponteiroFino: boolean, rolagem: ReturnType<typeof iniciarRolagem>,
- *   textosAcesos: ReturnType<typeof acenderPalavraPorPalavra>[] }}
+ *   etapas: Record<string, ReturnType<typeof acompanharEtapas>>,
+ *   textosAcesos: ReturnType<typeof acenderPalavraPorPalavra>[] }} `etapas` por nome da cena da seção presa
  */
 export function prepararPaginaDaHistoria() {
   const raiz = document.documentElement
@@ -21,15 +22,18 @@ export function prepararPaginaDaHistoria() {
   const ponteiroFino = matchMedia(CONSULTA_PONTEIRO_FINO).matches
 
   const rolagem = iniciarRolagem({ suave: ponteiroFino && !movimentoReduzido })
+  const etapas = {}
   for (const secao of document.querySelectorAll('[data-etapas]')) {
-    acompanharEtapas(secao, ETAPAS[secao.dataset.cena])
+    etapas[secao.dataset.cena] = acompanharEtapas(secao, ETAPAS[secao.dataset.cena])
   }
   const textosAcesos = [...document.querySelectorAll('[data-texto-aceso]')].map((paragrafo) =>
     acenderPalavraPorPalavra(paragrafo, { movimentoReduzido }),
   )
-  acompanharProgresso(document.querySelector('.progresso__barra'))
-  marcarSecaoAtual(document.querySelector('.menu'))
-  return { movimentoReduzido, ponteiroFino, rolagem, textosAcesos }
+  const barraDeProgresso = document.querySelector('.progresso__barra')
+  if (barraDeProgresso) acompanharProgresso(barraDeProgresso)
+  const menu = document.querySelector('.menu')
+  if (menu) marcarSecaoAtual(menu)
+  return { movimentoReduzido, ponteiroFino, rolagem, etapas, textosAcesos }
 }
 
 /**
