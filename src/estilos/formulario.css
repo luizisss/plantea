@@ -1,4 +1,4 @@
-/* Formulário de demonstração (#pedido). A validação em JavaScript é de outra tarefa; aqui só a marcação e o visual. */
+/* Formulário de demonstração (#pedido): marcação, visual e mensagens de erro. A validação está em src/js/formulario.js. */
 
 .pedido {
   display: grid;
@@ -87,4 +87,20 @@
 
 .pedido .botao {
   justify-self: start;
+}
+
+.campo__erro,
+.pedido__resumo {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #a0153a;
+}
+
+.pedido__resumo:empty {
+  display: none;
+}
+
+.campo [aria-invalid='true'] {
+  border-color: #a0153a;
 }

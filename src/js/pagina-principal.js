@@ -3,12 +3,16 @@ import '../estilos/componentes.css'
 import '../estilos/secoes.css'
 import '../estilos/formulario.css'
 import { carregarExperiencia3d } from './carregamento-do-3d.js'
+import { ligarFormulario } from './formulario.js'
 import { ligarPersonalizacao } from './personalizacao.js'
 
 document.documentElement.classList.add('js')
 
 const secaoDaPersonalizacao = document.querySelector('[data-personalizacao]')
 const personalizacao = secaoDaPersonalizacao ? ligarPersonalizacao(secaoDaPersonalizacao) : null
+
+const formularioDoPedido = document.querySelector('form#pedido')
+if (formularioDoPedido) ligarFormulario(formularioDoPedido, { irPara: () => location.assign(`${import.meta.env.BASE_URL}obrigado/`) })
 
 const carga = carregarExperiencia3d({ personalizacao })
 

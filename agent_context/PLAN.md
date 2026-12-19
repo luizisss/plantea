@@ -192,7 +192,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run test:unidade` passa com casos de cada regra do contrato; `npx playwright test testes/e2e/formulario.spec.js` passa pela perspectiva do visitante: envio vazio mostra os quatro erros em texto e não navega; e-mail inválido mostra o erro do e-mail; envio válido abre `/plantea/obrigado/` sem `?` na URL e sem nenhuma requisição além de arquivos do próprio site; com JavaScript desligado, envio válido chega a `/plantea/obrigado/` sem dado na URL.
 - Dependências: paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: sequencial (toca `index.html` e instala `@playwright/test` se ainda não estiver)
-- Status: pendente
+- Status: concluída (2026-12-19; build, unidade 152/152, `npm run test:formulario` 7/7 (envio vazio com os quatro erros e foco, e-mail inválido, escolha única do uso, envio válido sem `?` e só requisições GET do próprio site, sem JS chega a `obrigado/` sem dado), página 11/11 e visualizador 12/12 rodados pelo orquestrador; nenhuma API de rede ou armazenamento no código; cor de erro `#a0153a` com contraste de cerca de 7,3:1 sobre a névoa. Decisão dos rádios no SDD: sem JS o uso é opcional. Não conferido com o 3D ativo)
 
 #### pagina-obrigado-e-404 — Página de obrigado e página 404
 - Origem: planejada
