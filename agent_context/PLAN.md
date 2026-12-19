@@ -378,7 +378,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run build` sem erro; `npm run test:unidade` e `npm run test:prototipo` passam, incluindo os testes novos do critério Modo leve (com `?teste&quadros-minimos=999` o canvas segue desenhando, `<html>` tem `3d-leve` e não `sem-3d`; com `saveData`/`deviceMemory` simulados começa em `3d-leve` com 3D) e o de Modo sem 3D (WebGL desligado continua em `sem-3d`); medição de quadros por seção (`npm run quadros:prototipo`) sem piora no modo normal.
 - Dependências: ajustes/design-sobre-experiencia-3d
 - Execução: sequencial (mesmos módulos e porta de teste do protótipo; depois de modelo-3d/variacoes-uso-palmilha)
-- Status: pendente
+- Status: concluída (2026-12-19; build, 83/83 testes de unidade e 21/21 testes do protótipo e da amostra verificados pelo orquestrador; quadros por seção do protótipo sem piora, 60 fps em 1440 e 390 px com GPU Intel Iris Xe. Contrato com `comecarLeve`, `aoDegrauLeve` e `degrausLeves` registrado no SDD. Pontos conhecidos: o degrau 3 recompila os materiais dos pontos e da linha (engasgo único, não medido); o brilho em mistura normal no fundo roxo ainda não foi visto pelo Luiz; não testado numa GPU lenta de verdade, só com `?quadros-minimos=999` e `saveData`/`deviceMemory` simulados)
 
 #### revisao-design-lp — Luiz decide a estrutura das seções e o replanejamento das fases seguintes
 - Origem: pedido do usuário

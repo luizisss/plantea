@@ -1,4 +1,5 @@
-// Casos de teste comuns às amostras da experiência 3D (SDD D-05, D-08, D-09, D-18; critério F3).
+// Casos de teste comuns às amostras da experiência 3D (SDD D-05, D-08, D-09, D-18; critério F3; critérios
+// Modo leve e Modo sem 3D).
 // Cada arquivo *.test.mjs chama `testarExperiencia` com a sua amostra; o servidor (porta 5174) e o
 // Chrome do sistema sobem uma vez por arquivo e são encerrados no fim.
 import assert from 'node:assert/strict'
@@ -6,6 +7,7 @@ import { after, before, test } from 'node:test'
 import { montarQuadros, poseNaPosicao, POSE_BASE } from '../../src/3d/cena/coreografia.js'
 import { criarPosesFixas, criarRoteiro } from '../../src/3d/cena/roteiro.js'
 import { abrirChrome, enderecoDoPrototipo, esperarAssentar, esperarCena, rolarPara, rolarParaPosicao, subirServidor } from './ambiente.mjs'
+import { DEGRAUS_LEVES } from '../../src/3d/cena/degraus-leves.js'
 import { CLOSES, MOMENTOS } from './momentos.mjs'
 
 export const TELAS = Object.freeze({
@@ -16,6 +18,13 @@ export const TELAS = Object.freeze({
 const TOLERANCIA_POSICAO = 0.005
 const TOLERANCIA_POSE = 1e-9
 const PASSO_DO_ARRASTO_PX = 20
+/** Os quatro degraus, cada um com a janela de 3 s + aquecimento de 0,5 s, mais folga. */
+const ESPERA_DOS_DEGRAUS_MS = 40_000
+/** Mínimo de quadros que nenhuma máquina alcança: força um degrau a cada janela. */
+const FORCAR_QUADROS_BAIXOS = '&quadros-minimos=999'
+const TODOS_OS_DEGRAUS = Object.values(DEGRAUS_LEVES)
+/** Densidade mínima da cena (padrão de `iniciarExperiencia3d`). */
+const DENSIDADE_MINIMA = 0.6
 
 export const estadoDa = (pagina) => pagina.evaluate(() => window.__plantea.estado())
 const nomesDasSecoes = (pagina) =>
@@ -71,9 +80,15 @@ export function prepararAmostra(amostra) {
   /**
    * @param {object} opcoesDoContexto opções do contexto do Playwright (tela, toque, movimento reduzido)
    * @param {string} [parametros] parâmetros extras da URL (`&a=b`)
+   * @param {Record<string, unknown>} [aparelhoSimulado] propriedades de `navigator` a simular (`connection`, `deviceMemory`)
    */
-  async function abrirPagina(opcoesDoContexto, parametros = '') {
+  async function abrirPagina(opcoesDoContexto, parametros = '', aparelhoSimulado = {}) {
     const contexto = await ambiente.navegador.newContext(opcoesDoContexto)
+    await contexto.addInitScript((propriedades) => {
+      for (const [nome, valor] of Object.entries(propriedades)) {
+        Object.defineProperty(navigator, nome, { value: valor, configurable: true })
+      }
+    }, aparelhoSimulado)
     const pagina = await contexto.newPage()
     const erros = []
     pagina.on('console', (mensagem) => mensagem.type() === 'error' && erros.push(mensagem.text()))
@@ -137,15 +152,24 @@ function testarRoteiro(abrirPagina, formato) {
   })
 }
 
+/** Confere que o 3D está ligado, no modo leve, sem nenhum sinal do modo sem 3D. */
+async function assertModoLeveComCenaLigada(pagina) {
+  const classes = await pagina.evaluate(() => [...document.documentElement.classList])
+  assert.ok(classes.includes('3d-leve'), `classes: ${classes}`)
+  assert.ok(classes.includes('com-3d'), `classes: ${classes}`)
+  assert.ok(!classes.includes('sem-3d'), `classes: ${classes}`)
+  assert.equal(await pagina.isVisible('.palco'), true, 'canvas visível')
+  assert.equal(await pagina.locator('.aviso-recuo').count(), 0, 'nenhum aviso ao visitante')
+  assert.equal(await pagina.isVisible('.aviso-sem-3d'), false)
+}
+
 /**
  * Registra os casos comuns: roteiro nos dois formatos, Lenis no computador, toque nativo no celular,
- * movimento reduzido e modo sem WebGL.
+ * movimento reduzido, modo leve e modo sem WebGL.
  * @param {ReturnType<typeof prepararAmostra>} amostra
- * @param {string} [parametros] parâmetros da URL de todos os casos (`&a=b`)
  */
-export function testarExperiencia(amostra, parametros = '') {
-  const abrirPagina = (opcoesDoContexto) => amostra.abrirPagina(opcoesDoContexto, parametros)
-  const endereco = () => amostra.endereco(parametros)
+export function testarExperiencia(amostra) {
+  const { abrirPagina, endereco } = amostra
   testarRoteiro(abrirPagina, 'largo')
   testarRoteiro(abrirPagina, 'estreito')
 
@@ -216,6 +240,69 @@ export function testarExperiencia(amostra, parametros = '') {
       await contexto.close()
     }
   })
+
+  test('abaixo do mínimo de quadros, o 3D fica e o modo leve entra, um degrau por vez e sem aviso', { timeout: 90_000 }, async () => {
+    const { contexto, pagina, erros, motivo } = await abrirPagina(TELAS.largo, FORCAR_QUADROS_BAIXOS)
+    try {
+      assert.equal(motivo, null, 'o 3D começa rodando')
+      assert.deepEqual((await estadoDa(pagina)).degrausLeves, [], 'a cena começa completa')
+      await pagina.waitForFunction(() => window.__plantea.estado().degrausLeves.length >= 1, null, { timeout: ESPERA_DOS_DEGRAUS_MS })
+      const aposOPrimeiro = (await estadoDa(pagina)).degrausLeves
+      assert.deepEqual(aposOPrimeiro, TODOS_OS_DEGRAUS.slice(0, aposOPrimeiro.length), 'os degraus seguem a ordem')
+      assert.ok(aposOPrimeiro.length < TODOS_OS_DEGRAUS.length, 'um degrau por vez, não todos de uma vez')
+      await pagina.waitForFunction(
+        (total) => window.__plantea.estado().degrausLeves.length === total,
+        TODOS_OS_DEGRAUS.length,
+        { timeout: ESPERA_DOS_DEGRAUS_MS },
+      )
+      const estado = await estadoDa(pagina)
+      assert.deepEqual(estado.degrausLeves, TODOS_OS_DEGRAUS)
+      assert.equal(estado.quadrosIniciais.abaixo, true, 'a interface da experiência expõe a média baixa')
+      assert.ok(estado.densidade <= DENSIDADE_MINIMA + 1e-9, `densidade mínima (${estado.densidade})`)
+      await assertModoLeveComCenaLigada(pagina)
+      const antes = (await estadoDa(pagina)).quadrosDesenhados
+      await rolarParaPosicao(pagina, 'camadas', 0.5)
+      await esperarAssentar(pagina)
+      assert.ok((await estadoDa(pagina)).quadrosDesenhados > antes, 'o canvas continua desenhando')
+      assert.equal(await pagina.isVisible('h1'), true)
+      assert.deepEqual(erros, [])
+    } finally {
+      await contexto.close()
+    }
+  })
+
+  test('no último degrau, o texto do manifesto fica aceso por inteiro, sem animação por palavra', { timeout: 90_000 }, async () => {
+    const { contexto, pagina } = await abrirPagina(TELAS.largo, FORCAR_QUADROS_BAIXOS)
+    try {
+      const palavrasApagadas = () => pagina.evaluate(() => document.querySelectorAll('[data-texto-aceso] .palavra:not(.acesa)').length)
+      assert.ok((await palavrasApagadas()) > 0, 'no modo completo o texto começa apagado')
+      await pagina.waitForFunction(
+        (total) => window.__plantea.estado().degrausLeves.length === total,
+        TODOS_OS_DEGRAUS.length,
+        { timeout: ESPERA_DOS_DEGRAUS_MS },
+      )
+      assert.equal(await palavrasApagadas(), 0)
+    } finally {
+      await contexto.close()
+    }
+  })
+
+  for (const [descricao, aparelho] of [
+    ['economia de dados', { connection: { saveData: true } }],
+    ['pouca memória (2 GB)', { deviceMemory: 2 }],
+  ]) {
+    test(`com ${descricao}, a página já começa no modo leve, com o 3D ligado`, { timeout: 60_000 }, async () => {
+      const { contexto, pagina, erros, motivo } = await abrirPagina(TELAS.largo, '', aparelho)
+      try {
+        assert.equal(motivo, null)
+        assert.deepEqual((await estadoDa(pagina)).degrausLeves, TODOS_OS_DEGRAUS)
+        await assertModoLeveComCenaLigada(pagina)
+        assert.deepEqual(erros, [])
+      } finally {
+        await contexto.close()
+      }
+    })
+  }
 
   test('sem WebGL, a página fica no modo sem 3D, legível e sem erro', { timeout: 60_000 }, async () => {
     const semWebGL = await abrirChrome({ semWebGL: true })

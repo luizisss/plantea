@@ -1,5 +1,15 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-19 — Reconciliação na retomada: COPY.md escrito fora da ordem
+Documento afetado: PLAN.md
+Motivo: na verificação da Etapa 0, `agent_context/projeto/COPY.md` (299 linhas, marcado "escrito e revisado, aguardando aprovação") existia sem commit, enquanto `conteudo/copy-paginas` e `conteudo/revisao-copy` seguem `pendente` no PLAN e `modelo-3d/gerar-renders`, anterior na ordem, também. `ajustes/manter-3d-sempre` estava marcada concluída sem commit; build, 83/83 de unidade e 21/21 do protótipo reconferidos e confirmados.
+Impacto: `manter-3d-sempre` é integrada agora. O COPY.md fica como rascunho de `copy-paginas`: a ordem do plano é retomada por `gerar-renders`, e o rascunho é conferido contra os critérios de `copy-paginas`/`revisao-copy` quando elas forem executadas, antes de mudar o status delas.
+
+## 2026-12-19 — Luiz delega as aprovações durante a noite
+Documento afetado: PLAN.md
+Motivo: o Luiz escreveu: "Continue trabalhando e aprovando as etapas. Estou indo dormir agora e não poderei te acompanhar, siga codando tudo, o design analiso quando acordar, mas para não perder a noite, foque no restante".
+Impacto: o orquestrador aprova as tarefas pelos critérios de "pronto" do plano e segue a ordem de execução sem esperar resposta. `conteudo/aprovacao-copy` passa a ser aprovação provisória do orquestrador (copy e renders), sujeita à revisão do Luiz. `ajustes/aprovacao-design-pagina` fica aberta para o Luiz ao acordar; as tarefas que dependem dela (formulário, obrigado/404, SEO, visualizador 3D, qualidade) avançam sobre a página montada e são refeitas no que o Luiz pedir. Não entram sem o Luiz: ativar o GitHub Pages (`publicacao/aprovacao-publicacao` e `ativar-pages-e-conferir`) e qualquer push forçado. Ambiente: as skills `copywriting`, `copy-editing` e `design-taste-frontend` não estão instaladas nesta máquina; a copy segue as regras da fábrica (05a, 08) e o `product-marketing.md`, e os portões que usam scripts da `design-taste-frontend` são declarados como não verificados se ela continuar ausente.
+
 ## 2026-12-17 — Estrutura de seções aprovada e plano replanejado
 Documento afetado: PRD.md, SDD.md, PLAN.md
 Motivo: o orquestrador propôs a estrutura final das seções a partir do PRD e da experiência aprovada (faixa de aviso, topo, como funciona, personalização, por dentro, mapa de apoio, para quem é, especificações e garantia, perguntas frequentes, chamada final com formulário, rodapé; sem seção de manifesto), com a personalização em que o arco muda por botões de uso. O Luiz respondeu: "Aprovado, pode seguir com essa estrutura".

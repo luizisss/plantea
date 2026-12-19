@@ -229,16 +229,16 @@ carregarPalmilha(url) → Promise<{
 }>
 ```
 
-### Módulo da experiência 3D (`src/js/experiencia-3d.js`) *(revisado em 2026-12-17, protótipo aprovado)*
+### Módulo da experiência 3D (`src/js/experiencia-3d.js`) *(revisado em 2026-12-17, protótipo aprovado; modo leve em 2026-12-19)*
 
 ```js
 iniciarExperiencia3d({ canvas, secoes, rotulos, urlModelo, movimentoReduzido, cursor, densidadeMinima,
-                       aparencia, aoQuadrosBaixos(media), quadrosMinimos }) → Promise<{
-  estado(),    // cópia do estado da cena (seção, pose alvo e atual, camadas, densidade, quadrosIniciais, quadrosDoLaco), para teste e diagnóstico
+                       aparencia, aoQuadrosBaixos(media), quadrosMinimos, comecarLeve, aoDegrauLeve(degrau) }) → Promise<{
+  estado(),    // cópia do estado da cena (seção, pose alvo e atual, camadas, densidade, quadrosIniciais, quadrosDoLaco, degrausLeves), para teste e diagnóstico
   destruir(),  // libera geometrias, materiais e o contexto WebGL
 }>
 ```
-`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). `aparencia` traz as cores da página (luz de recorte, pontos do escaneamento); `aoQuadrosBaixos(media)` é chamado quando D-08, item 4, dispara; a experiência e a página aplicam o próximo degrau do modo leve, nunca saem do 3D.
+`secoes` são os elementos com `data-cena`, na ordem do HTML; a pose de cada um vem de `src/3d/cena/roteiro.js` (formatos largo e estreito, poses fixas do movimento reduzido). `aparencia` traz as cores da página (luz de recorte, pontos do escaneamento); Modo leve (D-08, itens 3 e 4; `src/3d/cena/degraus-leves.js`): os degraus, na ordem, são `densidade-minima` (densidade travada no mínimo), `escaneamento-simples` (35% dos pontos de cada camada), `sem-sombra-e-brilho` (sem sombra de contato; pontos e linha em mistura normal, sem halo) e `efeitos-leves` (sem inclinação pelo cursor; a página deixa o texto que acende todo aceso). Abaixo do mínimo, a própria experiência aplica o próximo degrau e recomeça o aquecimento e a janela de medição, até esgotar os degraus; depois chama `aoQuadrosBaixos(media)`, que é só notificação. `aoDegrauLeve(degrau)` é chamada a cada degrau aplicado (a página põe `3d-leve` no `<html>` e, no último, acende o texto). `comecarLeve` aplica os quatro degraus antes do primeiro quadro. `estado().degrausLeves` lista os degraus aplicados (vazia = cena completa). Nenhum caminho sai do 3D por lentidão. Em `src/js/suporte-3d.js`, `motivoParaFicarSem3d()` devolve só `'sem-webgl'` ou `null`, e `motivoParaComecarLeve()` devolve `'economia-de-dados'`, `'pouca-memoria'` ou `null`.
 
 ### Estados no `<html>` (classes, lidas pelo CSS)
 

@@ -1,6 +1,7 @@
 import { carregarPalmilha } from '../3d/modelo/carregar.js'
 import { montarQuadros, poseNaPosicao, POSE_BASE, posesDiferentes, secaoNaPosicao } from '../3d/cena/coreografia.js'
 import { criarDensidadeAdaptativa } from '../3d/cena/densidade-adaptativa.js'
+import { criarProgressaoDeDegraus, DEGRAUS_LEVES } from '../3d/cena/degraus-leves.js'
 import { criarEncenacao } from '../3d/cena/encenacao.js'
 import { criarEscaneamento } from '../3d/cena/escaneamento.js'
 import { criarIluminacao } from '../3d/cena/iluminacao.js'
@@ -73,9 +74,13 @@ function perseguirPose(atual, alvo, dt) {
  * @param {{ alvo: () => { x: number, y: number } } | null} partes.cursor null quando não há cursor
  * @param {number} [partes.densidadeMinima] piso da densidade adaptativa (padrão 0,6)
  * @param {Aparencia} [partes.aparencia] cores da cena (padrão: visual neutro do protótipo)
- * @param {(media: number) => void} [partes.aoQuadrosBaixos] chamada uma vez se a média de quadros dos
- *   primeiros segundos ficar abaixo do mínimo (D-08, item 5); quem chama decide se sai do 3D
+ * @param {(media: number) => void} [partes.aoQuadrosBaixos] chamada cada vez que a média de uma janela de
+ *   quadros fica abaixo do mínimo (D-08, item 4); a experiência já aplicou o próximo degrau do modo leve,
+ *   então quem chama só informa ou registra: o 3D nunca sai
  * @param {number} [partes.quadrosMinimos] quadros por segundo mínimos (padrão 40)
+ * @param {boolean} [partes.comecarLeve] aplica todos os degraus do modo leve antes do primeiro quadro (D-08, item 3)
+ * @param {(degrau: string) => void} [partes.aoDegrauLeve] chamada a cada degrau aplicado, na ordem de
+ *   `DEGRAUS_LEVES`; a página aplica a parte dela (classe `3d-leve`, efeitos de texto)
  */
 export async function iniciarExperiencia3d({
   canvas,
@@ -88,6 +93,8 @@ export async function iniciarExperiencia3d({
   aparencia = APARENCIA_NEUTRA,
   aoQuadrosBaixos = () => {},
   quadrosMinimos = QUADROS_POR_SEGUNDO_MINIMOS,
+  comecarLeve = false,
+  aoDegrauLeve = () => {},
 }) {
   const nomesDasSecoes = secoes.map((secao) => secao.dataset.cena)
   let formato = formatoDaTela(window.innerWidth)
@@ -97,7 +104,8 @@ export async function iniciarExperiencia3d({
     inicial: densidadeInicial,
     minima: Math.min(densidadeMinima, densidadeInicial),
   })
-  const monitor = criarMonitorDeQuadros({ minimo: quadrosMinimos })
+  let monitor = criarMonitorDeQuadros({ minimo: quadrosMinimos })
+  const progressaoLeve = criarProgressaoDeDegraus()
   const palmilha = await carregarPalmilha(urlModelo)
   palco.cena.add(palmilha.grupo)
 
@@ -130,6 +138,7 @@ export async function iniciarExperiencia3d({
     atual: null,
     cursor: { x: 0, y: 0 },
     tempo: 0,
+    semInclinacaoDoCursor: false,
     quadrosDoLaco: 0,
     quadrosDesenhados: 0,
   }
@@ -138,6 +147,34 @@ export async function iniciarExperiencia3d({
 
   /** O que foi desenhado por último, para saber se o quadro novo muda alguma coisa. */
   const desenhado = { pose: null, cursorX: 0, cursorY: 0, forcar: true, noQuadroAnterior: false }
+
+  /** O que cada degrau do modo leve corta na cena; os efeitos de texto da página ficam com `aoDegrauLeve`. */
+  const aplicadoresDeDegrau = {
+    [DEGRAUS_LEVES.densidadeMinima]: () => palco.definirDensidade(densidade.fixarNaMinima()),
+    [DEGRAUS_LEVES.escaneamentoSimples]: () => escaneamento.reduzirPontos(),
+    [DEGRAUS_LEVES.semSombraENemBrilho]: () => {
+      sombra.desligar()
+      escaneamento.removerBrilhoAditivo()
+    },
+    [DEGRAUS_LEVES.efeitosLeves]: () => {
+      estado.semInclinacaoDoCursor = true
+    },
+  }
+
+  function aplicarProximoDegrau() {
+    const degrau = progressaoLeve.proximo()
+    if (degrau === null) return
+    aplicadoresDeDegrau[degrau]()
+    desenhado.forcar = true
+    aoDegrauLeve(degrau)
+  }
+
+  function aoMediaAbaixoDoMinimo(media) {
+    aplicarProximoDegrau()
+    // Cada degrau pede uma janela nova: o custo medido antes dele não vale para a cena já mais leve.
+    if (!progressaoLeve.esgotada()) monitor = criarMonitorDeQuadros({ minimo: quadrosMinimos })
+    aoQuadrosBaixos(media)
+  }
 
   function cenaMudou() {
     return (
@@ -173,9 +210,8 @@ export async function iniciarExperiencia3d({
   }
 
   /**
-   * Mede o custo do quadro: ajusta a densidade e alimenta a média dos primeiros segundos. Só o intervalo
-   * entre dois quadros desenhados seguidos mede o custo da cena. O aviso de quadros baixos vem por último,
-   * porque quem o recebe pode destruir a experiência.
+   * Mede o custo do quadro: ajusta a densidade e alimenta a média da janela atual. Só o intervalo
+   * entre dois quadros desenhados seguidos mede o custo da cena.
    */
   function medirCusto(dt) {
     if (!desenhado.noQuadroAnterior || dt >= PAUSA_S) return
@@ -185,7 +221,7 @@ export async function iniciarExperiencia3d({
       desenhado.forcar = true
     }
     const resultado = monitor.registrarQuadro(dt)
-    if (resultado?.abaixo) aoQuadrosBaixos(resultado.media)
+    if (resultado?.abaixo) aoMediaAbaixoDoMinimo(resultado.media)
   }
 
   function quadro(tempo, dtMs) {
@@ -198,7 +234,7 @@ export async function iniciarExperiencia3d({
     } else {
       estado.tempo = tempo
       perseguirPose(estado.atual, estado.alvo, dt)
-      const alvoDoCursor = cursor ? cursor.alvo() : { x: 0, y: 0 }
+      const alvoDoCursor = cursor && !estado.semInclinacaoDoCursor ? cursor.alvo() : { x: 0, y: 0 }
       const fatorCursor = fatorDeInercia(INERCIA.cursor, dt)
       estado.cursor.x = perseguir(estado.cursor.x, alvoDoCursor.x, fatorCursor)
       estado.cursor.y = perseguir(estado.cursor.y, alvoDoCursor.y, fatorCursor)
@@ -215,6 +251,7 @@ export async function iniciarExperiencia3d({
     desenhado.noQuadroAnterior = true
   }
 
+  if (comecarLeve) while (!progressaoLeve.esgotada()) aplicarProximoDegrau()
   encenar()
   escaneamento.prepararSombreadores(palco.desenhar)
 
@@ -250,8 +287,10 @@ export async function iniciarExperiencia3d({
       quadrosDoLaco: estado.quadrosDoLaco,
       quadrosDesenhados: estado.quadrosDesenhados,
       densidade: densidade.densidade(),
-      /** Média dos primeiros segundos (D-08, item 5); null enquanto a janela não fecha. */
+      /** Média da janela de quadros mais recente (D-08, item 4); null enquanto ela não fecha. */
       quadrosIniciais: monitor.resultado(),
+      /** Degraus do modo leve já aplicados, na ordem (vazio: cena completa). */
+      degrausLeves: progressaoLeve.aplicados(),
     }),
     destruir() {
       desligarLaco()

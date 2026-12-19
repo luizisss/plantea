@@ -20,6 +20,7 @@ function separarPalavras(paragrafo) {
  * Com movimento reduzido, o texto já aparece todo aceso.
  * @param {HTMLElement} paragrafo
  * @param {{ movimentoReduzido: boolean }} opcoes
+ * @returns {{ deixarAceso: () => void }} `deixarAceso` (modo leve) para a animação e acende o texto todo
  */
 export function acenderPalavraPorPalavra(paragrafo, { movimentoReduzido }) {
   const palavras = separarPalavras(paragrafo)
@@ -27,15 +28,21 @@ export function acenderPalavraPorPalavra(paragrafo, { movimentoReduzido }) {
     const acesas = Math.round(fracao * palavras.length)
     palavras.forEach((palavra, indice) => palavra.classList.toggle(CLASSE_ACESA, indice < acesas))
   }
-  if (movimentoReduzido) {
-    acender(1)
-    return
+  const gatilho = movimentoReduzido
+    ? null
+    : ScrollTrigger.create({
+        trigger: paragrafo,
+        start: 'top 80%',
+        end: 'bottom 45%',
+        onUpdate: (proprio) => acender(proprio.progress),
+        onRefresh: (proprio) => acender(proprio.progress),
+      })
+  if (movimentoReduzido) acender(1)
+
+  return {
+    deixarAceso() {
+      gatilho?.kill()
+      acender(1)
+    },
   }
-  ScrollTrigger.create({
-    trigger: paragrafo,
-    start: 'top 80%',
-    end: 'bottom 45%',
-    onUpdate: (proprio) => acender(proprio.progress),
-    onRefresh: (proprio) => acender(proprio.progress),
-  })
 }

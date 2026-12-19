@@ -15,8 +15,8 @@ const TELAS = [
 
 const amostra = AMOSTRAS[process.argv[2] ?? 'prototipo']
 if (!amostra) throw new Error(`Amostra desconhecida: ${process.argv[2]} (use ${Object.keys(AMOSTRAS).join(' ou ')})`)
-// ?nitido: densidade cheia; ?3d=sempre: a amostra com design não recua para o modo sem 3D numa GPU fraca.
-const parametros = `&nitido${amostra === AMOSTRAS.design ? '&3d=sempre' : ''}`
+// ?nitido: densidade cheia.
+const parametros = '&nitido'
 
 const servidor = process.env.URL_PROTOTIPO ? null : await subirServidor()
 const endereco = process.env.URL_PROTOTIPO ? `${process.env.URL_PROTOTIPO}${parametros}` : enderecoDoPrototipo(servidor, amostra, parametros)

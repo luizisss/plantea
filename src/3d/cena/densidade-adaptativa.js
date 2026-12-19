@@ -29,6 +29,7 @@ export function criarDensidadeAdaptativa({ inicial, minima }) {
   let janelasBoas = 0
   let densidadeQueFalhou = Infinity
   let janelasDesdeAFalha = 0
+  let fixadaNaMinima = false
 
   function descer() {
     densidadeQueFalhou = densidade
@@ -61,6 +62,7 @@ export function criarDensidadeAdaptativa({ inicial, minima }) {
    * @returns {number|null} a nova densidade, quando ela muda; senão null
    */
   function registrarQuadro(dt) {
+    if (fixadaNaMinima) return null
     tempoTotal += dt
     if (tempoTotal < AQUECIMENTO_S) return null
     tempoNaJanela += dt
@@ -72,5 +74,15 @@ export function criarDensidadeAdaptativa({ inicial, minima }) {
     return avaliarJanela(quadrosPorSegundo)
   }
 
-  return { registrarQuadro, densidade: () => densidade }
+  /**
+   * Modo leve: desce à densidade mínima e fica nela pelo resto da visita (a adaptação deixa de subir e descer).
+   * @returns {number} a densidade mínima, para aplicar no renderizador
+   */
+  function fixarNaMinima() {
+    fixadaNaMinima = true
+    densidade = minima
+    return densidade
+  }
+
+  return { registrarQuadro, fixarNaMinima, densidade: () => densidade }
 }

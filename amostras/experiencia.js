@@ -2,7 +2,7 @@
 import './experiencia.css'
 import { iniciarExperiencia3d } from '../src/js/experiencia-3d.js'
 import { partesDaCena, prepararPaginaDaHistoria } from '../src/js/pagina-da-historia.js'
-import { motivoParaFicarSem3d } from '../src/js/suporte-3d.js'
+import { motivoParaComecarLeve, motivoParaFicarSem3d } from '../src/js/suporte-3d.js'
 
 const URL_DO_MODELO = `${import.meta.env.BASE_URL}modelos/palmilha.glb`
 const parametros = new URLSearchParams(location.search)
@@ -19,6 +19,9 @@ async function iniciar3d() {
     const experiencia = await iniciarExperiencia3d({
       ...partesDaCena(preferencias),
       urlModelo: URL_DO_MODELO,
+      comecarLeve: motivoParaComecarLeve() !== null,
+      // Só em teste: ?quadros-minimos força (ou evita) os degraus do modo leve em qualquer máquina.
+      ...(parametros.has('teste') && parametros.has('quadros-minimos') ? { quadrosMinimos: Number(parametros.get('quadros-minimos')) } : {}),
       // ?nitido: capturas na densidade cheia mesmo numa GPU fraca (para avaliar luz e material).
       ...(parametros.has('nitido') ? { densidadeMinima: window.devicePixelRatio } : {}),
     })

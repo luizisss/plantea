@@ -273,40 +273,6 @@ a {
   display: none;
 }
 
-.aviso-recuo {
-  position: fixed;
-  z-index: 11;
-  left: 1rem;
-  bottom: 1rem;
-  max-width: min(26rem, calc(100% - 2rem));
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.6rem 0.6rem 1rem;
-  border-radius: 0.9rem;
-  background: var(--roxo);
-  color: var(--lilas-claro);
-  font-size: 0.85rem;
-  box-shadow: 0 8px 30px rgb(42 22 80 / 0.25);
-}
-
-.aviso-recuo[hidden] {
-  display: none;
-}
-
-.aviso-recuo__fechar {
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(201 190 224 / 0.15);
-  color: var(--nevoa);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
 /* ---------- Seções ---------- */
 .secao {
   position: relative;

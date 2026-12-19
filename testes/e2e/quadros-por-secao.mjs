@@ -82,8 +82,6 @@ function resumir({ duracaoMs, intervalos, quadrosDaCena, densidade }) {
 const amostra = AMOSTRAS[process.argv[2] ?? 'prototipo']
 if (!amostra) throw new Error(`Amostra desconhecida: ${process.argv[2]} (use ${Object.keys(AMOSTRAS).join(' ou ')})`)
 const rotulo = process.argv[3] ?? 'medicao'
-// A amostra com design recua para o modo sem 3D abaixo de 40 fps; ?3d=sempre mantém o 3D para medir.
-const parametros = amostra === AMOSTRAS.design ? '&3d=sempre' : ''
 
 const servidor = await subirServidor()
 const navegador = await abrirChrome()
@@ -92,7 +90,7 @@ try {
   for (const { nome, ...tela } of TELAS) {
     const contexto = await navegador.newContext(tela)
     const pagina = await contexto.newPage()
-    await pagina.goto(enderecoDoPrototipo(servidor, amostra, parametros))
+    await pagina.goto(enderecoDoPrototipo(servidor, amostra))
     const { motivo } = await esperarCena(pagina)
     if (motivo) throw new Error(`O 3D não rodou (${motivo})`)
     resultado.gpu ??= await pagina.evaluate(() => {
