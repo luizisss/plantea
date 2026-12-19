@@ -146,7 +146,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `COPY.md` completo para todas as seções listadas; nenhuma afirmação sem origem no briefing ou no PRD; nenhuma das expressões proibidas do SDD (`grep -inE "cur(a|ar)|tratar|eliminar a dor|aprovado por médicos|garantia de resultado|antes e depois|últimas unidades|depoimento" agent_context/projeto/COPY.md` sem achado fora de citação da própria regra); `[[PREENCHER]]` só onde faltou dado.
 - Dependências: nenhuma
 - Execução: paralelizável (só escreve `COPY.md`)
-- Status: pendente
+- Status: concluída (2026-12-19; COPY.md com as 16 seções na ordem aprovada, origem declarada em cada uma, busca de expressões proibidas sem achado e nenhum [[PREENCHER]], conferidos pelo orquestrador; especificações idênticas ao PRD F7. A skill copywriting não está instalada: escrito pelas regras da fábrica e pelo product-marketing.md)
 
 #### revisao-copy — Revisão do texto
 - Origem: planejada
@@ -157,7 +157,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": lista de mudanças registrada no fim do `COPY.md`; a busca de expressões proibidas da tarefa anterior continua sem achado.
 - Dependências: conteudo/copy-paginas
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-19; 19 mudanças listadas no fim do COPY.md, busca de expressões proibidas sem achado. A skill copy-editing não está instalada: revisão de editor feita pelo orquestrador)
 
 #### aprovacao-copy — Aprovação do texto e dos renders pelo Luiz
 - Origem: planejada
