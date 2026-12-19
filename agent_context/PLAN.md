@@ -168,7 +168,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": textual, porque é uma decisão do Luiz e não há comando aplicável: aprovação registrada no `COPY.md` com a data e os ajustes pedidos aplicados.
 - Dependências: conteudo/revisao-copy, modelo-3d/gerar-renders
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-19; Luiz: "aprovado, segue para a página principal", sobre o COPY.md e os renders de public/renders/)
 
 ### Fase: paginas
 
@@ -181,7 +181,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run build`; `node <taste>/scripts/consistency.mjs dist/index.html --widths 1440,1024,820,768,390 --page product --category "palmilha sob medida impressa em 3D" --primary "Quero a minha"` sem FAIL; `node <taste>/scripts/copy-lint.mjs dist/index.html --kind product` sem erro; no navegador a 390×844, `h1`, botão e aviso de portfólio visíveis sem rolar.
 - Dependências: fundacao/armar-portao-visual, conteudo/aprovacao-copy, modelo-3d/gerar-renders
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-19; build sem marcador sobrando, busca de expressões proibidas sem achado, `npm run test:pagina` 11/11 (inclui faixa de aviso, h1, botão e nota de portfólio dentro da primeira tela a 390×844), unidade 95/95 e protótipo 21/21, verificados pelo orquestrador; capturas de 1440 e 390 conferidas. Portões `consistency.mjs` e `copy-lint.mjs` NÃO verificados: a skill `design-taste-frontend` não está nesta máquina. Herdam desta tarefa: formulario-demonstracao precisa garantir por JS a escolha única e obrigatória do uso (rádios sem `name` não se excluem; o contrato pode ser revisto); visualizador-3d precisa dar pose às cenas novas `personalizacao`, `mapa-de-apoio`, `especificacoes` e `perguntas` e decidir o `data-etapa` `imprime` do terceiro passo, hoje "Chega pelo correio"; a classe `secao--escura` da amostra virou `secao--roxa` na página; pagina-obrigado-e-404 precisa trocar os títulos para o padrão das seções 13 e 14 do COPY.md)
 
 #### formulario-demonstracao — Validação e envio que não envia nada
 - Origem: planejada

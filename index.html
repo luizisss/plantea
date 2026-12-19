@@ -6,16 +6,401 @@
     <title>%TITULO%</title>
     <meta name="description" content="%DESCRICAO%" />
     <link rel="canonical" href="%SITE_URL%" />
+    <link rel="icon" href="%BASE%marca/plantea.svg" type="image/svg+xml" />
     <link rel="preload" href="%BASE%fontes/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="%BASE%fontes/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" src="/src/js/principal.js"></script>
+    <script type="module" src="/src/js/pagina-principal.js"></script>
   </head>
   <body>
+    <p class="aviso">Projeto de portfólio. A Plantea é uma marca fictícia e nada aqui está à venda.</p>
+
+    <canvas
+      class="palco"
+      role="img"
+      aria-label="Palmilha Plantea em 3D. Tem arco do lado de dentro, concha em volta do calcanhar e três camadas: base de TPU impressa em 3D, em colmeia, amortecimento de espuma de EVA e cobertura de tecido respirável, com o logotipo gravado no calcanhar."
+    ></canvas>
+
+    <header class="cabecalho">
+      <a class="logo" href="#topo" aria-label="Plantea, início">Plantea</a>
+      <a class="cabecalho__link" href="#pedido">Quero a minha</a>
+    </header>
+
     <main>
-      <h1>Plantea</h1>
+      <section id="topo" class="secao secao--topo" data-cena="topo" aria-labelledby="topo-titulo">
+        <div class="miolo topo">
+          <div class="topo__texto">
+            <h1 class="titulo titulo--heroi" id="topo-titulo">Feita a partir do seu <em class="acento">pé.</em></h1>
+            <p class="apoio">Você escaneia o pé com o celular, em casa. A gente modela a palmilha nas suas medidas e imprime em 3D.</p>
+            <div class="topo__acao">
+              <a class="botao" href="#pedido">Quero a minha <span aria-hidden="true">→</span></a>
+              <p class="nota">Produto fictício, criado para um projeto de portfólio.</p>
+            </div>
+          </div>
+          <div class="topo__palco">
+            <img
+              class="render"
+              src="%BASE%renders/topo-800.webp"
+              srcset="%BASE%renders/topo-480.webp 480w, %BASE%renders/topo-800.webp 800w, %BASE%renders/topo-1200.webp 1200w"
+              sizes="(min-width: 960px) 50vw, 100vw"
+              width="1200"
+              height="800"
+              fetchpriority="high"
+              alt="Palmilha Plantea vista em ângulo, com o arco do lado de dentro e a concha em volta do calcanhar."
+            />
+          </div>
+        </div>
+        <p class="aviso-sem-3d">A visualização 3D não está disponível neste navegador. Todo o conteúdo continua abaixo.</p>
+      </section>
+
+      <section id="como-funciona" class="secao secao--roxa" data-cena="escaneamento" aria-labelledby="como-funciona-titulo">
+        <div class="miolo">
+          <div class="abertura abertura--centro">
+            <h2 class="titulo titulo--secao" id="como-funciona-titulo">Como funciona</h2>
+          </div>
+          <div class="passos">
+            <article class="passo" data-etapa="escaneie">
+              <span class="passo__numero">01</span>
+              <h3 class="titulo titulo--cartao"><em class="acento">Escaneie</em> o pé</h3>
+              <p>Com o celular, em casa. As imagens viram uma nuvem de pontos com a forma do seu pé.</p>
+            </article>
+            <article class="passo" data-etapa="modela">
+              <span class="passo__numero">02</span>
+              <h3 class="titulo titulo--cartao">A gente <em class="acento">modela</em> e imprime</h3>
+              <p>Os pontos viram o desenho da sua sola: arco, calcanhar e largura. A base sai da impressora 3D com esse relevo.</p>
+            </article>
+            <article class="passo" data-etapa="imprime">
+              <span class="passo__numero">03</span>
+              <h3 class="titulo titulo--cartao"><em class="acento">Chega</em> pelo correio</h3>
+              <p>A palmilha é enviada para a sua casa, em qualquer lugar do Brasil.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="personalizacao" class="secao" data-cena="personalizacao" data-personalizacao aria-labelledby="personalizacao-titulo">
+        <div class="miolo personalizacao">
+          <div class="personalizacao__texto">
+            <p class="rotulo">Personalização</p>
+            <h2 class="titulo titulo--secao" id="personalizacao-titulo">Muda com o seu <em class="acento">uso</em></h2>
+            <p>Cada pé pede um ajuste: a altura do arco, a profundidade da concha do calcanhar, a largura da frente e a firmeza da espuma. Escolha um uso e veja a palmilha mudar.</p>
+            <p class="rotulo" id="uso-legenda">Escolha um uso</p>
+            <div class="usos" role="group" aria-labelledby="uso-legenda">
+              <button type="button" class="uso" data-uso="dia-a-dia" aria-pressed="true">Dia a dia</button>
+              <button type="button" class="uso" data-uso="corrida" aria-pressed="false">Corrida</button>
+              <button type="button" class="uso" data-uso="trabalho" aria-pressed="false">Trabalho</button>
+            </div>
+            <div class="uso-descricao" aria-live="polite">
+              <p data-uso-alvo="dia-a-dia">A forma de partida. Arco, concha e largura seguem o escaneamento do seu pé, sem ajuste extra.</p>
+              <p data-uso-alvo="corrida" hidden>O arco fica mais alto e a concha do calcanhar, mais funda. A espuma fica mais firme e mais fina na frente.</p>
+              <p data-uso-alvo="trabalho" hidden>A frente fica mais larga e a espuma, mais grossa, para as horas em pé.</p>
+            </div>
+            <p class="nota">Ilustração de um produto fictício. As formas mostram o tipo de ajuste, sem promessa de resultado.</p>
+          </div>
+          <figure class="personalizacao__figura">
+            <img
+              class="render"
+              data-uso-alvo="dia-a-dia"
+              src="%BASE%renders/uso-dia-a-dia-800.webp"
+              srcset="%BASE%renders/uso-dia-a-dia-480.webp 480w, %BASE%renders/uso-dia-a-dia-800.webp 800w, %BASE%renders/uso-dia-a-dia-1200.webp 1200w"
+              sizes="(min-width: 960px) 50vw, 100vw"
+              width="1200"
+              height="800"
+              loading="lazy"
+              alt="Palmilha vista de lado na forma para dia a dia."
+            />
+            <img
+              class="render"
+              data-uso-alvo="corrida"
+              src="%BASE%renders/uso-corrida-800.webp"
+              srcset="%BASE%renders/uso-corrida-480.webp 480w, %BASE%renders/uso-corrida-800.webp 800w, %BASE%renders/uso-corrida-1200.webp 1200w"
+              sizes="(min-width: 960px) 50vw, 100vw"
+              width="1200"
+              height="800"
+              loading="lazy"
+              alt="Palmilha vista de lado na forma para corrida, com arco mais alto."
+              hidden
+            />
+            <img
+              class="render"
+              data-uso-alvo="trabalho"
+              src="%BASE%renders/uso-trabalho-800.webp"
+              srcset="%BASE%renders/uso-trabalho-480.webp 480w, %BASE%renders/uso-trabalho-800.webp 800w, %BASE%renders/uso-trabalho-1200.webp 1200w"
+              sizes="(min-width: 960px) 50vw, 100vw"
+              width="1200"
+              height="800"
+              loading="lazy"
+              alt="Palmilha vista de lado na forma para trabalho, com a frente mais larga."
+              hidden
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section id="camadas" class="secao secao--roxa" data-cena="camadas" aria-labelledby="camadas-titulo">
+        <div class="miolo">
+          <div class="camadas__abertura" data-etapa="abertura">
+            <div class="abertura">
+              <p class="rotulo">Por dentro</p>
+              <h2 class="titulo titulo--secao" id="camadas-titulo">Três camadas, um <em class="acento">só</em> pé</h2>
+              <p class="apoio">Cada camada tem uma função. Role para ver cada uma de perto.</p>
+              <ol class="rotulos" aria-label="Camadas da palmilha">
+                <li data-camada="cobertura"><strong>Cobertura</strong> <span>tecido respirável e perfurado, a parte que encosta no pé.</span></li>
+                <li data-camada="amortecimento"><strong>Amortecimento</strong> <span>espuma de EVA que amortece cada passo.</span></li>
+                <li data-camada="base"><strong>Base</strong> <span>TPU impresso em 3D, com arco e concha do calcanhar.</span></li>
+              </ol>
+            </div>
+            <figure class="moldura">
+              <img
+                class="render"
+                src="%BASE%renders/explodida-aberta-800.webp"
+                srcset="%BASE%renders/explodida-aberta-480.webp 480w, %BASE%renders/explodida-aberta-800.webp 800w, %BASE%renders/explodida-aberta-1200.webp 1200w"
+                sizes="(min-width: 960px) 55vw, 100vw"
+                width="1200"
+                height="900"
+                loading="lazy"
+                alt=""
+              />
+            </figure>
+          </div>
+          <div class="etapas-camadas">
+            <article class="etapa" data-etapa="cobertura">
+              <figure class="moldura">
+                <img class="render" src="%BASE%renders/camada-cobertura-800.webp" srcset="%BASE%renders/camada-cobertura-480.webp 480w, %BASE%renders/camada-cobertura-800.webp 800w" sizes="(min-width: 768px) 45vw, 100vw" width="1200" height="800" loading="lazy" alt="" />
+              </figure>
+              <div class="etapa__texto">
+                <p class="etapa__rotulo">Camada 1 · Tecido</p>
+                <h3 class="titulo titulo--cartao"><em class="acento">Cobertura</em></h3>
+                <p>Tecido respirável e perfurado, com costura na borda. É a parte que encosta no pé.</p>
+              </div>
+            </article>
+            <article class="etapa" data-etapa="logotipo">
+              <figure class="moldura">
+                <img class="render" src="%BASE%renders/detalhe-calcanhar-800.webp" srcset="%BASE%renders/detalhe-calcanhar-480.webp 480w, %BASE%renders/detalhe-calcanhar-800.webp 800w" sizes="(min-width: 768px) 45vw, 100vw" width="1200" height="800" loading="lazy" alt="" />
+              </figure>
+              <div class="etapa__texto">
+                <p class="etapa__rotulo">No calcanhar</p>
+                <h3 class="titulo titulo--cartao">Gravada no <em class="acento">tecido</em></h3>
+                <p>A marca Plantea fica em baixo-relevo, gravada na cobertura do calcanhar.</p>
+              </div>
+            </article>
+            <article class="etapa" data-etapa="amortecimento">
+              <figure class="moldura">
+                <img class="render" src="%BASE%renders/camada-amortecimento-800.webp" srcset="%BASE%renders/camada-amortecimento-480.webp 480w, %BASE%renders/camada-amortecimento-800.webp 800w" sizes="(min-width: 768px) 45vw, 100vw" width="1200" height="800" loading="lazy" alt="" />
+              </figure>
+              <div class="etapa__texto">
+                <p class="etapa__rotulo">Camada 2 · EVA</p>
+                <h3 class="titulo titulo--cartao"><em class="acento">Amortecimento</em></h3>
+                <p>Espuma de EVA leve, com poros, que amortece cada passo.</p>
+              </div>
+            </article>
+            <article class="etapa" data-etapa="base">
+              <figure class="moldura">
+                <img class="render" src="%BASE%renders/camada-base-800.webp" srcset="%BASE%renders/camada-base-480.webp 480w, %BASE%renders/camada-base-800.webp 800w" sizes="(min-width: 768px) 45vw, 100vw" width="1200" height="800" loading="lazy" alt="" />
+              </figure>
+              <div class="etapa__texto">
+                <p class="etapa__rotulo">Camada 3 · TPU</p>
+                <h3 class="titulo titulo--cartao"><em class="acento">Base</em> em colmeia</h3>
+                <p>TPU impresso em 3D, com o arco e a concha do calcanhar no desenho da sua sola.</p>
+              </div>
+            </article>
+            <article class="etapa etapa--montada" data-etapa="remonta">
+              <figure class="moldura">
+                <img class="render" src="%BASE%renders/explodida-montada-800.webp" srcset="%BASE%renders/explodida-montada-480.webp 480w, %BASE%renders/explodida-montada-800.webp 800w, %BASE%renders/explodida-montada-1200.webp 1200w" sizes="(min-width: 768px) 45vw, 100vw" width="1200" height="800" loading="lazy" alt="" />
+              </figure>
+              <div class="etapa__texto">
+                <p class="etapa__rotulo">Montada</p>
+                <h3 class="titulo titulo--cartao">Juntas, viram a <em class="acento">sua</em></h3>
+                <p>De 3&nbsp;mm na frente a 6&nbsp;mm no calcanhar.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="apoio" class="secao" data-cena="mapa-de-apoio" aria-labelledby="apoio-titulo">
+        <div class="miolo">
+          <div class="abertura abertura--centro">
+            <p class="rotulo">Mapa de apoio</p>
+            <h2 class="titulo titulo--secao" id="apoio-titulo">Onde ela <em class="acento">apoia</em></h2>
+            <p class="apoio">Três zonas da palmilha seguem o formato do seu pé.</p>
+          </div>
+          <div class="mapa">
+            <figure class="moldura mapa__figura">
+              <img
+                class="render"
+                src="%BASE%renders/mapa-de-apoio-800.webp"
+                srcset="%BASE%renders/mapa-de-apoio-480.webp 480w, %BASE%renders/mapa-de-apoio-800.webp 800w, %BASE%renders/mapa-de-apoio-1200.webp 1200w"
+                sizes="(min-width: 960px) 55vw, 100vw"
+                width="1200"
+                height="600"
+                loading="lazy"
+                alt="Palmilha vista de cima com três zonas em destaque: arco, calcanhar e antepé."
+              />
+            </figure>
+            <ul class="zonas">
+              <li class="zona zona--arco">
+                <h3 class="zona__nome">Arco</h3>
+                <p>Acompanha a curva do lado de dentro do pé, no meio da sola.</p>
+              </li>
+              <li class="zona zona--calcanhar">
+                <h3 class="zona__nome">Calcanhar</h3>
+                <p>A concha levanta a borda e envolve o calcanhar.</p>
+              </li>
+              <li class="zona zona--antepe">
+                <h3 class="zona__nome">Antepé</h3>
+                <p>Na frente, a palmilha fica mais fina, com 3&nbsp;mm, e segue a largura do seu pé.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="para-quem" class="secao secao--lilas" data-cena="para-quem" aria-labelledby="para-quem-titulo">
+        <div class="miolo para-quem">
+          <h2 class="titulo titulo--secao" id="para-quem-titulo">Para quem <em class="acento">vive</em> de pé</h2>
+          <ul class="cartoes">
+            <li class="cartao">
+              <svg class="cartao__icone" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" /><path d="M16 9v7l5 3" /></svg>
+              <h3 class="cartao__titulo">Passa o dia em pé</h3>
+              <p>Balcão, sala de aula, plantão. Uma palmilha no formato do seu pé acompanha o turno inteiro.</p>
+            </li>
+            <li class="cartao">
+              <svg class="cartao__icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 9h14M6 16h20M12 23h14" /><path d="M22 5l4 4-4 4M22 19l4 4-4 4" /></svg>
+              <h3 class="cartao__titulo">Corre ou treina</h3>
+              <p>Espuma de EVA para amortecer as passadas, sobre uma base que segue o desenho da sua sola.</p>
+            </li>
+            <li class="cartao">
+              <svg class="cartao__icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27s-10-6-10-14a6 6 0 0 1 10-4 6 6 0 0 1 10 4c0 8-10 14-10 14z" /></svg>
+              <h3 class="cartao__titulo">Sente desconforto ao caminhar</h3>
+              <p>Uma palmilha sob medida pode deixar o dia mais confortável. Não substitui a avaliação de um profissional de saúde.</p>
+            </li>
+          </ul>
+          <p class="frase" data-texto-aceso>Nenhum pé é igual ao outro. Por isso a palmilha começa pelo seu: cada curva vem do escaneamento e cada camada tem uma função.</p>
+        </div>
+      </section>
+
+      <section id="especificacoes" class="secao" data-cena="especificacoes" aria-labelledby="especificacoes-titulo">
+        <div class="miolo ficha">
+          <div class="ficha__texto">
+            <p class="rotulo">Ficha técnica</p>
+            <h2 class="titulo titulo--secao" id="especificacoes-titulo">Especificações e <em class="acento">garantia</em></h2>
+            <p class="marca-ficticia">Dados fictícios, de um produto criado para portfólio.</p>
+            <ul class="atributos">
+              <li><strong>Do seu pé.</strong> Feita a partir do escaneamento, não de uma numeração padrão.</li>
+              <li><strong>Em camadas.</strong> Base, amortecimento e cobertura, cada uma com uma função.</li>
+              <li><strong>Em casa.</strong> Escaneamento pelo celular e entrega pelo correio.</li>
+            </ul>
+          </div>
+          <div class="especificacoes">
+            <dl>
+              <div><dt>Base</dt><dd>TPU impresso em 3D, com arco e concha do calcanhar.</dd></div>
+              <div><dt>Amortecimento</dt><dd>Espuma de EVA.</dd></div>
+              <div><dt>Cobertura</dt><dd>Tecido respirável.</dd></div>
+              <div><dt>Espessura</dt><dd>3&nbsp;mm na frente e 6&nbsp;mm no calcanhar.</dd></div>
+              <div><dt>Tamanhos</dt><dd>Do 34 ao 46.</dd></div>
+              <div><dt>Produção</dt><dd>Até 10 dias úteis após o escaneamento.</dd></div>
+              <div class="garantia"><dt>Garantia de ajuste</dt><dd>60 dias para refazer a palmilha se ela não encaixar bem no pé ou no calçado.</dd></div>
+            </dl>
+            <p class="nota">É garantia de ajuste, nunca de resultado.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="perguntas" class="secao secao--lilas" data-cena="perguntas" aria-labelledby="perguntas-titulo">
+        <div class="miolo perguntas">
+          <h2 class="titulo titulo--secao" id="perguntas-titulo">Perguntas <em class="acento">frequentes</em></h2>
+          <div class="perguntas__lista">
+            <details class="pergunta">
+              <summary>Quanto custa?</summary>
+              <p>A Plantea é uma marca fictícia, então não tem preço. Este site é um projeto de portfólio: nada é vendido nem cobrado. Para ver como seria o pedido, use o formulário de demonstração no fim da página.</p>
+            </details>
+            <details class="pergunta">
+              <summary>A palmilha funciona para mim?</summary>
+              <p>Ela é feita a partir do escaneamento do seu pé, com arco, concha do calcanhar e três camadas. O compromisso é com o ajuste: se em 60 dias ela não encaixar bem no pé ou no calçado, a palmilha é refeita. A página não promete nenhum resultado de saúde.</p>
+            </details>
+            <details class="pergunta">
+              <summary>Preciso de receita?</summary>
+              <p>Este é um projeto fictício e a página não dá orientação médica. Dor persistente deve ser avaliada por um profissional de saúde.</p>
+            </details>
+            <details class="pergunta">
+              <summary>Como é o escaneamento?</summary>
+              <p>Você usa a câmera do celular, em casa. As imagens viram uma nuvem de pontos e depois um modelo 3D do seu pé, e é desse modelo que a palmilha sai. Nesta demonstração não há escaneamento de verdade: a página só mostra o processo.</p>
+            </details>
+            <details class="pergunta">
+              <summary>E se eu errar o escaneamento?</summary>
+              <p>A garantia de ajuste cobre esse caso. Se a palmilha não encaixar bem, você tem 60 dias para pedir que ela seja refeita.</p>
+            </details>
+            <details class="pergunta">
+              <summary>Preciso ir a uma clínica?</summary>
+              <p>Não. O escaneamento é feito pelo celular, em casa, e a palmilha chega pelo correio.</p>
+            </details>
+            <details class="pergunta">
+              <summary>Quanto tempo leva?</summary>
+              <p>A produção leva até 10 dias úteis depois do escaneamento. Depois disso, a palmilha segue pelo correio.</p>
+            </details>
+            <details class="pergunta">
+              <summary>Quais tamanhos existem?</summary>
+              <p>Do 34 ao 46.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="chamada" class="secao secao--roxa" data-cena="chamada" aria-labelledby="chamada-titulo">
+        <div class="miolo chamada">
+          <div class="chamada__texto">
+            <h2 class="titulo titulo--secao" id="chamada-titulo">Pronto para a <em class="acento">sua</em>?</h2>
+            <p class="apoio">Peça uma demonstração. É um projeto de portfólio: nada é enviado nem cobrado.</p>
+          </div>
+          <form id="pedido" class="pedido" action="%BASE%obrigado/" method="get">
+            <div class="campo">
+              <label for="pedido-nome">Nome</label>
+              <input id="pedido-nome" type="text" autocomplete="name" required minlength="2" maxlength="80" />
+            </div>
+            <div class="campo">
+              <label for="pedido-email">E-mail</label>
+              <input id="pedido-email" type="email" autocomplete="email" required />
+            </div>
+            <div class="campo">
+              <label for="pedido-tamanho">Tamanho do calçado</label>
+              <select id="pedido-tamanho" required>
+                <option value="">Escolha</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+              </select>
+            </div>
+            <fieldset id="pedido-uso" class="campo campo--grupo">
+              <legend>Para que você vai usar?</legend>
+              <div class="opcoes">
+                <label class="opcao" for="pedido-uso-dia-a-dia"><input id="pedido-uso-dia-a-dia" type="radio" value="dia-a-dia" />Dia a dia</label>
+                <label class="opcao" for="pedido-uso-corrida"><input id="pedido-uso-corrida" type="radio" value="corrida" />Corrida</label>
+                <label class="opcao" for="pedido-uso-trabalho"><input id="pedido-uso-trabalho" type="radio" value="trabalho" />Trabalho</label>
+              </div>
+            </fieldset>
+            <p class="pedido__aviso">A Plantea é um produto fictício, de um projeto de portfólio. Este formulário não envia nem guarda nenhum dado: ao confirmar, você só vê a página de obrigado.</p>
+            <button type="submit" class="botao">Pedir demonstração</button>
+          </form>
+        </div>
+      </section>
     </main>
-    <footer>
-      <a href="%PORTFOLIO_URL%">Portfólio</a>
+
+    <footer class="rodape" data-cena="rodape">
+      <div class="miolo rodape__base">
+        <span class="logo logo--rodape">Plantea</span>
+        <p>Projeto de portfólio, marca e produto fictícios.</p>
+        <p><a href="%PORTFOLIO_URL%">Ver o portfólio</a></p>
+      </div>
     </footer>
   </body>
 </html>

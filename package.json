@@ -15,6 +15,7 @@
     "modelo": "node scripts/blender.mjs modelo/palmilha.py public/modelos/palmilha.glb",
     "modelo:previas": "node scripts/blender.mjs modelo/render_previas.py public/modelos/palmilha.glb shots",
     "test:prototipo": "node --test --test-concurrency=1 testes/e2e/prototipo.test.mjs testes/e2e/experiencia-design.test.mjs",
+    "test:pagina": "node --test testes/e2e/pagina.test.mjs",
     "capturas:prototipo": "node testes/e2e/capturas-prototipo.mjs",
     "renders": "node scripts/renders.mjs",
     "quadros:prototipo": "node testes/e2e/quadros-por-secao.mjs"

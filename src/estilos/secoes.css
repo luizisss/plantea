@@ -1,0 +1,612 @@
+/* Estrutura da página: faixa de aviso, cabeçalho, seções e rodapé.
+   Direção E: seções claras (névoa e lilás) alternando com seções em roxo. */
+
+.aviso {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0.5rem var(--margem);
+  background: var(--lilas);
+  color: var(--roxo-suave);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.cabecalho {
+  max-width: calc(76rem + 2 * var(--margem));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem var(--margem);
+}
+
+.cabecalho__link {
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--roxo);
+  border-radius: 999px;
+  background: var(--nevoa);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+/* O canvas do visualizador 3D: sem 3D (ainda ou neste navegador), fica fora da tela e do layout. */
+.palco {
+  display: none;
+}
+
+.com-3d .palco {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.secao {
+  position: relative;
+  padding: clamp(4.5rem, 9vw, 8rem) var(--margem);
+  scroll-margin-top: 2.5rem;
+}
+
+.secao--lilas {
+  background: var(--lilas);
+}
+
+.secao--roxa {
+  background: var(--roxo);
+  color: var(--lilas-claro);
+}
+
+.miolo {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+/* Cabeçalho de seção: rótulo, título e texto de abertura. */
+.abertura {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+}
+
+.abertura--centro {
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* ---------- Topo ---------- */
+.secao--topo {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.topo {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.topo__texto {
+  display: grid;
+  justify-items: start;
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+.topo__texto .apoio {
+  max-width: 34ch;
+}
+
+.topo__acao {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.topo__palco {
+  overflow: clip;
+  border-radius: var(--raio);
+  background: radial-gradient(closest-side, var(--lilas-borda), var(--nevoa));
+}
+
+/* Os renders deixam uma folga em volta da palmilha; a ampliação a traz para perto sem cortá-la. */
+.topo__palco .render {
+  transform: scale(1.2);
+}
+
+.aviso-sem-3d {
+  display: none;
+}
+
+.sem-3d .aviso-sem-3d {
+  display: block;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--roxo-suave);
+  border-radius: var(--raio);
+  color: var(--roxo-suave);
+  max-width: 24rem;
+}
+
+/* ---------- Como funciona ---------- */
+.passos {
+  display: grid;
+  gap: 1rem;
+}
+
+.passo {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding: 1.8rem 2rem 2rem;
+  border: 1px solid rgb(201 190 224 / 0.25);
+  border-radius: var(--raio);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.passo__numero {
+  font-family: var(--fonte-display);
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  line-height: 1;
+  color: var(--coral);
+}
+
+/* ---------- Personalização ---------- */
+.personalizacao {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.personalizacao__texto {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.usos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.uso {
+  padding: 0.7rem 1.3rem;
+  border: 1.5px solid var(--roxo);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--roxo);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.uso:hover {
+  background: var(--lilas);
+}
+
+.uso[aria-pressed='true'] {
+  background: var(--roxo);
+  color: var(--nevoa);
+}
+
+.uso-descricao {
+  min-height: 4.8em;
+  padding-left: 1rem;
+  border-left: 4px solid var(--coral);
+  font-weight: 500;
+}
+
+.personalizacao__figura {
+  border-radius: var(--raio);
+  background: radial-gradient(closest-side, var(--lilas-borda), var(--nevoa));
+}
+
+/* ---------- Por dentro ---------- */
+.camadas__abertura {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.rotulos {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 0.5rem;
+}
+
+.rotulos li {
+  padding-left: 1rem;
+  border-left: 4px solid var(--coral);
+}
+
+.rotulos strong {
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--nevoa);
+}
+
+.rotulos strong::after {
+  content: ':';
+}
+
+.etapas-camadas {
+  display: grid;
+  gap: 1rem;
+}
+
+.etapa {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1rem 1rem 1.8rem;
+  border: 1px solid rgb(201 190 224 / 0.25);
+  border-radius: var(--raio);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.etapa__texto {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.4rem 0.8rem 0;
+}
+
+.etapa__rotulo {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--coral);
+}
+
+.etapa--montada {
+  align-items: center;
+}
+
+/* ---------- Mapa de apoio ---------- */
+.mapa {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.mapa__figura {
+  border: 1px solid var(--lilas-borda);
+  box-shadow: 0 10px 30px rgb(42 22 80 / 0.06);
+}
+
+.zonas {
+  display: grid;
+  gap: 1rem;
+}
+
+.zona {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.4rem 1.6rem 1.6rem;
+  border-top: 8px solid var(--cor-da-zona);
+  border-radius: 0 0 var(--raio) var(--raio);
+  background: var(--branco);
+  color: var(--roxo-suave);
+}
+
+.zona--arco {
+  --cor-da-zona: #a898cf;
+}
+
+.zona--calcanhar {
+  --cor-da-zona: #f4a58b;
+}
+
+.zona--antepe {
+  --cor-da-zona: #93b4a1;
+}
+
+.zona__nome {
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  text-transform: uppercase;
+  color: var(--roxo);
+}
+
+/* ---------- Para quem é ---------- */
+.para-quem {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+.cartoes {
+  display: grid;
+  gap: 1rem;
+}
+
+.cartao {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.6rem;
+  background: var(--branco);
+  border: 1px solid var(--lilas-borda);
+  border-radius: var(--raio);
+  color: var(--roxo-suave);
+  box-shadow: 0 10px 30px rgb(42 22 80 / 0.06);
+}
+
+.cartao__icone {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cartao__titulo {
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--roxo);
+}
+
+.frase {
+  max-width: 44rem;
+  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Especificações e garantia ---------- */
+.ficha {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.ficha__texto {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.marca-ficticia {
+  justify-self: start;
+  padding: 0.35rem 0.9rem;
+  border: 1.5px dashed var(--roxo-suave);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--roxo-suave);
+}
+
+.atributos {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.atributos li {
+  padding-left: 1rem;
+  border-left: 4px solid var(--coral);
+  color: var(--roxo-suave);
+}
+
+.atributos strong {
+  color: var(--roxo);
+}
+
+.especificacoes {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.especificacoes dl {
+  display: grid;
+  border: 1px solid var(--lilas-borda);
+  border-radius: var(--raio);
+  background: var(--branco);
+  overflow: hidden;
+}
+
+.especificacoes dl > div {
+  display: grid;
+  gap: 0.15rem 1.5rem;
+  padding: 1rem 1.4rem;
+  border-top: 1px solid var(--lilas-borda);
+}
+
+.especificacoes dl > div:first-child {
+  border-top: 0;
+}
+
+.especificacoes dt {
+  font-weight: 700;
+  color: var(--roxo);
+}
+
+.especificacoes dd {
+  color: var(--roxo-suave);
+}
+
+.especificacoes .garantia {
+  background: var(--roxo);
+}
+
+.especificacoes .garantia dt {
+  color: var(--coral);
+}
+
+.especificacoes .garantia dd {
+  color: var(--nevoa);
+}
+
+/* ---------- Perguntas frequentes ---------- */
+.perguntas {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.pergunta {
+  border-bottom: 1.5px solid var(--lilas-borda);
+}
+
+.pergunta summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pergunta summary::-webkit-details-marker {
+  display: none;
+}
+
+.pergunta summary::after {
+  content: '+';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--coral);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.pergunta[open] summary::after {
+  content: '−';
+}
+
+.pergunta p {
+  max-width: 40rem;
+  padding-bottom: 1.3rem;
+  color: var(--roxo-suave);
+}
+
+/* ---------- Chamada final com formulário ---------- */
+.chamada {
+  display: grid;
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.chamada__texto {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.chamada__texto .titulo {
+  color: var(--nevoa);
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  padding-block: 2rem 2.5rem;
+  background: var(--roxo);
+  color: var(--lilas-claro);
+}
+
+.rodape__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(201 190 224 / 0.3);
+  font-size: 0.875rem;
+}
+
+.logo--rodape {
+  color: var(--nevoa);
+  font-size: 1.5rem;
+}
+
+/* ---------- Telas largas ---------- */
+@media (min-width: 768px) {
+  .passos,
+  .cartoes,
+  .zonas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .etapas-camadas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .etapa--montada {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .especificacoes dl > div {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .topo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .personalizacao {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .mapa {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .zonas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .camadas__abertura {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+
+  .ficha {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .perguntas {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+
+  .chamada {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .passo {
+    padding: 1.4rem;
+  }
+
+  .cabecalho {
+    padding-block: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uso {
+    transition: none;
+  }
+}

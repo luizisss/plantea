@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-19 — Luiz delega de novo a execução, com o design em espera
+Documento afetado: PLAN.md
+Motivo: por voz, o Luiz disse: "continue trabalhando no projeto, siga para as demais áreas. Dê preferência a executar sem me consultar, apenas me retorne quando for para continuar o projeto em um novo chat. Quanto ao design, você pode trabalhar em cima dele, porém, quando for para revisar, você pausa e segue nas demais funções".
+Impacto: vale a mesma regra da entrada "Luiz delega as aprovações durante a noite". O orquestrador aprova as tarefas pelos critérios de "pronto" e segue a ordem do plano. `ajustes/aprovacao-design-pagina` fica aberta para o Luiz, e as tarefas seguintes avançam sobre a página montada. Continuam dependendo do Luiz: ativar o GitHub Pages e qualquer push forçado. O orquestrador só volta ao Luiz quando o trabalho chegar a um ponto de continuar num chat novo.
+
 ## 2026-12-19 — Reconciliação na retomada: COPY.md escrito fora da ordem
 Documento afetado: PLAN.md
 Motivo: na verificação da Etapa 0, `agent_context/projeto/COPY.md` (299 linhas, marcado "escrito e revisado, aguardando aprovação") existia sem commit, enquanto `conteudo/copy-paginas` e `conteudo/revisao-copy` seguem `pendente` no PLAN e `modelo-3d/gerar-renders`, anterior na ordem, também. `ajustes/manter-3d-sempre` estava marcada concluída sem commit; build, 83/83 de unidade e 21/21 do protótipo reconferidos e confirmados.
