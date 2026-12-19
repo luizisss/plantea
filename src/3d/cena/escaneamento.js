@@ -42,6 +42,8 @@ const LARGURA_DO_HALO_M = 0.05
 const OPACIDADE_DO_HALO = 0.45
 /** Cor acima de 1 no núcleo da linha: com a mistura aditiva, o centro estoura para branco. */
 const INTENSIDADE_DO_NUCLEO = 2.2
+/** Modo leve: fração dos pontos que continua desenhada (a nuvem é amostrada ao acaso, então qualquer prefixo a representa). */
+const FRACAO_DE_PONTOS_NO_MODO_LEVE = 0.35
 
 /**
  * Aparência do escaneamento.
@@ -207,7 +209,7 @@ function criarLinhaDeLuz(caixa, cor) {
   const linha = new Group()
   linha.add(deitada(LARGURA_DO_HALO_M, halo, 0.001), deitada(LARGURA_DA_FAIXA_M, nucleo, 0.0015), lamina)
   linha.renderOrder = 2
-  return { linha, materiais: [nucleo, halo], opacidades: [1, OPACIDADE_DO_HALO] }
+  return { linha, nucleo, halo, materiais: [nucleo, halo], opacidades: [1, OPACIDADE_DO_HALO] }
 }
 
 /**
@@ -236,7 +238,7 @@ export function criarEscaneamento({ grupo, camadas }, aparencia) {
     return nuvem
   })
 
-  const { linha, materiais: materiaisDaLinha, opacidades } = criarLinhaDeLuz(caixa, aparencia.linha)
+  const { linha, nucleo, halo, materiais: materiaisDaLinha, opacidades } = criarLinhaDeLuz(caixa, aparencia.linha)
   grupo.add(linha)
 
   let etapaAtual = null
@@ -290,9 +292,27 @@ export function criarEscaneamento({ grupo, camadas }, aparencia) {
     }
   }
 
+  /** Modo leve: desenha só uma parte dos pontos de cada camada. */
+  function reduzirPontos() {
+    for (const nuvem of nuvens) {
+      nuvem.geometry.setDrawRange(0, Math.ceil(nuvem.geometry.getAttribute('position').count * FRACAO_DE_PONTOS_NO_MODO_LEVE))
+    }
+  }
+
+  /** Modo leve: pontos e linha em mistura normal, sem o halo (a mistura aditiva custa pixels somados na GPU). */
+  function removerBrilhoAditivo() {
+    materialDosPontos.blending = NormalBlending
+    materialDosPontos.uniforms.uOpacidade.value = 1
+    nucleo.blending = NormalBlending
+    halo.visible = false
+    for (const material of [materialDosPontos, nucleo]) material.needsUpdate = true
+  }
+
   return {
     aplicar,
     prepararSombreadores,
+    reduzirPontos,
+    removerBrilhoAditivo,
     /** Os pontos estão na tela e se mexem sozinhos (a cena muda mesmo sem rolagem). */
     animado: () => etapaAtual !== ETAPA.soMaterial,
   }

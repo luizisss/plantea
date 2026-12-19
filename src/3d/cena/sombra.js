@@ -37,6 +37,7 @@ export function criarSombraDeContato(camadas, aparencia) {
   })
   const sombra = new Mesh(new PlaneGeometry(1, 1), material)
   sombra.renderOrder = -1
+  let ligada = true
   const caixa = new Box3()
   const centro = new Vector3()
   const tamanho = new Vector3()
@@ -46,7 +47,7 @@ export function criarSombraDeContato(camadas, aparencia) {
    * @param {number} elevacao −1 … 1: quanto a palmilha subiu na flutuação (mais alta, sombra mais fraca e larga)
    */
   function atualizar(peso, elevacao) {
-    sombra.visible = peso > 0.01
+    sombra.visible = ligada && peso > 0.01
     if (!sombra.visible) return
     caixa.makeEmpty()
     for (const camada of Object.values(camadas)) caixa.expandByObject(camada)
@@ -58,5 +59,11 @@ export function criarSombraDeContato(camadas, aparencia) {
     material.opacity = aparencia.opacidade * peso * (1 - 0.25 * elevacao)
   }
 
-  return { objeto: sombra, atualizar }
+  /** Modo leve: a sombra some e não volta na visita. */
+  function desligar() {
+    ligada = false
+    sombra.visible = false
+  }
+
+  return { objeto: sombra, atualizar, desligar }
 }
