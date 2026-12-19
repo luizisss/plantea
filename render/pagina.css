@@ -1,0 +1,72 @@
+@import '../src/estilos/tokens.css';
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+
+canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+/* Imagem de compartilhamento 1200×630: texto à esquerda, a palmilha (canvas) por cima, à direita. */
+body.compartilhamento-ativo {
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  background: var(--nevoa);
+}
+
+body.compartilhamento-ativo canvas {
+  width: 1200px;
+  height: 630px;
+}
+
+.compartilhamento[hidden] {
+  display: none;
+}
+
+.compartilhamento {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 72px;
+  color: var(--roxo);
+}
+
+.compartilhamento__texto {
+  width: 560px;
+}
+
+.compartilhamento__marca {
+  width: 56px;
+  height: 60px;
+}
+
+.compartilhamento__nome {
+  margin: 8px 0 28px;
+  font: 400 40px/1 var(--fonte-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.compartilhamento__frase {
+  margin: 0 0 20px;
+  font: 400 76px/1.02 var(--fonte-display);
+  text-transform: uppercase;
+}
+
+.compartilhamento__frase em {
+  font: italic 400 76px/1.02 var(--fonte-acento);
+  color: var(--coral);
+  text-transform: none;
+}
+
+.compartilhamento__apoio {
+  margin: 0;
+  font: 400 24px/1.4 var(--fonte-texto);
+  color: var(--roxo-suave);
+}

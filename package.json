@@ -16,6 +16,7 @@
     "modelo:previas": "node scripts/blender.mjs modelo/render_previas.py public/modelos/palmilha.glb shots",
     "test:prototipo": "node --test --test-concurrency=1 testes/e2e/prototipo.test.mjs testes/e2e/experiencia-design.test.mjs",
     "capturas:prototipo": "node testes/e2e/capturas-prototipo.mjs",
+    "renders": "node scripts/renders.mjs",
     "quadros:prototipo": "node testes/e2e/quadros-por-secao.mjs"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
     "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
     "vite": "^8.4.4"
   }
 }
