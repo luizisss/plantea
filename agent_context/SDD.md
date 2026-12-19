@@ -214,6 +214,7 @@ Marcadores substituídos no HTML pelo build: `%BASE%`, `%SITE_URL%`, `%PORTFOLIO
 - Antes do botão de envio, o aviso: produto fictício, nenhum dado é enviado nem guardado.
 - Envio válido: navegação para `%BASE%obrigado/`, sem parâmetros. Nenhum `name` nos campos, nenhum `fetch`/`XMLHttpRequest`/`sendBeacon`, nada em armazenamento do navegador.
 - Validação pura exportada para teste: `validarPedido({nome, email, tamanho, uso}) → { valido: boolean, erros: { [campo]: string } }`.
+- *(2026-12-19, tarefa formulario-demonstracao)* Mensagens finais: as da seção 11 do `COPY.md` (aprovadas), não as desta tabela. Uso: os rádios ficam sem `name` (nada vai na URL sem JS); com JS, `src/js/formulario.js` garante a escolha única e a obrigatoriedade; **sem JS o uso é opcional e não exclusivo** (nome, e-mail e tamanho seguem obrigatórios pelo HTML). Cada rádio é uma parada do Tab, sem navegação por setas.
 
 ### Modelo GLB (`public/modelos/palmilha.glb`) e módulo do modelo (`src/3d/modelo/`) *(revisado em 2026-12-16)*
 
