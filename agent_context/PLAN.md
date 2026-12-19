@@ -111,7 +111,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run renders` termina sem erro e gera todos os arquivos da lista (o script falha se faltar algum); cada WebP de 1200 px tem até 150 KB; os renders de detalhe e a vista explodida são mostrados ao Luiz na tarefa conteudo/aprovacao-copy.
 - Dependências: modelo-3d/variacoes-uso-palmilha, ajustes/revisao-design-lp
 - Execução: sequencial (instala Playwright e sharp: lockfile)
-- Status: pendente
+- Status: concluída (2026-12-19; `npm run renders` com saída 0, 13 renders × 480/800/1200 em WebP + `og.jpg` 1200×630; maior WebP de 1200 px com 46 KB; build e 95/95 testes de unidade verificados pelo orquestrador; renders conferidos visualmente. Limitações aceitas: zonas do mapa de apoio realçadas por faixas no comprimento em `render/zonas.js` (sem separar lado medial e lateral) até existir o sombreador real; diferença entre os três usos é sutil, como a deformação do modelo; a og não traz o aviso de portfólio)
 
 #### visualizador-3d — Cena, gesto, vista explodida e recuo para o modo sem 3D
 - Origem: planejada
