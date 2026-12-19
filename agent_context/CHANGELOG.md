@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-19 — Correção de desempenho descoberta pelo medidor de quadros
+Documento afetado: PLAN.md
+Motivo: o `npm run medir:quadros`, recém-criado, reprovou a vista explodida em 2 de 3 execuções normais (mediana 59,9 fps, p95 33 ms contra o limite de 20 ms), sem o modo leve entrar; o topo passa sempre.
+Impacto: nova tarefa `ajustes/desempenho-vista-explodida`, executada antes da fase de qualidade. O medidor é integrado como está, porque cumpre o próprio critério (roda, imprime os dois trechos e reprova com `?lento`). Decisão sobre o modo leve: conta como aprovação, com aviso no terminal e no JSON.
+
 ## 2026-12-19 — visualizador-3d: gesto sem zoom e roteiro da página
 Documento afetado: SDD.md (D-06, D-05)
 Motivo: ao ligar a experiência 3D na página real, a palmilha acompanha a rolagem pela página inteira; não existe um visualizador parado onde botões de zoom façam sentido. O orquestrador aceitou a decisão do implementador, sob a delegação do Luiz registrada abaixo.

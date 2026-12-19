@@ -8,6 +8,8 @@ import { iniciarExperiencia3d } from './experiencia-3d.js'
 import { partesDaCena, prepararPaginaDaHistoria } from './pagina-da-historia.js'
 import { motivoParaComecarLeve } from './suporte-3d.js'
 
+/** Atraso por volta do laço com `?lento`: leva a cena bem abaixo de 58 fps em qualquer máquina. */
+const ATRASO_DO_LENTO_MS = 40
 const URL_DO_MODELO = `${import.meta.env.BASE_URL}modelos/palmilha.glb`
 
 /**
@@ -51,6 +53,8 @@ export async function iniciarPaginaPrincipal3d({ personalizacao }) {
     comecarLeve: motivoParaComecarLeve() !== null,
     // Só em teste: ?quadros-minimos força (ou evita) os degraus do modo leve em qualquer máquina.
     ...(emTeste && parametros.has('quadros-minimos') ? { quadrosMinimos: Number(parametros.get('quadros-minimos')) } : {}),
+    // Só em teste: ?lento trava cada volta do laço, para provar que o medidor de quadros reprova (D-14).
+    ...(emTeste && parametros.has('lento') ? { atrasoArtificialMs: ATRASO_DO_LENTO_MS } : {}),
     // ?nitido: capturas na densidade cheia mesmo numa GPU fraca (para avaliar luz e material).
     ...(parametros.has('nitido') ? { densidadeMinima: window.devicePixelRatio } : {}),
   })

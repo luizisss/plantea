@@ -20,6 +20,7 @@
     "capturas:prototipo": "node testes/e2e/capturas-prototipo.mjs",
     "capturas:pagina": "node testes/e2e/capturas-pagina.mjs",
     "renders": "node scripts/renders.mjs",
+    "medir:quadros": "node scripts/medir-quadros.mjs",
     "quadros:prototipo": "node testes/e2e/quadros-por-secao.mjs"
   },
   "dependencies": {

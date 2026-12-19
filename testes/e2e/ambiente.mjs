@@ -2,7 +2,7 @@
 // Usa playwright-core com o Chrome instalado na máquina: nenhum navegador é baixado.
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
-import { createServer } from 'vite'
+import { build, createServer, preview } from 'vite'
 
 /** Porta própria: a 5173 fica livre para o `npm run dev` de quem está trabalhando. */
 export const PORTA_DO_PROTOTIPO = 5174
@@ -21,6 +21,22 @@ export function enderecoDoPrototipo(servidor, amostra = AMOSTRAS.prototipo, para
   return `${servidor.resolvedUrls.local[0]}amostras/${amostra}.html?teste${parametros}`
 }
 
+const PORTA_DO_BUILD = 4179
+
+/**
+ * Constrói a página e a serve como o GitHub Pages serve (`vite preview`, em /plantea/).
+ * @returns {Promise<{ endereco: (parametros?: string) => string, fechar: () => Promise<void> }>} `endereco` já leva `?teste`
+ */
+export async function subirBuildServido() {
+  const raiz = fileURLToPath(RAIZ_DO_PROJETO)
+  await build({ root: raiz, logLevel: 'error' })
+  const servidor = await preview({ root: raiz, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
+  return {
+    endereco: (parametros = '') => `${servidor.resolvedUrls.local[0]}?teste${parametros}`,
+    fechar: () => new Promise((resolver) => servidor.httpServer.close(resolver)),
+  }
+}
+
 export async function subirServidor() {
   const servidor = await createServer({
     root: fileURLToPath(RAIZ_DO_PROJETO),
@@ -34,13 +50,13 @@ export async function subirServidor() {
 /**
  * Chrome do sistema. Com GPU (ANGLE sobre Direct3D no Windows) para luz e materiais de verdade;
  * `CHROME_PATH` troca o executável.
- * @param {{ semWebGL?: boolean }} opcoes
+ * @param {{ semWebGL?: boolean, comJanela?: boolean }} opcoes `comJanela`: Chrome visível, sem o modo headless
  */
-export function abrirChrome({ semWebGL = false } = {}) {
+export function abrirChrome({ semWebGL = false, comJanela = false } = {}) {
   const argumentos = semWebGL ? ['--disable-webgl', '--disable-3d-apis'] : ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11']
   return chromium.launch({
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
-    headless: true,
+    headless: !comJanela,
     args: argumentos,
   })
 }

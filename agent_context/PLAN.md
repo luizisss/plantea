@@ -133,7 +133,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run medir:quadros` roda contra o build servido em `/plantea/` e imprime os dois trechos com mediana e p95; com `?lento` (atraso artificial no laço, só para teste) o comando sai com código diferente de zero.
 - Dependências: modelo-3d/visualizador-3d
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-19; `npm run medir:quadros` roda contra o build em `/plantea/` e imprime mediana e p95 dos dois trechos; com `-- --lento` sai com código 1 (20 fps); 118/118 testes de unidade; conferido pelo orquestrador em 3 execuções normais: topo sempre aprovado, vista explodida reprovada em 2 de 3 (p95 33 ms), problema real da página, que virou a tarefa ajustes/desempenho-vista-explodida. Modo leve aprova com aviso)
 
 ### Fase: conteudo
 
@@ -390,6 +390,17 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Dependências: ajustes/design-sobre-experiencia-3d
 - Execução: sequencial
 - Status: concluída (2026-12-17; estrutura de seções aprovada pelo Luiz: "Aprovado, pode seguir com essa estrutura". PRD features 3, 5, 6, 9 e a nova 16 (personalização), SDD D-05, contrato do GLB e critérios F5, F9, F16 atualizados; tarefas seguintes replanejadas)
+
+#### desempenho-vista-explodida — Quadros perdidos na vista explodida em celular lento
+- Origem: correção (descoberta pelo `npm run medir:quadros` em 2026-12-19)
+- Descrição: no celular simulado (390×844, densidade 3, CPU 4× mais lenta, Intel Iris Xe), a rolagem pela seção das camadas mantém mediana de 59,9 fps, mas o p95 dos intervalos fica em 33 ms em 2 de 3 execuções (cerca de 6% de quadros perdidos), sem o modo leve entrar. O topo passa sempre (p95 ≈ 17 ms). Achar a causa (perfil de desempenho do Chrome durante a rolagem: trabalho de JS por quadro, troca de material ou de visibilidade das camadas, recálculo de layout dos rótulos, `ScrollTrigger`/Lenis) e corrigir sem tirar o que foi aprovado na experiência.
+- Rastreável a: SDD D-14, Critério 60 fps
+- Classificação: { complexidade: moderada, risco: medio }
+- Classificação da mudança: comportamental
+- Critério de "pronto": `npm run medir:quadros` aprovado em 3 execuções seguidas, sem degrau do modo leve aplicado; `npm run test:visualizador` e `npm run test:unidade` passam.
+- Dependências: modelo-3d/medidor-quadros
+- Execução: sequencial (mesmos módulos da cena)
+- Status: pendente
 
 Aberta: outras correções e pedidos do Luiz descobertos durante a construção entram aqui. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
 

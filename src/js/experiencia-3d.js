@@ -60,6 +60,12 @@ export const APARENCIA_NEUTRA = Object.freeze({
   zonas: Object.freeze({ arco: '#ff6a3d', calcanhar: '#ff6a3d', antepe: '#ff6a3d' }),
 })
 
+/** Trava a thread principal por `ms`: simula um quadro caro (só o parâmetro `?lento` chega aqui). */
+function esperarOcupado(ms) {
+  const fim = performance.now() + ms
+  while (performance.now() < fim);
+}
+
 function poseDeEntrada(alvo) {
   return { ...alvo, tamanho: alvo.tamanho * ENTRADA.escala, rotY: alvo.rotY + ENTRADA.giroRad }
 }
@@ -91,6 +97,8 @@ function perseguirPose(atual, alvo, dt) {
  * @param {boolean} [partes.comecarLeve] aplica todos os degraus do modo leve antes do primeiro quadro (D-08, item 3)
  * @param {(degrau: string) => void} [partes.aoDegrauLeve] chamada a cada degrau aplicado, na ordem de
  *   `DEGRAUS_LEVES`; a página aplica a parte dela (classe `3d-leve`, efeitos de texto)
+ * @param {number} [partes.atrasoArtificialMs] só para testar o medidor de quadros: segura cada volta do laço por
+ *   este tempo; em produção fica 0 e nada é feito
  * @param {import('../3d/cena/roteiro.js').Roteiros} [partes.roteiro] poses por seção (padrão: as das amostras)
  * @param {HTMLElement|null} [partes.superficieDoGesto] elemento onde o arrasto gira a palmilha (no topo); o
  *   elemento deve ter `touch-action: pan-y` para a rolagem vertical continuar do navegador
@@ -109,6 +117,7 @@ export async function iniciarExperiencia3d({
   aoQuadrosBaixos = () => {},
   quadrosMinimos = QUADROS_POR_SEGUNDO_MINIMOS,
   comecarLeve = false,
+  atrasoArtificialMs = 0,
   aoDegrauLeve = () => {},
   roteiro = ROTEIRO_DAS_AMOSTRAS,
   superficieDoGesto = null,
@@ -276,6 +285,7 @@ export async function iniciarExperiencia3d({
   }
 
   function quadro(tempo, dtMs) {
+    if (atrasoArtificialMs > 0) esperarOcupado(atrasoArtificialMs)
     const dt = dtMs / 1000
     estado.quadrosDoLaco += 1
     estado.posicao = historia.posicao()
