@@ -122,7 +122,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run build && npm run preview`, e `npx playwright test testes/e2e/visualizador.spec.js` passa, verificando pela perspectiva do visitante: o pedaço do 3D só é requisitado depois do `load`; `html.com-3d` após o primeiro quadro; em 390 px com toque emulado, arrasto vertical sobre o canvas rola a página e arrasto horizontal gira sem rolar; abertura crescente em três posições ao rolar para baixo e decrescente ao voltar; com WebGL desligado, `html.sem-3d` e a sequência de renders visível; com `reducedMotion: 'reduce'`, vista aberta com rótulos sem rolar; console sem erro.
 - Dependências: modelo-3d/variacoes-uso-palmilha, paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-19; build, `npm run test:visualizador` 12/12, página 11/11, unidade 108/108 e protótipo 21/21 rodados pelo orquestrador sobre a versão final; 59,7 a 60 fps por seção em 1440 e 390 com Intel Iris Xe (`shots/quadros-pagina-medicao.json`); pedaço 3D de 787 kB (217 kB gzip) carregado depois do `load`. Decisões no SDD (D-05, D-06) e no CHANGELOG: sem botões de zoom. Pontos para a revisão do design no CHANGELOG: enquadramento no celular entre seções longas, rótulos sobrepostos no close da cobertura, CLS não medido)
 
 #### medidor-quadros — Comando de medição dos 60 fps
 - Origem: planejada

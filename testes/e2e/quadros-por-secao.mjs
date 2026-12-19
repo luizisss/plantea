@@ -1,16 +1,35 @@
 // Quadros por segundo em cada seção da experiência 3D, nesta máquina (diagnóstico, não é o critério de D-14).
-// Uso: npm run quadros:prototipo -- [prototipo|design] [rotulo]
+// Uso: npm run quadros:prototipo -- [prototipo|design|pagina] [rotulo]
+//   pagina: a página principal real, construída e servida em /plantea/ (vite preview).
 //   rotulo: nome livre gravado no JSON (ex.: antes, depois). CHROME_PATH troca o Chrome.
 // Em cada seção: parada no meio (cena viva: flutuação e cursor) e varredura contínua da rolagem pela seção.
 // Saída: resumo no terminal e shots/quadros-<amostra>-<rotulo>.json (pasta fora do git).
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { build, preview } from 'vite'
 import { abrirChrome, AMOSTRAS, enderecoDoPrototipo, esperarCena, rolarParaPosicao, subirServidor } from './ambiente.mjs'
 
 const PASTA = new URL('../../shots/', import.meta.url)
 
+const PAGINA = 'pagina'
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
+const PORTA_DO_BUILD = 4179
+
 /** Faixa varrida em cada seção, em fração do progresso dela. */
-const SECOES = [
+const SECOES_DA_PAGINA = [
+  ['topo', 0.3, 0.7],
+  ['escaneamento', 0.15, 0.85],
+  ['personalizacao', 0.2, 0.8],
+  ['camadas', 0.1, 0.9],
+  ['mapa-de-apoio', 0.2, 0.8],
+  ['para-quem', 0.2, 0.8],
+  ['especificacoes', 0.2, 0.8],
+  ['perguntas', 0.2, 0.8],
+  ['chamada', 0.2, 0.8],
+  ['rodape', 0, 1],
+]
+
+const SECOES_DAS_AMOSTRAS = [
   ['topo', 0.3, 0.7],
   ['escaneamento', 0.15, 0.85],
   ['camadas', 0.1, 0.9],
@@ -79,18 +98,34 @@ function resumir({ duracaoMs, intervalos, quadrosDaCena, densidade }) {
   }
 }
 
-const amostra = AMOSTRAS[process.argv[2] ?? 'prototipo']
-if (!amostra) throw new Error(`Amostra desconhecida: ${process.argv[2]} (use ${Object.keys(AMOSTRAS).join(' ou ')})`)
+const alvoPedido = process.argv[2] ?? 'prototipo'
+const amostra = alvoPedido === PAGINA ? PAGINA : AMOSTRAS[alvoPedido]
+if (!amostra) throw new Error(`Alvo desconhecido: ${alvoPedido} (use ${[...Object.keys(AMOSTRAS), PAGINA].join(' ou ')})`)
+const SECOES = amostra === PAGINA ? SECOES_DA_PAGINA : SECOES_DAS_AMOSTRAS
 const rotulo = process.argv[3] ?? 'medicao'
 
-const servidor = await subirServidor()
+/** Sobe o alvo medido: as amostras no servidor de desenvolvimento, a página no build servido em /plantea/. */
+async function subirAlvo() {
+  if (amostra !== PAGINA) {
+    const servidorDeAmostra = await subirServidor()
+    return { endereco: () => enderecoDoPrototipo(servidorDeAmostra, amostra), fechar: () => servidorDeAmostra.close() }
+  }
+  await build({ root: RAIZ, logLevel: 'error' })
+  const servidorDoBuild = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
+  return {
+    endereco: () => `${servidorDoBuild.resolvedUrls.local[0]}?teste`,
+    fechar: () => new Promise((resolver) => servidorDoBuild.httpServer.close(resolver)),
+  }
+}
+
+const alvo = await subirAlvo()
 const navegador = await abrirChrome()
 const resultado = { amostra, rotulo, data: new Date().toISOString(), gpu: null, telas: {} }
 try {
   for (const { nome, ...tela } of TELAS) {
     const contexto = await navegador.newContext(tela)
     const pagina = await contexto.newPage()
-    await pagina.goto(enderecoDoPrototipo(servidor, amostra))
+    await pagina.goto(alvo.endereco())
     const { motivo } = await esperarCena(pagina)
     if (motivo) throw new Error(`O 3D não rodou (${motivo})`)
     resultado.gpu ??= await pagina.evaluate(() => {
@@ -125,5 +160,5 @@ try {
   console.log(`GPU: ${resultado.gpu}\n${arquivo}`)
 } finally {
   await navegador.close()
-  await servidor.close()
+  await alvo.fechar()
 }

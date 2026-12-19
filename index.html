@@ -36,7 +36,7 @@
               <p class="nota">Produto fictício, criado para um projeto de portfólio.</p>
             </div>
           </div>
-          <div class="topo__palco">
+          <div class="topo__palco" data-gesto-de-giro>
             <img
               class="render"
               src="%BASE%renders/topo-800.webp"
@@ -52,7 +52,7 @@
         <p class="aviso-sem-3d">A visualização 3D não está disponível neste navegador. Todo o conteúdo continua abaixo.</p>
       </section>
 
-      <section id="como-funciona" class="secao secao--roxa" data-cena="escaneamento" aria-labelledby="como-funciona-titulo">
+      <section id="como-funciona" class="secao secao--roxa" data-cena="escaneamento" data-etapas aria-labelledby="como-funciona-titulo">
         <div class="miolo">
           <div class="abertura abertura--centro">
             <h2 class="titulo titulo--secao" id="como-funciona-titulo">Como funciona</h2>
@@ -68,7 +68,7 @@
               <h3 class="titulo titulo--cartao">A gente <em class="acento">modela</em> e imprime</h3>
               <p>Os pontos viram o desenho da sua sola: arco, calcanhar e largura. A base sai da impressora 3D com esse relevo.</p>
             </article>
-            <article class="passo" data-etapa="imprime">
+            <article class="passo" data-etapa="chega">
               <span class="passo__numero">03</span>
               <h3 class="titulo titulo--cartao"><em class="acento">Chega</em> pelo correio</h3>
               <p>A palmilha é enviada para a sua casa, em qualquer lugar do Brasil.</p>
@@ -136,7 +136,7 @@
         </div>
       </section>
 
-      <section id="camadas" class="secao secao--roxa" data-cena="camadas" aria-labelledby="camadas-titulo">
+      <section id="camadas" class="secao secao--roxa" data-cena="camadas" data-etapas aria-labelledby="camadas-titulo">
         <div class="miolo">
           <div class="camadas__abertura" data-etapa="abertura">
             <div class="abertura">
@@ -217,7 +217,7 @@
         </div>
       </section>
 
-      <section id="apoio" class="secao" data-cena="mapa-de-apoio" aria-labelledby="apoio-titulo">
+      <section id="apoio" class="secao" data-cena="mapa-de-apoio" data-etapas aria-labelledby="apoio-titulo">
         <div class="miolo">
           <div class="abertura abertura--centro">
             <p class="rotulo">Mapa de apoio</p>
@@ -238,15 +238,15 @@
               />
             </figure>
             <ul class="zonas">
-              <li class="zona zona--arco">
+              <li class="zona zona--arco" data-etapa="arco">
                 <h3 class="zona__nome">Arco</h3>
                 <p>Acompanha a curva do lado de dentro do pé, no meio da sola.</p>
               </li>
-              <li class="zona zona--calcanhar">
+              <li class="zona zona--calcanhar" data-etapa="calcanhar">
                 <h3 class="zona__nome">Calcanhar</h3>
                 <p>A concha levanta a borda e envolve o calcanhar.</p>
               </li>
-              <li class="zona zona--antepe">
+              <li class="zona zona--antepe" data-etapa="antepe">
                 <h3 class="zona__nome">Antepé</h3>
                 <p>Na frente, a palmilha fica mais fina, com 3&nbsp;mm, e segue a largura do seu pé.</p>
               </li>

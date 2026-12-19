@@ -6,7 +6,7 @@ import { pontoNaCamadaAberta } from './explosao.js'
  *
  * As frações de cada seção dependem da altura dela no CSS (progresso medido do topo da seção no meio
  * da tela até o fim dela no meio da tela). Numa seção de altura h telas, a parte presa (sticky) vai
- * de 0,5/h a (h − 0,5)/h. Alturas usadas aqui: escaneamento 2,5 telas; camadas 4,5 telas.
+ * de 0,5/h a (h − 0,5)/h. Alturas usadas aqui: escaneamento 2,5 telas; camadas 4,5 telas; mapa de apoio 3 telas.
  */
 
 export const FORMATOS = Object.freeze({ largo: 'largo', estreito: 'estreito' })
@@ -23,7 +23,7 @@ const VOLTA = Math.PI * 2
 
 /** Etapas de texto dentro das seções presas, em fração do progresso da seção. */
 export const ETAPAS = Object.freeze({
-  escaneamento: Object.freeze({ escaneie: [0, 0.32], modela: [0.32, 0.52], imprime: [0.52, 1.01] }),
+  escaneamento: Object.freeze({ escaneie: [0, 0.32], modela: [0.32, 0.52], chega: [0.52, 1.01] }),
   camadas: Object.freeze({
     abertura: [0, 0.28],
     cobertura: [0.28, 0.4],
@@ -32,6 +32,8 @@ export const ETAPAS = Object.freeze({
     base: [0.645, 0.77],
     remonta: [0.77, 1.01],
   }),
+  /** Seção de 3 telas: a parte presa vai de 0,17 a 0,83 e cada zona ocupa um terço dela. */
+  'mapa-de-apoio': Object.freeze({ arco: [0, 0.39], calcanhar: [0.39, 0.61], antepe: [0.61, 1.01] }),
 })
 
 /** Pontos de interesse da superfície de cada camada (m, espaço da palmilha; calcanhar em −x). */
@@ -66,6 +68,7 @@ function posesDoFormato(formato) {
     cursor: 1,
     flutuar: 1,
     sombra: 1,
+    gesto: 1,
   }
   const escaneamento = {
     x: largo ? 0.4 : 0,
@@ -108,10 +111,45 @@ function posesDoFormato(formato) {
     flutuar: 0.6,
     sombra: 0.5,
   }
+  // Personalização: de lado, calcanhar à esquerda, como nos renders dos usos; a escolha do visitante deforma.
+  const deLado = {
+    x: largo ? 0.4 : 0,
+    y: largo ? 0.02 : 0.58,
+    tamanho: largo ? 0.46 : 0.8,
+    rotX: 0.4,
+    cursor: 0.3,
+    flutuar: 0.3,
+    sombra: 0.6,
+    personalizada: 1,
+  }
+  // Mapa de apoio: vista de cima, calcanhar à esquerda; a zona ativa acende.
+  const deCima = {
+    x: largo ? -0.3 : 0,
+    y: largo ? -0.22 : -0.25,
+    tamanho: largo ? 0.46 : 0.9,
+    rotX: Math.PI / 2,
+    rotZ: -0.05,
+    cursor: 0.2,
+    flutuar: 0.25,
+    zonas: 1,
+  }
+  const pequena = {
+    x: largo ? -0.48 : 0,
+    y: largo ? -0.53 : 0.5,
+    tamanho: largo ? 0.2 : 0.5,
+    rotX: 0.85,
+    rotZ: 0.45,
+    flutuar: 0.6,
+    sombra: 0.5,
+  }
   return {
     topo,
     escaneamento,
     visaoGeral,
+    deLado,
+    deCima,
+    pequena,
+    foraDeCena: { ...pequena, presenca: 0, flutuar: 0, sombra: 0, cursor: 0 },
     closeCobertura: close('cobertura', { tamanho: 1.9, rotX: 0.85, rotY: -0.35, rotZ: 0.1 }),
     // Rasante: a luz principal passa quase deitada sobre a espuma, para os poros fazerem sombra.
     closeAmortecimento: close('amortecimento', { tamanho: 1.8, rotX: 0.42, rotY: -0.15, rotZ: 0.06, rasante: 1 }),
@@ -168,6 +206,10 @@ export function criarRoteiro(formato) {
       [0.32, { ...p.escaneamento, material: 0, rotY: -0.06 }],
       [0.74, { ...p.escaneamento, material: 1, rotY: 0.12 }],
     ],
+    personalizacao: [
+      [0.1, p.deLado],
+      [0.9, { ...p.deLado, rotY: 0.08 }],
+    ],
     camadas: [
       [0.111, p.visaoGeral],
       [0.222, aberta],
@@ -182,7 +224,20 @@ export function criarRoteiro(formato) {
       [0.804, { ...aberta, rotY: -0.3 }],
       [0.889, { ...p.visaoGeral, rotY: -0.2 }],
     ],
+    'mapa-de-apoio': [
+      [0.15, p.deCima],
+      [0.85, { ...p.deCima, rotZ: 0.05 }],
+    ],
     'para-quem': giroDoLado(0.4),
+    especificacoes: [
+      [0.1, { ...p.pequena, rotY: 0.4 }],
+      [0.9, { ...p.pequena, rotY: 0.4 + Math.PI * 0.8 }],
+    ],
+    // Fora de cena até quase o fim da seção: a volta para a chamada começa aí.
+    perguntas: [
+      [0.1, p.foraDeCena],
+      [0.85, p.foraDeCena],
+    ],
     manifesto: [
       [0.1, { ...p.aoOutroLado, rotY: 0.4 + Math.PI }],
       [0.9, { ...p.aoOutroLado, rotY: 0.4 + VOLTA }],
@@ -211,9 +266,43 @@ export function criarPosesFixas(formato) {
     topo: { ...p.topo, ...parada },
     escaneamento: { ...p.escaneamento, ...parada, material: 1 },
     camadas: { ...p.visaoGeral, ...parada, abertura: 1, rotulos: 1 },
+    // Com movimento reduzido a personalização e o mapa de apoio ficam com os renders (a escolha troca a imagem).
+    personalizacao: { ...p.foraDeCena, ...parada },
+    'mapa-de-apoio': { ...p.foraDeCena, ...parada },
     'para-quem': { ...p.aoLado, ...parada, rotY: 0.4 },
+    especificacoes: { ...p.pequena, ...parada, rotY: 0.4 },
+    perguntas: { ...p.foraDeCena, ...parada },
     manifesto: { ...p.aoOutroLado, ...parada, rotY: 0.4 },
     chamada: { ...p.colmeia, ...parada },
     rodape: { ...p.rodape, ...parada, rotY: 0.3 },
   }
 }
+
+/**
+ * Roteiro de uma disposição da página: como montar as poses e as poses fixas do movimento reduzido.
+ * @typedef {object} Roteiros
+ * @property {(formato: 'largo'|'estreito') => import('./coreografia.js').Roteiro} criar
+ * @property {(formato: 'largo'|'estreito') => ReturnType<typeof criarPosesFixas>} posesFixas
+ */
+
+/** @type {Roteiros} As amostras: no celular, a palmilha do topo fica acima do texto. */
+export const ROTEIRO_DAS_AMOSTRAS = Object.freeze({ criar: criarRoteiro, posesFixas: criarPosesFixas })
+
+/** No celular, a página real mantém o texto do topo antes da imagem (como sem 3D), então a palmilha desce para onde a imagem fica. */
+const Y_DO_TOPO_NO_CELULAR_DA_PAGINA = -0.5
+
+function topoDaPagina(formato, topo) {
+  return formato === FORMATOS.estreito ? { ...topo, y: Y_DO_TOPO_NO_CELULAR_DA_PAGINA } : topo
+}
+
+/** @type {Roteiros} A página real: só o enquadramento do topo no celular muda em relação às amostras. */
+export const ROTEIRO_DA_PAGINA = Object.freeze({
+  criar(formato) {
+    const roteiro = criarRoteiro(formato)
+    return { ...roteiro, topo: roteiro.topo.map(([fracao, pose]) => [fracao, topoDaPagina(formato, pose)]) }
+  },
+  posesFixas(formato) {
+    const fixas = criarPosesFixas(formato)
+    return { ...fixas, topo: topoDaPagina(formato, fixas.topo) }
+  },
+})

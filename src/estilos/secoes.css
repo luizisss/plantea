@@ -1,5 +1,9 @@
 /* Estrutura da página: faixa de aviso, cabeçalho, seções e rodapé.
-   Direção E: seções claras (névoa e lilás) alternando com seções em roxo. */
+   Direção E: seções claras (névoa e lilás) alternando com seções em roxo.
+
+   Camadas da pilha (para o canvas 3D, fixo, ficar entre o fundo das seções e o texto): o fundo das seções
+   coloridas é um ::before com z-index −1, atrás do canvas (z-index 0); as seções e o main não criam contexto de
+   empilhamento, então o texto, que vem depois do canvas no documento, desenha por cima dele. */
 
 .aviso {
   position: sticky;
@@ -13,6 +17,7 @@
 }
 
 .cabecalho {
+  position: relative;
   max-width: calc(76rem + 2 * var(--margem));
   margin-inline: auto;
   display: flex;
@@ -32,19 +37,27 @@
   text-decoration: none;
 }
 
-/* O canvas do visualizador 3D: sem 3D (ainda ou neste navegador), fica fora da tela e do layout. */
+/* O canvas do visualizador 3D: fixo atrás da página inteira, invisível até o primeiro quadro (D-07) e
+   fora do layout sempre. Aparece com uma transição de opacidade por cima das imagens, sem mudar tamanho. */
 .palco {
-  display: none;
-}
-
-.com-3d .palco {
-  display: block;
   position: fixed;
   inset: 0;
   z-index: 0;
   width: 100%;
   height: 100%;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.8s ease;
   pointer-events: none;
+}
+
+.com-3d .palco {
+  visibility: visible;
+  opacity: 1;
+}
+
+.sem-3d .palco {
+  display: none;
 }
 
 .secao {
@@ -53,13 +66,26 @@
   scroll-margin-top: 2.5rem;
 }
 
-.secao--lilas {
+.secao--lilas::before,
+.secao--roxa::before,
+.rodape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.secao--lilas::before {
   background: var(--lilas);
 }
 
 .secao--roxa {
-  background: var(--roxo);
   color: var(--lilas-claro);
+}
+
+.secao--roxa::before,
+.rodape::before {
+  background: var(--roxo);
 }
 
 .miolo {
@@ -518,8 +544,8 @@
 
 /* ---------- Rodapé ---------- */
 .rodape {
+  position: relative;
   padding-block: 2rem 2.5rem;
-  background: var(--roxo);
   color: var(--lilas-claro);
 }
 
@@ -606,7 +632,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .uso {
+  .uso,
+  .palco {
     transition: none;
   }
 }

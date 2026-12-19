@@ -25,6 +25,18 @@ import { limitar01, suavizar } from './explosao.js'
  * @property {number} focoX   ponto da palmilha (m, espaço dela) colocado em (x, y) na tela
  * @property {number} focoY
  * @property {number} focoZ
+ * @property {number} gesto    0 … 1, quanto o giro por arrasto do visitante vale (só no topo)
+ * @property {number} presenca 0 … 1, escala da palmilha: 0 é fora de cena (e a cena deixa de ser desenhada)
+ * @property {number} personalizada 0 … 1, quanto a forma de uso escolhida deforma a palmilha (só na personalização)
+ * @property {number} zonas    0 … 1, quanto a zona ativa do mapa de apoio acende (só no mapa de apoio)
+ * @property {number} usoCorrida  0 … 1, peso do alvo de deformação `uso_corrida`
+ * @property {number} usoTrabalho 0 … 1, peso do alvo de deformação `uso_trabalho`
+ * @property {number} zonaArco      0 … 1, brilho da zona do arco
+ * @property {number} zonaCalcanhar 0 … 1, brilho da zona do calcanhar
+ * @property {number} zonaAntepe    0 … 1, brilho da zona do antepé
+ *
+ * Os cinco últimos campos nunca vêm do roteiro: a experiência os deriva da escolha do visitante
+ * (`escolhas.js`) e dos pesos `personalizada` e `zonas` da pose, para terem a mesma inércia dos demais.
  */
 
 /** @type {Readonly<Pose>} */
@@ -46,6 +58,15 @@ export const POSE_BASE = Object.freeze({
   focoX: 0,
   focoY: 0.008,
   focoZ: 0,
+  gesto: 0,
+  presenca: 1,
+  personalizada: 0,
+  zonas: 0,
+  usoCorrida: 0,
+  usoTrabalho: 0,
+  zonaArco: 0,
+  zonaCalcanhar: 0,
+  zonaAntepe: 0,
 })
 
 /** O zoom é percebido em proporção: interpolar o tamanho em escala logarítmica dá um avanço constante. */

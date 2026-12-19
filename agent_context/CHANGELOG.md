@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-19 — visualizador-3d: gesto sem zoom e roteiro da página
+Documento afetado: SDD.md (D-06, D-05)
+Motivo: ao ligar a experiência 3D na página real, a palmilha acompanha a rolagem pela página inteira; não existe um visualizador parado onde botões de zoom façam sentido. O orquestrador aceitou a decisão do implementador, sob a delegação do Luiz registrada abaixo.
+Impacto: D-06 fica com giro por arrasto só no topo, sem zoom e sem equivalente por teclado (decorativo). Os textos dos botões do visualizador no COPY.md aprovado ficam sem uso; o Luiz pode pedir a volta deles na revisão do design. D-05 ganha as poses de personalização, mapa de apoio, especificações e perguntas. Pontos para `ajustes/aprovacao-design-pagina`: no celular, nas passagens entre seções longas (fim de "para quem é", começo de especificações) a palmilha cruza o texto e a sombra de contato fica solta abaixo dela; no close da cobertura os rótulos se sobrepõem um pouco; CLS na entrada do 3D não medido.
+
 ## 2026-12-19 — Luiz delega de novo a execução, com o design em espera
 Documento afetado: PLAN.md
 Motivo: por voz, o Luiz disse: "continue trabalhando no projeto, siga para as demais áreas. Dê preferência a executar sem me consultar, apenas me retorne quando for para continuar o projeto em um novo chat. Quanto ao design, você pode trabalhar em cima dele, porém, quando for para revisar, você pausa e segue nas demais funções".

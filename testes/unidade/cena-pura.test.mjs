@@ -15,7 +15,8 @@ import { criarPosesFixas, criarRoteiro, ETAPAS, FORMATOS, formatoDaTela } from '
 import { criarDensidadeAdaptativa } from '../../src/3d/cena/densidade-adaptativa.js'
 import { criarMonitorDeQuadros, QUADROS_POR_SEGUNDO_MINIMOS } from '../../src/3d/cena/quadros-baixos.js'
 
-const ORDEM_DA_PAGINA = ['topo', 'escaneamento', 'camadas', 'para-quem', 'manifesto', 'chamada', 'rodape']
+/** Ordem das seções das amostras (a página real, com outras seções, é testada em roteiro-da-pagina.test.mjs). */
+const ORDEM_DAS_AMOSTRAS = ['topo', 'escaneamento', 'camadas', 'para-quem', 'manifesto', 'chamada', 'rodape']
 const pose = (campos) => ({ ...POSE_BASE, ...campos })
 
 test('interpolar poses: extremos devolvem as poses de origem e destino', () => {
@@ -105,14 +106,15 @@ test('inércia: salto longo é limitado e dt negativo não anda', () => {
 
 test('roteiro: todas as seções da página têm pose nos dois formatos, em ordem crescente', () => {
   for (const formato of Object.values(FORMATOS)) {
-    const quadros = montarQuadros(ORDEM_DA_PAGINA, criarRoteiro(formato))
+    const quadros = montarQuadros(ORDEM_DAS_AMOSTRAS, criarRoteiro(formato))
     for (let i = 1; i < quadros.length; i++) assert.ok(quadros[i].em > quadros[i - 1].em, `${formato} quadro ${i}`)
-    assert.deepEqual(Object.keys(criarPosesFixas(formato)).sort(), [...ORDEM_DA_PAGINA].sort())
+    const fixas = Object.keys(criarPosesFixas(formato))
+    for (const secao of ORDEM_DAS_AMOSTRAS) assert.ok(fixas.includes(secao), `${formato}: pose fixa de ${secao}`)
   }
 })
 
 test('roteiro: topo montado, escaneamento vira material, camadas abrem e remontam', () => {
-  const quadros = montarQuadros(ORDEM_DA_PAGINA, criarRoteiro(FORMATOS.largo))
+  const quadros = montarQuadros(ORDEM_DAS_AMOSTRAS, criarRoteiro(FORMATOS.largo))
   assert.equal(poseNaPosicao(quadros, 0.5).abertura, 0)
   assert.equal(poseNaPosicao(quadros, 1.26).material, 0)
   assert.equal(poseNaPosicao(quadros, 1.8).material, 1)
@@ -221,8 +223,8 @@ test('poses diferentes: tolerância absoluta, e o tamanho conta em proporção',
 })
 
 test('roteiro: close do logotipo entre a cobertura e a EVA, com etapa de texto própria', () => {
-  const quadros = montarQuadros(ORDEM_DA_PAGINA, criarRoteiro(FORMATOS.largo))
-  const camadas = ORDEM_DA_PAGINA.indexOf('camadas')
+  const quadros = montarQuadros(ORDEM_DAS_AMOSTRAS, criarRoteiro(FORMATOS.largo))
+  const camadas = ORDEM_DAS_AMOSTRAS.indexOf('camadas')
   const cobertura = poseNaPosicao(quadros, camadas + 0.335)
   const logotipo = poseNaPosicao(quadros, camadas + 0.455)
   const eva = poseNaPosicao(quadros, camadas + 0.578)
@@ -237,7 +239,7 @@ test('roteiro: close do logotipo entre a cobertura e a EVA, com etapa de texto p
 })
 
 test('roteiro: luz de estúdio (sem rasante) fora da vista explodida', () => {
-  const quadros = montarQuadros(ORDEM_DA_PAGINA, criarRoteiro(FORMATOS.estreito))
+  const quadros = montarQuadros(ORDEM_DAS_AMOSTRAS, criarRoteiro(FORMATOS.estreito))
   for (const posicao of [0.5, 1.5, 3.5, 4.5, 5.5, 6.5]) assert.equal(poseNaPosicao(quadros, posicao).rasante, 0, `posição ${posicao}`)
 })
 

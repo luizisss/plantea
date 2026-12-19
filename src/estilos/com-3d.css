@@ -1,0 +1,389 @@
+/* A página com a palmilha 3D (html.com-3d): o canvas fixo passa a ser o visual, e os renders que o substituíam
+   cedem lugar. Carregado junto com o pedaço do 3D, depois do `load` (D-07); sem 3D nada daqui vale.
+
+   Todo texto fica de um lado e a palmilha do outro (pose de cada seção em src/3d/cena/roteiro.js):
+   no computador o texto vai à esquerda ou à direita; no celular, a palmilha fica no alto e o texto em painel
+   embaixo. Onde um render ocupava um espaço, o espaço continua (o render só fica invisível) para o layout não
+   dar saltos e a palmilha ter onde aparecer.
+
+   Seções presas (escaneamento, camadas, mapa de apoio): a seção é alta, o conteúdo fica `sticky` por uma tela
+   e as etapas aparecem uma de cada vez, trocadas pela rolagem (classe `ativa`, src/js/etapas.js). Com movimento
+   reduzido nada fica preso: o texto corre normalmente e a palmilha fica numa pose fixa por seção (D-09). */
+
+/* ---------- Topo: o espaço do render vira a área de giro da palmilha ---------- */
+.com-3d .topo__palco {
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.com-3d .topo__palco:active {
+  cursor: grabbing;
+}
+
+.com-3d .topo__palco .render {
+  visibility: hidden;
+}
+
+/* ---------- Rótulos das camadas, presos às âncoras pelo JavaScript (src/3d/cena/rotulos.js) ---------- */
+.com-3d .rotulos {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.com-3d .rotulos li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.com-3d .rotulos li::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px var(--roxo);
+}
+
+.com-3d .rotulos li::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: -5px;
+  width: 44px;
+  height: 1.5px;
+  background: var(--nevoa);
+  transform-origin: left;
+  transform: rotate(-38deg);
+}
+
+.com-3d .rotulos li > * {
+  position: relative;
+  display: block;
+  left: 44px;
+  top: -3.2rem;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0 0.6rem;
+  background: var(--nevoa);
+  color: var(--roxo);
+}
+
+/* Perto da borda direita, o texto vai para o outro lado da âncora (data-lado, escrito por rotulos.js). */
+.com-3d .rotulos li[data-lado='esquerda'] > * {
+  left: -44px;
+  transform: translateX(-100%);
+}
+
+.com-3d .rotulos li[data-lado='esquerda']::after {
+  left: -49px;
+  transform-origin: right;
+  transform: rotate(38deg);
+}
+
+.com-3d .rotulos strong {
+  padding-top: 0.25rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--roxo);
+}
+
+.com-3d .rotulos strong::after {
+  content: none;
+}
+
+.com-3d .rotulos span {
+  padding-bottom: 0.3rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--roxo-suave);
+}
+
+/* ---------- Frase que acende palavra por palavra (src/js/texto-aceso.js) ---------- */
+.com-3d .frase .palavra {
+  color: color-mix(in srgb, var(--roxo) 30%, var(--lilas));
+  transition: color 0.25s ease;
+}
+
+.com-3d .frase .palavra.acesa {
+  color: var(--roxo);
+}
+
+/* ---------- Como funciona: um passo por coluna, a palmilha do outro lado ---------- */
+.com-3d .passos {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 30rem;
+}
+
+/* ---------- Para quem é e especificações: texto de um lado, palmilha do outro ---------- */
+.com-3d .para-quem > *,
+.com-3d .ficha__texto {
+  max-width: 46rem;
+}
+
+/* O espaço da palmilha pequena, que gira embaixo do texto da coluna (src/3d/cena/roteiro.js, pose `pequena`). */
+@media (min-width: 768px) {
+  .com-3d .ficha__texto::after {
+    content: '';
+    min-height: 14rem;
+  }
+}
+
+/* ---------- Chamada final: o formulário sobre o close da colmeia ---------- */
+.com-3d .chamada__texto {
+  padding: 1.75rem 2rem;
+  border-radius: var(--raio);
+  background: var(--painel-escuro);
+}
+
+/* ---------- Rodapé: uma última tela com a palmilha girando acima da linha do rodapé ---------- */
+.com-3d .rodape {
+  display: grid;
+  align-items: end;
+  min-height: 100vh;
+}
+
+.com-3d .rodape .miolo {
+  width: 100%;
+}
+
+/* ---------- Contador de quadros (?quadros) ---------- */
+.contador-de-quadros {
+  position: fixed;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 40;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.75);
+  color: #fff;
+  font: 600 0.8rem/1.3 ui-monospace, Consolas, monospace;
+  pointer-events: none;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 767px) {
+  .com-3d .topo__palco {
+    min-height: 15rem;
+  }
+
+  /* Cabe entre a âncora e a borda da tela nos dois lados (o lado é escolhido por rotulos.js). */
+  .com-3d .rotulos li > * {
+    max-width: 8.5rem;
+  }
+
+  .com-3d .para-quem {
+    padding-top: 36vh;
+  }
+
+  .com-3d .ficha {
+    padding-top: 34vh;
+  }
+
+  .com-3d .rodape {
+    padding-inline: 1.25rem;
+  }
+}
+
+/* ---------- Com movimento: seções presas, etapas uma de cada vez ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .com-3d [data-cena='escaneamento'],
+  .com-3d [data-cena='camadas'],
+  .com-3d [data-cena='mapa-de-apoio'] {
+    padding-block: 0;
+  }
+
+  .com-3d [data-cena='escaneamento'] {
+    height: 250vh;
+  }
+
+  .com-3d [data-cena='camadas'] {
+    height: 450vh;
+  }
+
+  .com-3d [data-cena='mapa-de-apoio'] {
+    height: 300vh;
+  }
+
+  .com-3d [data-etapas] > .miolo {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: 4rem 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+
+  /* Como funciona: um passo por vez, com o título fixo acima. */
+  .com-3d .passos .passo {
+    grid-area: 1 / 1;
+    background: var(--painel-escuro);
+  }
+
+  /* Por dentro: a abertura e as cinco paradas ocupam o mesmo lugar, uma de cada vez. */
+  .com-3d [data-cena='camadas'] > .miolo > * {
+    grid-area: 1 / 1;
+    max-width: 30rem;
+  }
+
+  .com-3d .camadas__abertura {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 0;
+  }
+
+  .com-3d .camadas__abertura .moldura,
+  .com-3d .etapa .moldura {
+    display: none;
+  }
+
+  .com-3d .etapas-camadas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .com-3d .etapa,
+  .com-3d .camadas__abertura .abertura {
+    grid-area: 1 / 1;
+    padding: 1.6rem 1.8rem 1.8rem;
+    border-radius: var(--raio);
+    background: var(--painel-escuro);
+  }
+
+  .com-3d .etapa--montada {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Mapa de apoio: o render da vista de cima vira o lugar da palmilha, e uma zona por vez. */
+  .com-3d [data-cena='mapa-de-apoio'] .mapa {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .com-3d .mapa__figura {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .com-3d .mapa__figura .render,
+  .com-3d .personalizacao__figura .render {
+    visibility: hidden;
+  }
+
+  .com-3d .personalizacao__figura {
+    background: none;
+  }
+
+  .com-3d .zonas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Etapas: só a ativa aparece. */
+  .com-3d [data-etapas] [data-etapa] {
+    opacity: 0;
+    transform: translateY(-1rem);
+    transition: opacity 0.2s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .com-3d [data-etapas] [data-etapa].ativa {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.45s ease 0.18s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s;
+    pointer-events: auto;
+  }
+
+  .com-3d .zona {
+    grid-area: 1 / 1;
+  }
+
+  @media (min-width: 768px) {
+    .com-3d [data-cena='mapa-de-apoio'] .mapa {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+
+    .com-3d .personalizacao {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .com-3d [data-etapas] > .miolo {
+      align-content: end;
+      padding-bottom: 7vh;
+    }
+
+    .com-3d .passos .passo,
+    .com-3d .etapa,
+    .com-3d .camadas__abertura .abertura {
+      padding: 1.3rem;
+    }
+
+    .com-3d .personalizacao {
+      min-height: calc(100vh - 8rem);
+      align-content: end;
+    }
+
+    .com-3d .personalizacao__figura {
+      order: -1;
+      min-height: 30vh;
+    }
+  }
+}
+
+/* ---------- Movimento reduzido: sem nada preso, palmilha numa pose fixa por seção ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* Como funciona, por dentro: uma coluna de texto de um lado, a palmilha do outro. */
+  .com-3d .camadas__abertura,
+  .com-3d .etapas-camadas {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 30rem;
+  }
+
+  .com-3d .camadas__abertura .moldura,
+  .com-3d .etapa .moldura {
+    display: none;
+  }
+
+  .com-3d .etapa--montada {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .com-3d .rotulos {
+    z-index: 2;
+  }
+
+  .com-3d .palco {
+    transition: none;
+  }
+
+  @media (max-width: 767px) {
+    .com-3d [data-cena='escaneamento'],
+    .com-3d [data-cena='camadas'] {
+      padding-top: 40vh;
+    }
+  }
+}
