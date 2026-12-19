@@ -6,14 +6,11 @@
 // Saída: resumo no terminal e shots/quadros-<amostra>-<rotulo>.json (pasta fora do git).
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { build, preview } from 'vite'
-import { abrirChrome, AMOSTRAS, enderecoDoPrototipo, esperarCena, rolarParaPosicao, subirServidor } from './ambiente.mjs'
+import { abrirChrome, AMOSTRAS, enderecoDoPrototipo, esperarCena, rolarParaPosicao, subirBuildServido, subirServidor } from './ambiente.mjs'
 
 const PASTA = new URL('../../shots/', import.meta.url)
 
 const PAGINA = 'pagina'
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
-const PORTA_DO_BUILD = 4179
 
 /** Faixa varrida em cada seção, em fração do progresso dela. */
 const SECOES_DA_PAGINA = [
@@ -110,12 +107,7 @@ async function subirAlvo() {
     const servidorDeAmostra = await subirServidor()
     return { endereco: () => enderecoDoPrototipo(servidorDeAmostra, amostra), fechar: () => servidorDeAmostra.close() }
   }
-  await build({ root: RAIZ, logLevel: 'error' })
-  const servidorDoBuild = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
-  return {
-    endereco: () => `${servidorDoBuild.resolvedUrls.local[0]}?teste`,
-    fechar: () => new Promise((resolver) => servidorDoBuild.httpServer.close(resolver)),
-  }
+  return subirBuildServido()
 }
 
 const alvo = await subirAlvo()
