@@ -24,8 +24,6 @@ export default defineConfig({
     principal: resolve(raiz, 'index.html'),
     obrigado: resolve(raiz, 'obrigado/index.html'),
     naoEncontrada: resolve(raiz, '404.html'),
-    // Amostra do design sobre a experiência 3D, publicada para o Luiz avaliar (noindex).
-    experienciaDesign: resolve(raiz, 'amostras/experiencia-design.html'),
   },
   plugins: [injetarSiteConfig()],
 })

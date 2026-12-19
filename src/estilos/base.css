@@ -8,14 +8,35 @@
 
 html {
   background: var(--nevoa);
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   color: var(--roxo);
   font-family: var(--fonte-texto);
-  line-height: 1.5;
+  font-size: 1.0625rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
 }
 
 h1,
@@ -26,11 +47,28 @@ h3 {
   line-height: 1;
 }
 
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 a {
   color: inherit;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 :focus-visible {
   outline: 3px solid var(--coral);
   outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

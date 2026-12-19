@@ -1,0 +1,90 @@
+/* Formulário de demonstração (#pedido). A validação em JavaScript é de outra tarefa; aqui só a marcação e o visual. */
+
+.pedido {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 1.5rem;
+  background: var(--nevoa);
+  color: var(--roxo);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.28);
+  scroll-margin-top: 4rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.campo label:not(.opcao),
+.campo legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.campo input[type='text'],
+.campo input[type='email'],
+.campo select {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--roxo-suave);
+  border-radius: 0.75rem;
+  background: var(--branco);
+  color: var(--roxo);
+  font: inherit;
+}
+
+.campo--grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--roxo-suave);
+  border-radius: 999px;
+  background: var(--branco);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcao input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--roxo);
+}
+
+.opcao:has(input:checked) {
+  background: var(--lilas);
+  border-color: var(--roxo);
+}
+
+.opcao:has(input:focus-visible) {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+
+.pedido__aviso {
+  padding: 0.9rem 1.1rem;
+  border: 1px dashed var(--roxo-suave);
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--roxo-suave);
+}
+
+.pedido .botao {
+  justify-self: start;
+}
