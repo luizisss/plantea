@@ -4,19 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>Obrigado — %TITULO%</title>
-    <meta name="description" content="%DESCRICAO%" />
+    <title>Pedido de demonstração feito | Plantea (projeto de portfólio)</title>
+    <link rel="icon" href="%BASE%marca/plantea.svg" type="image/svg+xml" />
     <link rel="preload" href="%BASE%fontes/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="%BASE%fontes/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" src="/src/js/principal.js"></script>
+    <script type="module" src="/src/js/pagina-secundaria.js"></script>
   </head>
-  <body>
-    <main>
-      <h1>Obrigado</h1>
-      <a href="%BASE%">Voltar ao início</a>
+  <body class="pagina-secundaria">
+    <p class="aviso">Projeto de portfólio. A Plantea é uma marca fictícia e nada aqui está à venda.</p>
+
+    <header class="cabecalho">
+      <a class="logo" href="%BASE%" aria-label="Plantea, início">Plantea</a>
+    </header>
+
+    <main class="secao pagina-secundaria__conteudo">
+      <div class="miolo mensagem">
+        <h1 class="titulo titulo--secao">Pedido de demonstração <em class="acento">feito.</em></h1>
+        <p class="apoio">Se a Plantea existisse, o próximo passo seria escanear o seu pé pelo celular. Como este é um projeto de portfólio com produto fictício, nenhum dado foi enviado nem guardado.</p>
+        <div class="mensagem__acoes">
+          <a class="botao" href="%BASE%">Voltar para a página <span aria-hidden="true">→</span></a>
+          <a class="mensagem__link" href="%PORTFOLIO_URL%">Ver o portfólio</a>
+        </div>
+      </div>
     </main>
-    <footer>
-      <a href="%PORTFOLIO_URL%">Portfólio</a>
+
+    <footer class="rodape">
+      <div class="miolo rodape__base">
+        <span class="logo logo--rodape">Plantea</span>
+        <p>Projeto de portfólio, marca e produto fictícios.</p>
+        <p><a href="%PORTFOLIO_URL%">Ver o portfólio</a></p>
+      </div>
     </footer>
   </body>
 </html>

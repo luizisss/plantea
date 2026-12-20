@@ -61,7 +61,7 @@ obrigado/index.html        página de obrigado
 site.config.js             caminho base, link do portfólio, título, descrição
 vite.config.js             base, entradas HTML, plugin que injeta site.config.js no HTML
 src/estilos/               tokens, base, seções
-src/js/                    principal.js, formulario.js, carregar-3d.js, rolagem.js
+src/js/                    pagina-principal.js, pagina-principal-3d.js, pagina-secundaria.js, formulario.js, carregar-3d.js, rolagem.js
 src/3d/modelo/             parametros.js, contorno.js, superficie.js, camadas.js
 src/3d/cena/               visualizador.js, controles.js, rotulos.js, quadros.js
 public/renders/            WebP gerados por script (versionados no repositório)
