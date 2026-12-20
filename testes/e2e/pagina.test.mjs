@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
+import site from '../../site.config.js'
 import { abrirChrome } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
@@ -29,6 +30,10 @@ after(async () => {
   await chrome?.close()
   await new Promise((resolver) => servidor?.httpServer.close(resolver))
 })
+
+function lerIndexConstruido() {
+  return readFile(new URL('dist/index.html', `file://${RAIZ.replaceAll('\\', '/')}`), 'utf8')
+}
 
 async function abrir(contextoOpcoes) {
   const contexto = await chrome.newContext(contextoOpcoes)
@@ -61,9 +66,41 @@ async function percorrerAPagina(pagina) {
 
 describe('página principal (build servido em /plantea/)', () => {
   test('o HTML final não tem marcador %…% nem expressão proibida do nicho de saúde', async () => {
-    const html = await readFile(new URL('dist/index.html', `file://${RAIZ.replaceAll('\\', '/')}`), 'utf8')
+    const html = await lerIndexConstruido()
     assert.doesNotMatch(html, /%[A-Z_]+%/)
     assert.doesNotMatch(html, EXPRESSOES_PROIBIDAS)
+  })
+
+  test('o HTML final tem título, descrição, Open Graph com imagem absoluta e JSON-LD de Organization', async () => {
+    const html = await lerIndexConstruido()
+    const meta = (atributo, nome) => html.match(new RegExp(`<meta ${atributo}="${nome}" content="([^"]*)"`))?.[1]
+    assert.match(html, /<html lang="pt-BR">/)
+    assert.ok(html.includes(`<title>${site.titulo}</title>`))
+    assert.equal(meta('name', 'description'), site.descricao)
+    assert.equal(meta('property', 'og:title'), site.titulo)
+    assert.equal(meta('property', 'og:description'), site.descricao)
+    assert.equal(meta('property', 'og:image'), `${site.siteUrl}renders/og.jpg`)
+    assert.ok(meta('property', 'og:image').startsWith('https://luizisss.github.io/plantea/'))
+    assert.equal(meta('property', 'og:image:width'), '1200')
+    assert.equal(meta('property', 'og:image:height'), '630')
+    assert.equal(meta('property', 'og:image:alt'), 'Palmilha Plantea em 3D com as três camadas separadas.')
+    assert.equal(meta('property', 'og:type'), 'website')
+    assert.equal(meta('property', 'og:url'), site.siteUrl)
+    assert.equal(meta('property', 'og:locale'), 'pt_BR')
+    assert.equal(meta('name', 'twitter:card'), 'summary_large_image')
+    assert.doesNotMatch(html, /"Product"|"Offer"|"FAQPage"/)
+  })
+
+  test('o JSON-LD é válido, é uma Organization e aponta para o logotipo e o site', async () => {
+    const html = await lerIndexConstruido()
+    const bruto = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]
+    assert.ok(bruto, 'bloco JSON-LD presente')
+    const dados = JSON.parse(bruto)
+    assert.equal(dados['@type'], 'Organization')
+    assert.equal(dados.name, 'Plantea')
+    assert.equal(dados.url, site.siteUrl)
+    assert.equal(dados.logo, `${site.siteUrl}marca/plantea.svg`)
+    assert.equal(dados.description, 'Marca fictícia criada para um projeto de portfólio. Nada é vendido.')
   })
 
   test('390×844: h1, botão "Quero a minha" e aviso de portfólio aparecem sem rolar', { timeout: 60_000 }, async () => {

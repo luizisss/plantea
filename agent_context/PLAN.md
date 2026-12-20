@@ -216,7 +216,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": no `dist/index.html` existem título, meta descrição, `og:title`, `og:description`, `og:image` absoluto e `lang="pt-BR"`; o JSON-LD faz `JSON.parse` sem erro, tem `@type: Organization` e nenhum `Product`/`Offer` (`grep -c '"Product"\|"Offer"' dist/index.html` = 0).
 - Dependências: paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: paralelizável (colisão superficial esperada) (com paginas/formulario-demonstracao e paginas/pagina-obrigado-e-404: só acrescenta no `<head>` do `index.html`)
-- Status: pendente
+- Status: concluída (2026-12-19; no `dist/index.html`: título, descrição, Open Graph com `og:image` absoluto em https://luizisss.github.io/plantea/, `twitter:card`, `lang=pt-BR`, JSON-LD `Organization` que passa no `JSON.parse`, zero `Product`/`Offer`/`FAQPage`; `test:pagina` 13/13 e unidade 155/155 rodados pelo orquestrador. A skill `schema` não está instalada. O `logo` aponta para o SVG da marca; alguns leitores preferem PNG)
 
 ### Fase: qualidade
 
