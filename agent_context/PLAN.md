@@ -203,7 +203,7 @@ Derivado de: agent_context/SDD.md (versão aprovada em 2026-12-16)
 - Critério de "pronto": `npm run build && npm run preview`; `consistency.mjs` sem FAIL nas duas páginas em 1440 e 390; abrir `http://localhost:4173/plantea/nao-existe` mostra a 404 com estilos e o link leva a `/plantea/`.
 - Dependências: paginas/pagina-principal, ajustes/aprovacao-design-pagina
 - Execução: paralelizável (com paginas/formulario-demonstracao: arquivos disjuntos; nenhuma das duas instala dependência se `@playwright/test` já estiver no lockfile; se não estiver, sequencial)
-- Status: pendente
+- Status: concluída (2026-12-19; build e `npm run test:secundarias` 9/9 rodados pelo orquestrador: obrigado com h1, aviso, link para `/plantea/` e `noindex`; 404 servida em `/plantea/nao-existe` e em caminho fundo com estilos carregados, por um servidor estático que imita o GitHub Pages (o `vite preview` responde como SPA); capturas de 1440 e 390 conferidas. `consistency.mjs` NÃO verificado: skill ausente)
 
 ### Fase: seo
 

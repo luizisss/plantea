@@ -1,0 +1,46 @@
+/* Páginas de obrigado e 404: mesma identidade da página principal (direção E), sem 3D.
+   Reaproveitam .aviso, .cabecalho, .titulo, .acento, .botao e .rodape; aqui fica só o miolo. */
+
+.pagina-secundaria {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.pagina-secundaria__conteudo {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+
+.mensagem {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+.mensagem__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.75rem;
+}
+
+.mensagem__link {
+  font-weight: 600;
+}
+
+/* Em coluna flex o cabeçalho (margin auto) encolheria ao tamanho da logo e ficaria centralizado. */
+.pagina-secundaria .cabecalho {
+  width: 100%;
+}
+
+.pagina-secundaria .rodape {
+  padding-inline: var(--margem);
+}

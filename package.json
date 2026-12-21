@@ -17,6 +17,8 @@
     "test:prototipo": "node --test --test-concurrency=1 testes/e2e/prototipo.test.mjs testes/e2e/experiencia-design.test.mjs",
     "test:formulario": "node --test testes/e2e/formulario.test.mjs",
     "test:pagina": "node --test testes/e2e/pagina.test.mjs",
+    "test:secundarias": "node --test testes/e2e/paginas-secundarias.test.mjs",
+    "capturas:secundarias": "node testes/e2e/capturas-secundarias.mjs",
     "test:visualizador": "node --test testes/e2e/visualizador.test.mjs",
     "capturas:prototipo": "node testes/e2e/capturas-prototipo.mjs",
     "capturas:pagina": "node testes/e2e/capturas-pagina.mjs",
