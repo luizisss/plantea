@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-21 — Desempenho da vista explodida: a causa era carga na máquina
+Documento afetado: PLAN.md
+Motivo: o diagnóstico de `ajustes/desempenho-vista-explodida` não achou defeito na página. Com a CPU 4× mais lenta, o trabalho de JS por quadro (laço da cena e ScrollTrigger) fica com mediana de 2 a 4 ms e p95 de 5 a 10 ms, contra um orçamento de 16,7 ms. Os rótulos só escrevem `transform` e `opacity`, sem ler layout. Os sombreadores já são aquecidos (`prepararSombreadores`). Nas execuções ruins, os quadros de 33 ms continuavam com a densidade em 0,60; logo, a queda de densidade é consequência e não causa. Com 6 processos `node` em laço ocupando a CPU, o medidor reprovou nos dois trechos; sem carga, voltou a passar. Com a máquina em repouso, o orquestrador conferiu 3 execuções seguidas aprovadas: p95 de 16,8 a 16,9 ms, densidade 1,50 e nenhum degrau do modo leve.
+Impacto: a tarefa é concluída sem mudança de código. O medidor segue com os limites aprovados (D-14) e deve rodar com a máquina em repouso, sem outros Chromes, builds ou agentes ocupando CPU ou GPU. Ficam como opção, não aplicadas por mexerem em D-08/D-14: exigir duas janelas ruins seguidas para descer a densidade, ou fazer o medidor repetir o trecho quando a causa for o ambiente.
+
 ## 2026-12-19 — Correção de desempenho descoberta pelo medidor de quadros
 Documento afetado: PLAN.md
 Motivo: o `npm run medir:quadros`, recém-criado, reprovou a vista explodida em 2 de 3 execuções normais (mediana 59,9 fps, p95 33 ms contra o limite de 20 ms), sem o modo leve entrar; o topo passa sempre.
