@@ -231,7 +231,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run build && npm test` passa nos três navegadores; relatório em `qa/ponta-a-ponta.md`.
 - Dependências: modelo-3d/visualizador-3d, paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema
 - Execução: sequencial (instala os navegadores do Playwright)
-- Status: pendente
+- Status: em andamento (2026-12-21; parcial na branch `feature/qualidade-testes-ponta-a-ponta`, não verificado. O implementador foi parado a pedido do Luiz para trocar de computador. Já existem: `npm test` (`testes/e2e/rodar-suite.mjs`, um navegador por vez pela variável `NAVEGADOR`), `abrirNavegador` em `ambiente.mjs` (Chromium do sistema, Firefox e WebKit do `npx playwright-core install firefox webkit`, modo sem WebGL nos três), os testes existentes passando por ele e o novo `fluxo-e-links.test.mjs`. Falta: rodar a suíte nos três navegadores, conferir o que a descrição lista e não está coberto, corrigir o que falhar e escrever `qa/ponta-a-ponta.md`. No computador novo, rodar `npx playwright-core install firefox webkit` antes)
 
 #### portao-acessibilidade — WCAG 2.2 AA nos pontos essenciais
 - Origem: planejada

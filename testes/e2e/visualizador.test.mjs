@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
-import { abrirChrome, esperarAssentar, esperarCena, rolarParaPosicao } from './ambiente.mjs'
+import { abrirNavegador, esperarAssentar, esperarCena, rolarParaPosicao } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const PORTA_DO_BUILD = 4178
@@ -24,7 +24,7 @@ before(async () => {
   await build({ root: RAIZ, logLevel: 'error' })
   servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
   endereco = servidor.resolvedUrls.local[0]
-  chrome = await abrirChrome()
+  chrome = await abrirNavegador()
 })
 
 after(async () => {
@@ -276,7 +276,7 @@ describe('visualizador 3D na página principal (build servido em /plantea/)', ()
   })
 
   test('com WebGL desligado: html.sem-3d, nenhum pedaço do 3D e os renders visíveis', { timeout: 60_000 }, async () => {
-    const semWebGL = await abrirChrome({ semWebGL: true })
+    const semWebGL = await abrirNavegador({ semWebGL: true })
     try {
       const contexto = await semWebGL.newContext(TELA_LARGA)
       const pagina = await contexto.newPage()

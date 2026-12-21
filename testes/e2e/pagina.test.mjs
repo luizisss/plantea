@@ -6,7 +6,7 @@ import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
 import site from '../../site.config.js'
-import { abrirChrome } from './ambiente.mjs'
+import { abrirNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const PORTA_DO_BUILD = 4174
@@ -23,7 +23,7 @@ before(async () => {
   await build({ root: RAIZ, logLevel: 'error' })
   servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
   enderecoDaPagina = `${servidor.resolvedUrls.local[0]}`
-  chrome = await abrirChrome({ semWebGL: true })
+  chrome = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {

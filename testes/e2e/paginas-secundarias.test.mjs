@@ -8,7 +8,7 @@ import { extname, join, normalize } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import { abrirChrome } from './ambiente.mjs'
+import { abrirNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const DIST = join(RAIZ, 'dist')
@@ -55,7 +55,7 @@ before(async () => {
   await build({ root: RAIZ, logLevel: 'error' })
   servidor = createServer((pedido, resposta) => void responderComoGitHubPages(pedido, resposta))
   await new Promise((resolver) => servidor.listen(PORTA_DO_SERVIDOR, '127.0.0.1', resolver))
-  chrome = await abrirChrome({ semWebGL: true })
+  chrome = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {

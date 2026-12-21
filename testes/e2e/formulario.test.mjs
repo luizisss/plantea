@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
-import { abrirChrome } from './ambiente.mjs'
+import { abrirNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const PORTA_DO_BUILD = 4175
@@ -27,7 +27,7 @@ before(async () => {
   servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
   enderecoDaPagina = servidor.resolvedUrls.local[0]
   origem = new URL(enderecoDaPagina).origin
-  chrome = await abrirChrome({ semWebGL: true })
+  chrome = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {
