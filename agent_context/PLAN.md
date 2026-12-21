@@ -400,7 +400,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run medir:quadros` aprovado em 3 execuções seguidas, sem degrau do modo leve aplicado; `npm run test:visualizador` e `npm run test:unidade` passam.
 - Dependências: modelo-3d/medidor-quadros
 - Execução: sequencial (mesmos módulos da cena)
-- Status: pendente
+- Status: concluída (2026-12-21, sem mudança de código; a causa era carga externa na máquina durante a medição, não a página. Com a máquina em repouso, `npm run medir:quadros` foi aprovado em 3 execuções seguidas conferidas pelo orquestrador, com p95 de 16,8 a 16,9 ms nos dois trechos, densidade 1,50 e nenhum degrau do modo leve; 155/155 de unidade, 12/12 do visualizador e 13/13 da página. Evidência do diagnóstico no CHANGELOG)
 
 Aberta: outras correções e pedidos do Luiz descobertos durante a construção entram aqui. Correções e pedidos do Luiz descobertos durante a construção entram aqui, com a origem `correção` ou `pedido do usuário` e a entrada correspondente em `agent_context/CHANGELOG.md`.
 
