@@ -231,7 +231,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run build && npm test` passa nos três navegadores; relatório em `qa/ponta-a-ponta.md`.
 - Dependências: modelo-3d/visualizador-3d, paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema
 - Execução: sequencial (instala os navegadores do Playwright)
-- Status: pendente
+- Status: concluída (2026-12-26; `npm run build && npm test` aprovado nos três navegadores, 49 testes em cada, com o arrasto por toque pulado em Firefox e WebKit; relatório em `qa/ponta-a-ponta.md`. Em computador novo, rodar `npx playwright-core install firefox webkit` antes)
 
 #### portao-acessibilidade — WCAG 2.2 AA nos pontos essenciais
 - Origem: planejada

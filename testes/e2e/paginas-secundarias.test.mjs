@@ -7,13 +7,12 @@ import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { build } from 'vite'
-import { abrirChrome } from './ambiente.mjs'
+import { abrirNavegador, construirSeNecessario, portaDoNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const DIST = join(RAIZ, 'dist')
 const BASE = '/plantea/'
-const PORTA_DO_SERVIDOR = 4180
+const PORTA_DO_SERVIDOR = portaDoNavegador(4180)
 const LARGURAS = [1440, 390]
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
@@ -52,10 +51,10 @@ async function responderComoGitHubPages(pedido, resposta) {
 }
 
 before(async () => {
-  await build({ root: RAIZ, logLevel: 'error' })
+  await construirSeNecessario()
   servidor = createServer((pedido, resposta) => void responderComoGitHubPages(pedido, resposta))
   await new Promise((resolver) => servidor.listen(PORTA_DO_SERVIDOR, '127.0.0.1', resolver))
-  chrome = await abrirChrome({ semWebGL: true })
+  chrome = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {

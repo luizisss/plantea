@@ -1,7 +1,8 @@
 // Servidor de desenvolvimento e Chrome do sistema para os testes e capturas do protótipo.
-// Usa playwright-core com o Chrome instalado na máquina: nenhum navegador é baixado.
+// Usa playwright-core com o Chrome instalado na máquina: nenhum Chrome é baixado.
+// Firefox e WebKit, que só a suíte completa usa, vêm do `npx playwright-core install firefox webkit`.
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
+import { chromium, firefox, webkit } from 'playwright-core'
 import { build, createServer, preview } from 'vite'
 
 /** Porta própria: a 5173 fica livre para o `npm run dev` de quem está trabalhando. */
@@ -59,6 +60,57 @@ export function abrirChrome({ semWebGL = false, comJanela = false } = {}) {
     headless: !comJanela,
     args: argumentos,
   })
+}
+
+/** Navegadores da suíte completa (`npm test`); a variável `NAVEGADOR` escolhe um deles. */
+export const NAVEGADORES = Object.freeze(['chromium', 'firefox', 'webkit'])
+
+export const navegadorEmUso = () => process.env.NAVEGADOR ?? 'chromium'
+
+/** Script que faz o navegador responder "sem WebGL", para os navegadores sem opção de linha de comando para isso. */
+const SCRIPT_SEM_WEBGL = `
+  const contextoOriginal = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (tipo, ...resto) {
+    return /webgl/i.test(tipo) ? null : contextoOriginal.call(this, tipo, ...resto)
+  }
+`
+
+/** Entrega um navegador cujos contextos novos já nascem sem WebGL. */
+function semWebGLNoContexto(navegador) {
+  const novoContexto = navegador.newContext.bind(navegador)
+  navegador.newContext = async (opcoes) => {
+    const contexto = await novoContexto(opcoes)
+    await contexto.addInitScript(SCRIPT_SEM_WEBGL)
+    return contexto
+  }
+  return navegador
+}
+
+/** Deslocamento das portas por navegador, para a suíte completa rodar os três ao mesmo tempo. */
+const DESLOCAMENTO_DE_PORTA = Object.freeze({ chromium: 0, firefox: 100, webkit: 200 })
+
+/** A porta do arquivo de teste no navegador em uso; no Chromium é a própria porta base. */
+export const portaDoNavegador = (portaBase) => portaBase + DESLOCAMENTO_DE_PORTA[navegadorEmUso()]
+
+/** Constrói o dist/, a não ser que rodar-suite.mjs já o tenha construído (`DIST_CONSTRUIDO`). */
+export async function construirSeNecessario() {
+  if (!process.env.DIST_CONSTRUIDO) await build({ root: fileURLToPath(RAIZ_DO_PROJETO), logLevel: 'error' })
+}
+
+/**
+ * Navegador escolhido por `NAVEGADOR` (chromium, firefox ou webkit). Chromium é o Chrome do sistema (`abrirChrome`);
+ * Firefox e WebKit vêm do `npx playwright-core install firefox webkit`.
+ * `semWebGL`: o visitante não tem WebGL (a página deve cair no modo sem 3D).
+ */
+export async function abrirNavegador({ semWebGL = false } = {}) {
+  const nome = navegadorEmUso()
+  if (nome === 'chromium') return abrirChrome({ semWebGL })
+  if (nome === 'firefox') return firefox.launch({ firefoxUserPrefs: semWebGL ? { 'webgl.disabled': true } : {} })
+  if (nome === 'webkit') {
+    const navegador = await webkit.launch()
+    return semWebGL ? semWebGLNoContexto(navegador) : navegador
+  }
+  throw new Error(`NAVEGADOR desconhecido: ${nome} (use ${NAVEGADORES.join(', ')})`)
 }
 
 /** Espera o 3D desenhar o primeiro quadro (ou a página cair no modo sem 3D). */

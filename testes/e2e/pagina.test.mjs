@@ -4,12 +4,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { build, preview } from 'vite'
+import { preview } from 'vite'
 import site from '../../site.config.js'
-import { abrirChrome } from './ambiente.mjs'
+import { abrirNavegador, construirSeNecessario, portaDoNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
-const PORTA_DO_BUILD = 4174
+const PORTA_DO_BUILD = portaDoNavegador(4174)
 const LARGURAS_SEM_ROLAGEM_LATERAL = [1440, 1024, 768, 390]
 const CELULAR = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const USOS = ['dia-a-dia', 'corrida', 'trabalho']
@@ -20,10 +20,10 @@ let chrome
 let enderecoDaPagina
 
 before(async () => {
-  await build({ root: RAIZ, logLevel: 'error' })
-  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
+  await construirSeNecessario()
+  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: PORTA_DO_BUILD, strictPort: true } })
   enderecoDaPagina = `${servidor.resolvedUrls.local[0]}`
-  chrome = await abrirChrome({ semWebGL: true })
+  chrome = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {
