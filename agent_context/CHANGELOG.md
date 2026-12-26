@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-26 — Lighthouse reprova por causa da inicialização do 3D
+Documento afetado: PLAN.md (qualidade/portao-desempenho)
+Motivo: performance 70 e TBT de 3.216 ms, contra os limites de 90 e 200 ms; LCP (1,2 s) e CLS (0) passam. A compilação dos sombreadores virou assíncrona e deixou de travar a página, mas ligar a GPU e gerar o ambiente de luz ainda custam cerca de 400 ms cada. Só a checagem de WebGL, sem o 3D, já dá TBT de 1.150 ms na simulação.
+Impacto: D-07 (3D sozinho depois do `load`) e o limite de TBT não cabem juntos. Nenhum dos dois foi mudado: o Luiz decide entre aceitar a exceção e iniciar o 3D na primeira interação (`qa/desempenho.md`). O portão final espera essa decisão.
+
 ## 2026-12-26 — Painel administrativo para a segunda fase e continuação da qualidade
 Documento afetado: nenhum ainda (PRD e SDD na segunda fase)
 Motivo: por voz, o Luiz pediu para continuar o projeto sem esperar por ele, parando só para seguir à próxima etapa ou aprovar o design. Disse que o design, visto por cima, está ok a princípio, e que o Painel Admin Universal (`D:/ClaudeCode/projetos/painel-admin-universal`) já funciona e pode ser integrado na segunda fase.
