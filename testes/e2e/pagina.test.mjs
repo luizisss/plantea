@@ -235,10 +235,12 @@ describe('página principal (build servido em /plantea/)', () => {
           const alemDaBorda = [...document.querySelectorAll('body *')]
             .filter((elemento) => passaDaBorda(elemento) && !cortadoPorAncestral(elemento))
             .map((elemento) => `${elemento.tagName.toLowerCase()}.${elemento.className}`)
-          return { largura: document.documentElement.scrollWidth, janela, alemDaBorda }
+          const margemDoRodape = document.querySelector('.logo--rodape').getBoundingClientRect().left
+          return { largura: document.documentElement.scrollWidth, janela, alemDaBorda, margemDoRodape }
         })
         assert.ok(medidas.largura <= medidas.janela, `scrollWidth ${medidas.largura} > ${medidas.janela}`)
         assert.deepEqual(medidas.alemDaBorda, [])
+        assert.ok(medidas.margemDoRodape >= 20, `rodapé a ${medidas.margemDoRodape}px da borda`)
       } finally {
         await contexto.close()
       }

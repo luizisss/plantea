@@ -25,7 +25,9 @@
     "capturas:pagina": "node testes/e2e/capturas-pagina.mjs",
     "renders": "node scripts/renders.mjs",
     "medir:quadros": "node scripts/medir-quadros.mjs",
-    "quadros:prototipo": "node testes/e2e/quadros-por-secao.mjs"
+    "quadros:prototipo": "node testes/e2e/quadros-por-secao.mjs",
+    "test:acessibilidade": "node --test testes/e2e/acessibilidade.test.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -33,7 +35,9 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@gltf-transform/core": "^4.5.1",
+    "lighthouse": "^13.9.1",
     "playwright-core": "^1.66.0",
     "sharp": "^0.35.6",
     "vite": "^8.4.4"

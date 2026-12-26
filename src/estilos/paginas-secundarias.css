@@ -40,7 +40,3 @@
 .pagina-secundaria .cabecalho {
   width: 100%;
 }
-
-.pagina-secundaria .rodape {
-  padding-inline: var(--margem);
-}

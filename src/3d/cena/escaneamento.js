@@ -282,12 +282,15 @@ export function criarEscaneamento({ grupo, camadas }, aparencia) {
 
   /**
    * Compila os sombreadores das três etapas antes do primeiro quadro visível: trocar o plano de corte
-   * troca o programa da GPU, e compilar no meio da rolagem daria um engasgo.
-   * @param {() => void} desenhar
+   * troca o programa da GPU, e compilar no meio da rolagem daria um engasgo. Entre uma etapa e outra a
+   * página volta a responder.
+   * @param {{ compilar: () => Promise<unknown>, desenhar: () => void }} palco
    */
-  function prepararSombreadores(desenhar) {
+  async function prepararSombreadores({ compilar, desenhar }) {
     for (const material of [0, 0.5, 1]) {
       aplicar(material, 0)
+      await compilar()
+      await new Promise((resolver) => setTimeout(resolver))
       desenhar()
     }
   }

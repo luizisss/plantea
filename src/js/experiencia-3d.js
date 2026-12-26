@@ -317,9 +317,6 @@ export async function iniciarExperiencia3d({
   }
 
   if (comecarLeve) while (!progressaoLeve.esgotada()) aplicarProximoDegrau()
-  encenar()
-  escaneamento.prepararSombreadores(palco.desenhar)
-
   // Um só relógio (D-18): o GSAP move o Lenis e, em seguida, desenha a cena.
   const ligarLaco = () => {
     desenhado.noQuadroAnterior = false
@@ -334,8 +331,11 @@ export async function iniciarExperiencia3d({
     montarRoteiro()
     desenhado.forcar = true
   }
-  document.addEventListener('visibilitychange', aoMudarVisibilidade)
+  // Antes da espera: a tela pode girar enquanto os sombreadores compilam.
   window.addEventListener('resize', aoRedimensionar)
+  encenar()
+  await escaneamento.prepararSombreadores(palco)
+  document.addEventListener('visibilitychange', aoMudarVisibilidade)
   ScrollTrigger.refresh()
   ligarLaco()
 

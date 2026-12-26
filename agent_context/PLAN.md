@@ -242,7 +242,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npx playwright test testes/e2e/acessibilidade.spec.js` sem violação A ou AA; relatório `qa/acessibilidade.md` com a lista de teclado conferida.
 - Dependências: qualidade/testes-ponta-a-ponta
 - Execução: sequencial (instala `@axe-core/playwright`: lockfile)
-- Status: pendente
+- Status: concluída (2026-12-26; `npm run test:acessibilidade` 20/20, com `node --test` no lugar do `npx playwright test` do critério, como o resto da suíte; relatório em `qa/acessibilidade.md`)
 
 #### portao-desempenho — Lighthouse e 60 fps
 - Origem: planejada
@@ -253,7 +253,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run lighthouse` com performance ≥ 90, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms e a imagem estática do topo como elemento de LCP; `npm run medir:quadros` aprova os dois trechos; relatório `qa/desempenho.md` com os números e o resultado do celular do Luiz (ou a anotação de que ele não conferiu).
 - Dependências: qualidade/testes-ponta-a-ponta, modelo-3d/medidor-quadros
 - Execução: sequencial (instala Lighthouse: lockfile; ocupa a porta 4173)
-- Status: pendente
+- Status: em andamento (2026-12-26; `npm run medir:quadros`, LCP e CLS aprovados; performance 70 e TBT de 3.216 ms reprovados. Espera a decisão do Luiz descrita em `qa/desempenho.md` e a conferência no celular dele)
 
 #### portao-visual-copy-e-nicho — Visual, copy, nicho de saúde e SEO
 - Origem: planejada
@@ -264,7 +264,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `consistency.mjs` sem FAIL em 1440, 1024, 768 e 390 nas três páginas; `copy-lint.mjs` sem erro; `grep -inE "cur(a|ar)|tratar|eliminar a dor|aprovado por médicos|garantia de resultado|antes e depois|últimas unidades|depoimento" dist/index.html dist/obrigado/index.html dist/404.html` sem achado; relatórios `qa/visual.md`, `qa/copy-e-nicho.md`, `qa/seo.md`.
 - Dependências: qualidade/testes-ponta-a-ponta
 - Execução: paralelizável (com qualidade/portao-acessibilidade: só leitura do `dist/` e relatórios próprios; usa porta própria do `consistency.mjs`)
-- Status: pendente
+- Status: em andamento (2026-12-26; copy, nicho e SEO aprovados e visual conferido por capturas. Faltam `consistency.mjs` e `copy-lint.mjs`: a skill `design-taste-frontend` não está nesta máquina)
 
 #### auditoria-dependencias — Dependências e segredos
 - Origem: planejada
@@ -275,7 +275,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm audit --omit=dev --audit-level=high` sai com código 0; nenhum segredo encontrado; relatório `qa/dependencias.md`.
 - Dependências: qualidade/testes-ponta-a-ponta
 - Execução: paralelizável (só leitura)
-- Status: pendente
+- Status: concluída (2026-12-26; relatório em `qa/dependencias.md`)
 
 #### portao-final — Portão da design-taste-frontend
 - Origem: planejada
@@ -286,7 +286,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `node <taste>/scripts/gate.mjs dist/index.html` termina com `GATE: PASS`; `qa/RELATORIO.md` com o resultado de cada portão.
 - Dependências: qualidade/portao-acessibilidade, qualidade/portao-desempenho, qualidade/portao-visual-copy-e-nicho, qualidade/auditoria-dependencias
 - Execução: sequencial
-- Status: pendente
+- Status: pendente (relatório parcial em `qa/RELATORIO.md`, com o que falta para fechar)
 
 ### Fase: publicacao
 

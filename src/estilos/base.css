@@ -61,9 +61,20 @@ a {
   display: none !important;
 }
 
+/* A faixa de aviso fica presa no topo: o controle que recebe o foco para abaixo dela (WCAG 2.4.11). */
+a,
+button,
+input,
+select,
+summary {
+  scroll-margin-top: 5rem;
+}
+
+/* Dois tons: o roxo aparece nos fundos claros e o branco, nos escuros (3:1 em todos; WCAG 1.4.11). */
 :focus-visible {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--roxo);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--branco);
   border-radius: 4px;
 }
 
