@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-26 — Painel administrativo para a segunda fase e continuação da qualidade
+Documento afetado: nenhum ainda (PRD e SDD na segunda fase)
+Motivo: por voz, o Luiz pediu para continuar o projeto sem esperar por ele, parando só para seguir à próxima etapa ou aprovar o design. Disse que o design, visto por cima, está ok a princípio, e que o Painel Admin Universal (`D:/ClaudeCode/projetos/painel-admin-universal`) já funciona e pode ser integrado na segunda fase.
+Impacto: a qualidade segue até o portão final. `ajustes/aprovacao-design-pagina` continua aberta, porque a olhada rápida não é a aprovação formal. O painel fica para a segunda fase: o PRD o põe fora de escopo, e ele usa Astro, Cloudflare Workers, R2 e Neon, enquanto a Plantea é estática no GitHub Pages. Integrar exige rever PRD e SDD, inclusive a hospedagem, com aprovação do Luiz.
+
 ## 2026-12-21 — Desempenho da vista explodida: a causa era carga na máquina
 Documento afetado: PLAN.md
 Motivo: o diagnóstico de `ajustes/desempenho-vista-explodida` não achou defeito na página. Com a CPU 4× mais lenta, o trabalho de JS por quadro (laço da cena e ScrollTrigger) fica com mediana de 2 a 4 ms e p95 de 5 a 10 ms, contra um orçamento de 16,7 ms. Os rótulos só escrevem `transform` e `opacity`, sem ler layout. Os sombreadores já são aquecidos (`prepararSombreadores`). Nas execuções ruins, os quadros de 33 ms continuavam com a densidade em 0,60; logo, a queda de densidade é consequência e não causa. Com 6 processos `node` em laço ocupando a CPU, o medidor reprovou nos dois trechos; sem carga, voltou a passar. Com a máquina em repouso, o orquestrador conferiu 3 execuções seguidas aprovadas: p95 de 16,8 a 16,9 ms, densidade 1,50 e nenhum degrau do modo leve.
