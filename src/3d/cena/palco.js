@@ -71,6 +71,8 @@ export function criarPalco(canvas, { densidade }) {
       redimensionar()
     },
     desenhar: () => renderizador.render(cena, camera),
+    /** Compila os programas da cena como ela está agora; a página continua respondendo enquanto a GPU trabalha. */
+    compilar: () => renderizador.compileAsync(cena, camera),
     /** Libera a cena e devolve o contexto WebGL ao navegador (modo sem 3D, D-08). */
     destruir() {
       liberarCena()
