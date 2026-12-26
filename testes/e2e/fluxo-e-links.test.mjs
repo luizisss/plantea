@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { build, preview } from 'vite'
+import { preview } from 'vite'
 import site from '../../site.config.js'
-import { abrirNavegador } from './ambiente.mjs'
+import { abrirNavegador, construirSeNecessario, portaDoNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
-const PORTA_DO_BUILD = 4181
+const PORTA_DO_BUILD = portaDoNavegador(4181)
 const CAMINHO_DO_OBRIGADO = '/plantea/obrigado/'
 const TELAS = { computador: { viewport: { width: 1440, height: 900 } }, celular: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } }
 const PAGINAS_DO_SITE = ['', 'obrigado/', '404.html']
@@ -20,8 +20,8 @@ let navegador
 let origem
 
 before(async () => {
-  await build({ root: RAIZ, logLevel: 'error' })
-  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
+  await construirSeNecessario()
+  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: PORTA_DO_BUILD, strictPort: true } })
   origem = new URL(servidor.resolvedUrls.local[0]).origin
   navegador = await abrirNavegador({ semWebGL: true })
 })

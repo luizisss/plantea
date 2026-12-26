@@ -4,14 +4,15 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { build, preview } from 'vite'
-import { abrirNavegador, esperarAssentar, esperarCena, rolarParaPosicao } from './ambiente.mjs'
+import { preview } from 'vite'
+import { abrirNavegador, construirSeNecessario, esperarAssentar, esperarCena, navegadorEmUso, portaDoNavegador, rolarParaPosicao } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
-const PORTA_DO_BUILD = 4178
+const PORTA_DO_BUILD = portaDoNavegador(4178)
 const TELA_LARGA = { viewport: { width: 1440, height: 900 } }
 const CELULAR = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const PASSO_DO_ARRASTO_PX = 20
+const QUADROS_PARA_ROLAGEM_PARADA = 15
 const PEDACO_DO_3D = /pagina-principal-3d|palmilha\.glb/
 /** O navegador registra sozinho, como erro do console, a requisição que bloqueamos de propósito. */
 const ERRO_DE_REDE_BLOQUEADA = /Failed to load resource/
@@ -21,8 +22,8 @@ let chrome
 let endereco
 
 before(async () => {
-  await build({ root: RAIZ, logLevel: 'error' })
-  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
+  await construirSeNecessario()
+  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: PORTA_DO_BUILD, strictPort: true } })
   endereco = servidor.resolvedUrls.local[0]
   chrome = await abrirNavegador()
 })
@@ -57,10 +58,31 @@ async function arrastarComODedo(contexto, pagina, { x, y, dx, dy }) {
   await tocar('touchEnd')
 }
 
+/** Espera a inércia do toque acabar: a mesma rolagem por vários quadros seguidos. */
+const esperarRolagemParar = (pagina) =>
+  pagina.evaluate(
+    (quadros) =>
+      new Promise((resolver) => {
+        let anterior
+        let parados = 0
+        const conferir = () => {
+          parados = window.scrollY === anterior ? parados + 1 : 0
+          anterior = window.scrollY
+          if (parados === quadros) resolver()
+          else requestAnimationFrame(conferir)
+        }
+        conferir()
+      }),
+    QUADROS_PARA_ROLAGEM_PARADA,
+  )
+
 async function centroDoGesto(pagina) {
   const caixa = await pagina.locator('[data-gesto-de-giro]').boundingBox()
   return { x: Math.round(caixa.x + caixa.width / 2), y: Math.round(caixa.y + caixa.height / 2) }
 }
+
+const SEM_TOQUE_POR_CDP =
+  navegadorEmUso() !== 'chromium' && 'o arrasto com o dedo usa o protocolo do DevTools (CDP), que só o Chromium tem'
 
 describe('visualizador 3D na página principal (build servido em /plantea/)', () => {
   test('o pedaço do 3D só é requisitado depois do load, e html.com-3d vem com o primeiro quadro', { timeout: 60_000 }, async () => {
@@ -71,7 +93,8 @@ describe('visualizador 3D na página principal (build servido em /plantea/)', ()
       const depoisDoLoad = []
       let carregou = false
       pagina.on('request', (pedido) => (carregou ? depoisDoLoad : antesDoLoad).push(pedido.url()))
-      pagina.on('load', () => (carregou = true))
+      // o Firefox emite também o load do about:blank, antes de pedir o documento
+      pagina.on('load', () => (carregou = pagina.url() !== 'about:blank'))
       await pagina.goto(`${endereco}?teste`)
       assert.deepEqual(antesDoLoad.filter((url) => PEDACO_DO_3D.test(url)), [], 'nada do 3D antes do load')
       assert.ok(antesDoLoad.some((url) => url.includes('topo-')), 'a imagem do topo vem antes (D-07)')
@@ -105,7 +128,7 @@ describe('visualizador 3D na página principal (build servido em /plantea/)', ()
     }
   })
 
-  test('em 390 px com toque: arrasto vertical sobre a palmilha rola a página; o horizontal gira sem rolar', { timeout: 60_000 }, async () => {
+  test('em 390 px com toque: arrasto vertical sobre a palmilha rola a página; o horizontal gira sem rolar', { timeout: 60_000, skip: SEM_TOQUE_POR_CDP }, async () => {
     const { contexto, pagina, erros } = await abrir(chrome, CELULAR)
     try {
       assert.equal(await pagina.evaluate(() => window.__plantea.lenisAtivo), false, 'no toque a rolagem é a nativa')
@@ -117,6 +140,7 @@ describe('visualizador 3D na página principal (build servido em /plantea/)', ()
       assert.ok(rolagem > 150, `o arrasto vertical rolou a página (${rolagem} px)`)
       assert.ok(Math.abs((await estadoDa(pagina)).giro.y) < 0.01, 'e não girou a palmilha')
 
+      await esperarRolagemParar(pagina)
       await pagina.evaluate(() => window.__plantea.rolarPara(0))
       await pagina.waitForFunction(() => window.scrollY === 0)
       await arrastarComODedo(contexto, pagina, { ...(await centroDoGesto(pagina)), dx: -160, dy: 0 })

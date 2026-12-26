@@ -1,5 +1,6 @@
 // Servidor de desenvolvimento e Chrome do sistema para os testes e capturas do protótipo.
-// Usa playwright-core com o Chrome instalado na máquina: nenhum navegador é baixado.
+// Usa playwright-core com o Chrome instalado na máquina: nenhum Chrome é baixado.
+// Firefox e WebKit, que só a suíte completa usa, vêm do `npx playwright-core install firefox webkit`.
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright-core'
 import { build, createServer, preview } from 'vite'
@@ -83,6 +84,17 @@ function semWebGLNoContexto(navegador) {
     return contexto
   }
   return navegador
+}
+
+/** Deslocamento das portas por navegador, para a suíte completa rodar os três ao mesmo tempo. */
+const DESLOCAMENTO_DE_PORTA = Object.freeze({ chromium: 0, firefox: 100, webkit: 200 })
+
+/** A porta do arquivo de teste no navegador em uso; no Chromium é a própria porta base. */
+export const portaDoNavegador = (portaBase) => portaBase + DESLOCAMENTO_DE_PORTA[navegadorEmUso()]
+
+/** Constrói o dist/, a não ser que rodar-suite.mjs já o tenha construído (`DIST_CONSTRUIDO`). */
+export async function construirSeNecessario() {
+  if (!process.env.DIST_CONSTRUIDO) await build({ root: fileURLToPath(RAIZ_DO_PROJETO), logLevel: 'error' })
 }
 
 /**

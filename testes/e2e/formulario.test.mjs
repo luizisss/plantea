@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { build, preview } from 'vite'
-import { abrirNavegador } from './ambiente.mjs'
+import { preview } from 'vite'
+import { abrirNavegador, construirSeNecessario, portaDoNavegador } from './ambiente.mjs'
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
-const PORTA_DO_BUILD = 4175
+const PORTA_DO_BUILD = portaDoNavegador(4175)
 const CAMINHO_DO_OBRIGADO = '/plantea/obrigado/'
 const COMPUTADOR = { viewport: { width: 1440, height: 900 } }
 const MENSAGENS_DOS_QUATRO_ERROS = [
@@ -23,8 +23,8 @@ let origem
 let enderecoDaPagina
 
 before(async () => {
-  await build({ root: RAIZ, logLevel: 'error' })
-  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { port: PORTA_DO_BUILD, strictPort: true } })
+  await construirSeNecessario()
+  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: PORTA_DO_BUILD, strictPort: true } })
   enderecoDaPagina = servidor.resolvedUrls.local[0]
   origem = new URL(enderecoDaPagina).origin
   chrome = await abrirNavegador({ semWebGL: true })
