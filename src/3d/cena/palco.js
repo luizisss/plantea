@@ -1,5 +1,5 @@
-import { ACESFilmicToneMapping, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, WebGLRenderer } from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { ACESFilmicToneMapping, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three'
+import { cederAPagina } from './ceder.js'
 
 /** Lente de fotografia de produto: pouca deformação de perspectiva. */
 export const CAMPO_DE_VISAO_GRAUS = 35
@@ -26,10 +26,6 @@ export function criarPalco(canvas, { densidade }) {
   renderizador.setClearColor(0x000000, 0)
 
   const cena = new Scene()
-  const geradorDeAmbiente = new PMREMGenerator(renderizador)
-  const ambiente = geradorDeAmbiente.fromScene(new RoomEnvironment(), 0.04).texture
-  geradorDeAmbiente.dispose()
-  cena.environment = ambiente
   cena.environmentIntensity = INTENSIDADE_AMBIENTE
 
   const camera = new PerspectiveCamera(CAMPO_DE_VISAO_GRAUS, 1, PERTO_M, LONGE_M)
@@ -45,19 +41,34 @@ export function criarPalco(canvas, { densidade }) {
   }
   redimensionar()
 
-  /** Libera geometrias, materiais e texturas da cena (o renderizador não faz isso sozinho). */
-  function liberarCena() {
-    const texturas = new Set([ambiente])
+  const materiaisDe = (objeto) => [objeto.material ?? []].flat()
+
+  function texturasDaCena() {
+    const texturas = new Set(cena.environment ? [cena.environment] : [])
     cena.traverse((objeto) => {
-      objeto.geometry?.dispose()
-      const materiais = [objeto.material ?? []].flat()
-      for (const material of materiais) {
+      for (const material of materiaisDe(objeto)) {
         for (const valor of Object.values(material)) if (valor?.isTexture) texturas.add(valor)
         for (const { value } of Object.values(material.uniforms ?? {})) if (value?.isTexture) texturas.add(value)
-        material.dispose()
       }
     })
-    for (const textura of texturas) textura.dispose()
+    return texturas
+  }
+
+  /** Libera geometrias, materiais e texturas da cena (o renderizador não faz isso sozinho). */
+  function liberarCena() {
+    for (const textura of texturasDaCena()) textura.dispose()
+    cena.traverse((objeto) => {
+      objeto.geometry?.dispose()
+      for (const material of materiaisDe(objeto)) material.dispose()
+    })
+  }
+
+  /** Envia as texturas à GPU uma por tarefa: no primeiro desenho iriam todas juntas e travariam a página. */
+  async function enviarTexturas() {
+    for (const textura of texturasDaCena()) {
+      renderizador.initTexture(textura)
+      await cederAPagina()
+    }
   }
 
   return {
@@ -65,11 +76,16 @@ export function criarPalco(canvas, { densidade }) {
     cena,
     camera,
     redimensionar,
+    /** @param {import('three').Texture} ambiente ambiente de luz filtrado (`carregarAmbiente`) */
+    definirAmbiente(ambiente) {
+      cena.environment = ambiente
+    },
     /** @param {number} novaDensidade densidade de pixels */
     definirDensidade(novaDensidade) {
       densidadeAtual = novaDensidade
       redimensionar()
     },
+    enviarTexturas,
     desenhar: () => renderizador.render(cena, camera),
     /** Compila os programas da cena como ela está agora; a página continua respondendo enquanto a GPU trabalha. */
     compilar: () => renderizador.compileAsync(cena, camera),

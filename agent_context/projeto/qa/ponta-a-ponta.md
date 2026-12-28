@@ -1,4 +1,4 @@
-# QA — testes ponta a ponta (2026-12-26)
+# QA — testes ponta a ponta (2026-12-27)
 
 Tarefa `qualidade/testes-ponta-a-ponta`. Comando: `npm run build && npm test`, contra o build servido em `/plantea/`.
 
@@ -6,11 +6,11 @@ Tarefa `qualidade/testes-ponta-a-ponta`. Comando: `npm run build && npm test`, c
 
 | Navegador | Testes | Passaram | Falharam | Pulados |
 |---|---|---|---|---|
-| Chromium (Chrome do sistema) | 49 | 49 | 0 | 0 |
-| Firefox 162 (playwright 1586) | 49 | 48 | 0 | 1 |
-| WebKit 27.2 (playwright 2405) | 49 | 48 | 0 | 1 |
+| Chromium (Chrome do sistema) | 51 | 51 | 0 | 0 |
+| Firefox 162 (playwright 1586) | 51 | 50 | 0 | 1 |
+| WebKit 27.2 (playwright 2405) | 51 | 50 | 0 | 1 |
 
-Suíte completa aprovada em 2 execuções seguidas, com os três navegadores em paralelo (cerca de 3 min 15 s). Unidade: 155/155.
+Suíte completa aprovada em 2026-12-27, com os três navegadores em paralelo. Unidade: 160/160. Protótipo: 21/21.
 
 ## Cobertura
 
@@ -25,6 +25,7 @@ Suíte completa aprovada em 2 execuções seguidas, com os três navegadores em 
 | Validação e envio do formulário, com e sem JavaScript | `formulario` |
 | Sem WebGL, 3D bloqueado e movimento reduzido | `visualizador` |
 | Nenhum `%…%` no HTML final | `pagina` |
+| Tela de carregamento: sai com o 3D, sem ele ou em 4 s | `pagina` |
 
 ## Falhas encontradas (todas dos testes, nenhuma do site)
 

@@ -22,7 +22,7 @@ const FRACAO_CONCHA = 0.09
 const SUBIDA_MINIMA_CONCHA_MM = 10
 const DISTANCIA_MINIMA_ANCORAS_M = 0.03
 const MAXIMO_TRIANGULOS = 60_000
-const MAXIMO_BYTES = 1_500_000
+const MAXIMO_BYTES = 2_000_000
 
 const ALVOS_DE_USO = ['uso_corrida', 'uso_trabalho']
 const TOLERANCIA_ESPESSURA_ALVO_MM = 1
@@ -231,7 +231,7 @@ test('tem no máximo 60 mil triângulos', () => {
   assert.ok(total <= MAXIMO_TRIANGULOS, `${total} triângulos`)
 })
 
-test('o arquivo tem no máximo 1,5 MB', () => {
+test('o arquivo tem no máximo 2 MB', () => {
   const bytes = statSync(CAMINHO_GLB).size
   assert.ok(bytes <= MAXIMO_BYTES, `${(bytes / 1024 / 1024).toFixed(2)} MB`)
 })

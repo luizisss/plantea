@@ -6,6 +6,7 @@ import { partesDaCena, prepararPaginaDaHistoria } from '../src/js/pagina-da-hist
 import { motivoParaComecarLeve, motivoParaFicarSem3d } from '../src/js/suporte-3d.js'
 
 const URL_DO_MODELO = `${import.meta.env.BASE_URL}modelos/palmilha.glb`
+const URL_DO_AMBIENTE = `${import.meta.env.BASE_URL}modelos/ambiente.bin`
 const parametros = new URLSearchParams(location.search)
 const emTeste = parametros.has('teste')
 const raiz = document.documentElement
@@ -36,6 +37,7 @@ async function iniciar3d() {
     experiencia = await iniciarExperiencia3d({
       ...partesDaCena(preferencias),
       urlModelo: URL_DO_MODELO,
+      urlAmbiente: URL_DO_AMBIENTE,
       aparencia: APARENCIA_DIRECAO_E,
       comecarLeve: motivoParaComecarLeve() !== null,
       // Só em teste: ?quadros-minimos força (ou evita) os degraus do modo leve em qualquer máquina.

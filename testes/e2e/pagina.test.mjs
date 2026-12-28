@@ -247,3 +247,32 @@ describe('página principal (build servido em /plantea/)', () => {
     })
   }
 })
+
+describe('tela de carregamento', () => {
+  const visivel = (pagina) => pagina.locator('.carregamento').evaluate((tela) => getComputedStyle(tela).visibility === 'visible')
+
+  test('cobre a página desde o começo e sai no prazo mesmo se o 3D nunca responder', async () => {
+    const contexto = await chrome.newContext()
+    const pagina = await contexto.newPage()
+    try {
+      // O módulo da página fica pendente: é o pior caso, nem `com-3d` nem `sem-3d` chegam.
+      await pagina.route('**/*.js', () => {})
+      await pagina.goto(enderecoDaPagina, { waitUntil: 'commit' })
+      await pagina.locator('.carregamento').waitFor({ state: 'visible' })
+      await pagina.locator('.carregamento').waitFor({ state: 'hidden', timeout: 8000 })
+    } finally {
+      await contexto.close()
+    }
+  })
+
+  test('sai assim que a página desiste do 3D, e nunca aparece sem JavaScript', async () => {
+    const { contexto, pagina } = await abrir()
+    await pagina.waitForFunction(() => document.documentElement.classList.contains('sem-3d'))
+    await pagina.locator('.carregamento').waitFor({ state: 'hidden', timeout: 2000 })
+    await contexto.close()
+
+    const semJs = await abrir({ javaScriptEnabled: false })
+    assert.equal(await visivel(semJs.pagina), false)
+    await semJs.contexto.close()
+  })
+})

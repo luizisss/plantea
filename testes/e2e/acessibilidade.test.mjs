@@ -31,8 +31,8 @@ after(async () => {
   await new Promise((resolver) => (servidor ? servidor.httpServer.close(resolver) : resolver()))
 })
 
-async function abrir(navegador, caminho, largura) {
-  const contexto = await navegador.newContext({ viewport: { width: largura, height: 900 }, reducedMotion: 'reduce' })
+async function abrir(navegador, caminho, largura, reducedMotion = 'reduce') {
+  const contexto = await navegador.newContext({ viewport: { width: largura, height: 900 }, reducedMotion })
   const pagina = await contexto.newPage()
   await pagina.goto(`http://127.0.0.1:${PORTA}/plantea/${caminho}?teste`, { waitUntil: 'load' })
   return pagina
@@ -98,7 +98,7 @@ describe('contraste sobre os fundos coloridos', () => {
       const alvos = (regras) => regras.flatMap((r) => r.nodes.map((n) => `${n.target}: ${n.any[0]?.message}`))
       assert.deepEqual(alvos(violations), [])
       // A seta do botão é decorativa (aria-hidden) e o axe não mede esse caractere.
-      assert.deepEqual(alvos(incomplete).filter((alvo) => !alvo.startsWith('span[aria-hidden="true"]')), [])
+      assert.deepEqual(alvos(incomplete).filter((alvo) => !alvo.includes('span[aria-hidden="true"]:')), [])
       await pagina.context().close()
     })
   }
@@ -141,6 +141,23 @@ describe('estrutura e teclado', () => {
       await pagina.context().close()
     })
   }
+
+  test('principal com movimento: o foco já chega na tela, sem esperar a rolagem suave', async () => {
+    const pagina = await abrir(com3d, '', 1440, 'no-preference')
+    await esperarCena(pagina)
+    const foraDaTela = []
+    for (let i = 0; i < 12; i++) {
+      await pagina.keyboard.press('Tab')
+      const fora = await pagina.evaluate(async () => {
+        await new Promise((resolver) => requestAnimationFrame(() => requestAnimationFrame(resolver)))
+        const { top, bottom } = document.activeElement.getBoundingClientRect()
+        return bottom > 0 && top < innerHeight ? '' : document.activeElement.outerHTML.slice(0, 90)
+      })
+      if (fora) foraDaTela.push(fora)
+    }
+    assert.deepEqual(foraDaTela, [])
+    await pagina.context().close()
+  })
 
   test('principal: voltando com Shift+Tab no celular, a faixa de aviso não cobre o foco', async () => {
     const pagina = await abrir(sem3d, '', 390)

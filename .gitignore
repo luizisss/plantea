@@ -18,3 +18,7 @@ agent_context/projeto/SKILLS.md
 agent_context/metricas.jsonl
 .taste-skill/
 __pycache__/
+
+# Skill de terceiros (121 MB): instalada de github.com/Leonxlnx/taste-skill, commit 033b4aa
+agent_context/skills/design-taste-frontend/
+.taste-skill/

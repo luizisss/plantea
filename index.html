@@ -30,9 +30,77 @@
     <link rel="icon" href="%BASE%marca/plantea.svg" type="image/svg+xml" />
     <link rel="preload" href="%BASE%fontes/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="%BASE%fontes/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Tela de carregamento: cobre a página até o primeiro quadro do 3D (com-3d), a desistência dele (sem-3d) ou o
+         prazo, o que vier antes. Fica aqui, e não no CSS externo, para já estar no primeiro desenho da página; sem
+         JavaScript ela nunca aparece. -->
+    <script>
+      document.documentElement.classList.add('carregando')
+      setTimeout(() => document.documentElement.classList.remove('carregando'), 4000)
+    </script>
+    <style>
+      .carregamento {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1.25rem;
+        background: #2a1650;
+        color: #f6f3fc;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.5s ease, visibility 0s 0.5s;
+      }
+      .carregando:not(.com-3d, .sem-3d) .carregamento {
+        opacity: 1;
+        visibility: visible;
+        transition: none;
+      }
+      .carregamento__marca {
+        font: 400 clamp(2.5rem, 8vw, 4.5rem) / 1 Anton, Impact, sans-serif;
+        text-transform: uppercase;
+      }
+      .carregamento__barra {
+        width: 12rem;
+        height: 4px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: rgb(246 243 252 / 0.2);
+      }
+      .carregamento__barra::before {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: #ff6a3d;
+        animation: carregamento 1.1s ease-in-out infinite alternate;
+      }
+      @keyframes carregamento {
+        to {
+          transform: translateX(150%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .carregamento {
+          transition: none;
+        }
+        .carregamento__barra::before {
+          width: 100%;
+          animation: none;
+        }
+      }
+    </style>
     <script type="module" src="/src/js/pagina-principal.js"></script>
   </head>
   <body>
+    <div class="carregamento" role="status">
+      <span class="carregamento__marca" aria-hidden="true">Plantea</span>
+      <span class="carregamento__barra" aria-hidden="true"></span>
+      <span>Carregando a palmilha em 3D</span>
+    </div>
+
     <p class="aviso">Projeto de portfólio. A Plantea é uma marca fictícia e nada aqui está à venda.</p>
 
     <canvas

@@ -1,7 +1,9 @@
 import { Box3 } from 'three'
 import { carregarPalmilha } from '../3d/modelo/carregar.js'
+import { cederAPagina } from '../3d/cena/ceder.js'
 import { montarQuadros, poseNaPosicao, POSE_BASE, posesDiferentes, secaoNaPosicao } from '../3d/cena/coreografia.js'
-import { criarDensidadeAdaptativa } from '../3d/cena/densidade-adaptativa.js'
+import { carregarAmbiente } from '../3d/cena/ambiente.js'
+import { criarDensidadeAdaptativa, densidadeIdeal } from '../3d/cena/densidade-adaptativa.js'
 import { criarProgressaoDeDegraus, DEGRAUS_LEVES } from '../3d/cena/degraus-leves.js'
 import { criarEncenacao, PRESENCA_MINIMA } from '../3d/cena/encenacao.js'
 import { camposDasEscolhas, USOS } from '../3d/cena/escolhas.js'
@@ -19,8 +21,6 @@ import { ligarGestoDeGiro } from './gesto-de-giro.js'
 import { acompanharSecoes } from './posicao-na-pagina.js'
 import { gsap, ScrollTrigger } from './rolagem.js'
 
-/** Densidade de pixels máxima: 2 no computador, 1,5 no celular (custo de preenchimento). */
-const DENSIDADE_MAXIMA = Object.freeze({ largo: 2, estreito: 1.5 })
 /** Abaixo disto a imagem fica borrada demais; melhor aceitar menos quadros. */
 const DENSIDADE_MINIMA = 0.6
 
@@ -86,6 +86,7 @@ function perseguirPose(atual, alvo, dt) {
  * @param {HTMLElement[]} partes.secoes seções da história com `data-cena`, na ordem do HTML
  * @param {Record<string, HTMLElement>} partes.rotulos elemento do rótulo de cada camada
  * @param {string} partes.urlModelo
+ * @param {string} partes.urlAmbiente ambiente de luz pronto (`npm run ambiente`)
  * @param {boolean} partes.movimentoReduzido
  * @param {{ alvo: () => { x: number, y: number } } | null} partes.cursor null quando não há cursor
  * @param {number} [partes.densidadeMinima] piso da densidade adaptativa (padrão 0,6)
@@ -110,6 +111,7 @@ export async function iniciarExperiencia3d({
   secoes,
   rotulos,
   urlModelo,
+  urlAmbiente,
   movimentoReduzido,
   cursor,
   densidadeMinima = DENSIDADE_MINIMA,
@@ -123,23 +125,28 @@ export async function iniciarExperiencia3d({
   superficieDoGesto = null,
   escolhas = SEM_ESCOLHAS,
 }) {
+  const densidadeDaJanela = () =>
+    densidadeIdeal({ largura: window.innerWidth, altura: window.innerHeight, densidadeDaTela: window.devicePixelRatio })
+  let densidadeInicial = densidadeDaJanela()
+  // Antes de baixar o modelo: logo depois de `aquecerGpu` o contexto abre em poucos milissegundos.
+  const palco = criarPalco(canvas, { densidade: densidadeInicial })
+  const [palmilha, ambiente] = await Promise.all([carregarPalmilha(urlModelo), carregarAmbiente(urlAmbiente)])
+  palco.definirAmbiente(ambiente)
+  await cederAPagina()
+  const relevoDaEspuma = criarRealceDeRelevo(palmilha.camadas.amortecimento.material)
+  const escaneamento = criarEscaneamento(palmilha, aparencia.escaneamento)
+  await cederAPagina()
   const nomesDasSecoes = secoes.map((secao) => secao.dataset.cena)
   let formato = formatoDaTela(window.innerWidth)
-  const densidadeInicial = Math.min(window.devicePixelRatio, DENSIDADE_MAXIMA[formato])
-  const palco = criarPalco(canvas, { densidade: densidadeInicial })
-  const densidade = criarDensidadeAdaptativa({
-    inicial: densidadeInicial,
-    minima: Math.min(densidadeMinima, densidadeInicial),
-  })
+  const novaDensidadeAdaptativa = () =>
+    criarDensidadeAdaptativa({ inicial: densidadeInicial, minima: Math.min(densidadeMinima, densidadeInicial) })
+  let densidade = novaDensidadeAdaptativa()
   let monitor = criarMonitorDeQuadros({ minimo: quadrosMinimos })
   const progressaoLeve = criarProgressaoDeDegraus()
-  const palmilha = await carregarPalmilha(urlModelo)
   palco.cena.add(palmilha.grupo)
   const caixaDaPalmilha = new Box3().setFromObject(palmilha.grupo)
 
   const iluminacao = criarIluminacao(palco.cena, aparencia.recorte)
-  const relevoDaEspuma = criarRealceDeRelevo(palmilha.camadas.amortecimento.material)
-  const escaneamento = criarEscaneamento(palmilha, aparencia.escaneamento)
   const zonas = criarZonas(palmilha.camadas.cobertura.material, caixaDaPalmilha, { cores: aparencia.zonas ?? APARENCIA_NEUTRA.zonas })
   const encenacao = criarEncenacao({ palmilha, camera: palco.camera })
   const sombra = criarSombraDeContato(palmilha.camadas, aparencia.sombra)
@@ -279,6 +286,8 @@ export async function iniciarExperiencia3d({
     if (novaDensidade !== null) {
       palco.definirDensidade(novaDensidade)
       desenhado.forcar = true
+      // Enquanto só a superamostragem é cortada, a cena ainda não está leve demais para o aparelho: mede de novo.
+      if (novaDensidade >= Math.min(window.devicePixelRatio, 1)) monitor = criarMonitorDeQuadros({ minimo: quadrosMinimos })
     }
     const resultado = monitor.registrarQuadro(dt)
     if (resultado?.abaixo) aoMediaAbaixoDoMinimo(resultado.media)
@@ -324,16 +333,29 @@ export async function iniciarExperiencia3d({
   }
   const desligarLaco = () => gsap.ticker.remove(quadro)
   const aoMudarVisibilidade = () => (document.hidden ? desligarLaco() : ligarLaco())
+  /** Zoom do navegador ou outro monitor: a densidade recomeça da ideal, salvo no modo leve, que já a fixou. */
+  function ajustarDensidadeAJanela() {
+    const ideal = densidadeDaJanela()
+    if (ideal === densidadeInicial || progressaoLeve.aplicados().includes(DEGRAUS_LEVES.densidadeMinima)) return
+    densidadeInicial = ideal
+    densidade = novaDensidadeAdaptativa()
+    palco.definirDensidade(ideal)
+  }
   const aoRedimensionar = () => {
     formato = formatoDaTela(window.innerWidth)
+    ajustarDensidadeAJanela()
     palco.redimensionar()
     etiquetas.redimensionar()
     montarRoteiro()
     desenhado.forcar = true
   }
-  // Antes da espera: a tela pode girar enquanto os sombreadores compilam.
+  // A tela pode ter girado durante o carregamento e pode girar enquanto os sombreadores compilam.
+  aoRedimensionar()
   window.addEventListener('resize', aoRedimensionar)
   encenar()
+  // Depois da compilação, e não antes: com a GPU ainda ocupada, a primeira textura espera por ela na thread principal.
+  await palco.compilar()
+  await palco.enviarTexturas()
   await escaneamento.prepararSombreadores(palco)
   document.addEventListener('visibilitychange', aoMudarVisibilidade)
   ScrollTrigger.refresh()

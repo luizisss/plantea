@@ -150,6 +150,39 @@
   }
 }
 
+/* ---------- Tablet e notebook estreito (formato `medio` do roteiro): o texto cede largura para a palmilha ---------- */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .com-3d .passos {
+    max-width: 44vw;
+  }
+
+  .com-3d .para-quem > * {
+    max-width: 50vw;
+  }
+
+  .com-3d .cartoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .com-3d .ficha {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .com-3d .especificacoes dl > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+
+  /* Só o nome: com a descrição, os três rótulos se cobrem; ela está no cartão de cada camada. */
+  .com-3d .rotulos span {
+    display: none;
+  }
+
+  .com-3d .rotulos strong {
+    padding-bottom: 0.25rem;
+    border-radius: 0.5rem;
+  }
+}
+
 /* ---------- Chamada final: o formulário sobre o close da colmeia ---------- */
 .com-3d .chamada__texto {
   padding: 1.75rem 2rem;
@@ -247,6 +280,12 @@
   .com-3d .camadas__abertura {
     grid-template-columns: minmax(0, 1fr);
     margin-bottom: 0;
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .com-3d [data-cena='camadas'] > .miolo > * {
+      max-width: 44vw;
+    }
   }
 
   .com-3d .camadas__abertura .moldura,

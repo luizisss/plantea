@@ -6,7 +6,7 @@ Convenções deste arquivo:
 - `*palavra*` = a palavra em Fraunces itálico coral nos títulos (direção E).
 - **Origem** em cada seção = de onde vem cada afirmação (PRD, BRIEFING, SDD, `product-marketing.md`).
 - `%PORTFOLIO_URL%`, `%BASE%` = marcadores trocados no build (SDD D-03).
-- Status: **escrito e revisado em 2026-12-19, aguardando aprovação** (`conteudo/aprovacao-copy`).
+- Status: **aprovado pelo Luiz em 2026-12-19 e, já na página montada, em 2026-12-27**. A seção 17 entrou depois da aprovação.
 
 ## Diagnóstico (antes de escrever)
 
@@ -266,6 +266,16 @@ Do 34 ao 46.
 **Origem:** PRD Acessibilidade, F2; SDD § Rótulos das camadas.
 
 > Palmilha Plantea em 3D. Tem arco do lado de dentro, concha em volta do calcanhar e três camadas: base de TPU impressa em 3D, em colmeia, amortecimento de espuma de EVA e cobertura de tecido respirável, com o logotipo gravado no calcanhar.
+
+---
+
+## 17. Tela de carregamento (`index.html`)
+
+**Origem:** pedido do Luiz em 2026-12-27.
+
+> Plantea
+>
+> Carregando a palmilha em 3D
 
 ---
 

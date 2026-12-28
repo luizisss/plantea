@@ -1,5 +1,5 @@
 // Capturas da página principal com 3D, em alguns pontos da rolagem, para olhar o enquadramento da palmilha
-// (não cobre texto nem fica cortada). Uso: npm run capturas:pagina -- [1440|390] [prefixo-do-momento]
+// (não cobre texto nem fica cortada). Uso: npm run capturas:pagina -- [1440|1024|768|390] [prefixo-do-momento]
 // Constrói o site, serve em /plantea/ (vite preview) e grava em shots/pagina-3d-<tela>-<momento>.png (pasta fora do git).
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +12,8 @@ const PORTA = 4176
 
 const TELAS = {
   1440: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  1024: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 },
+  768: { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 1 },
   390: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 }
 

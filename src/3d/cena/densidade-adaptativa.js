@@ -10,6 +10,24 @@ const JANELAS_BOAS_PARA_SUBIR = 5
 const JANELAS_DE_QUARENTENA = 10
 const JANELA_S = 1
 const FATOR_DO_PASSO = 0.8
+
+/** Teto da densidade: acima disto o olho não vê diferença e a GPU paga por ela. */
+const DENSIDADE_PLENA = 2
+/** A cena não tem MSAA: numa tela comum, desenhar com o dobro da densidade e reduzir é o que alisa as bordas. */
+const SUPERAMOSTRAGEM = 2
+/** Teto de pixels da superamostragem (uma tela 4K), para monitores grandes não pagarem quatro vezes isso. */
+const PIXELS_MAXIMOS = 3840 * 2160
+
+/**
+ * Densidade em que a cena começa numa janela: a que alisa as bordas, dentro dos tetos, e nunca abaixo da própria tela
+ * (até a densidade plena). O zoom do navegador muda `densidadeDaTela` e o tamanho da janela.
+ * @param {{ largura: number, altura: number, densidadeDaTela: number }} janela medidas em px de CSS
+ */
+export function densidadeIdeal({ largura, altura, densidadeDaTela }) {
+  const semSuperamostragem = Math.min(densidadeDaTela, DENSIDADE_PLENA)
+  const tetoDePixels = Math.sqrt(PIXELS_MAXIMOS / (largura * altura))
+  return Math.max(semSuperamostragem, Math.min(densidadeDaTela * SUPERAMOSTRAGEM, DENSIDADE_PLENA, tetoDePixels))
+}
 /** O primeiro segundo tem compilação de shaders e envio de texturas; não conta. */
 const AQUECIMENTO_S = 1
 const FOLGA = 1e-9
@@ -31,11 +49,12 @@ export function criarDensidadeAdaptativa({ inicial, minima }) {
   let janelasDesdeAFalha = 0
   let fixadaNaMinima = false
 
-  function descer() {
+  /** Uma placa muito abaixo da meta desce de uma vez o que falta (o custo cresce com o quadrado da densidade). */
+  function descer(quadrosPorSegundo) {
     densidadeQueFalhou = densidade
     janelasDesdeAFalha = 0
     janelasBoas = 0
-    densidade = Math.max(minima, densidade * FATOR_DO_PASSO)
+    densidade = Math.max(minima, densidade * Math.min(FATOR_DO_PASSO, Math.sqrt(quadrosPorSegundo / QUADROS_POR_SEGUNDO_PARA_SUBIR)))
     return densidade
   }
 
@@ -47,7 +66,7 @@ export function criarDensidadeAdaptativa({ inicial, minima }) {
 
   function avaliarJanela(quadrosPorSegundo) {
     janelasDesdeAFalha += 1
-    if (quadrosPorSegundo < QUADROS_POR_SEGUNDO_PARA_DESCER) return densidade > minima + FOLGA ? descer() : null
+    if (quadrosPorSegundo < QUADROS_POR_SEGUNDO_PARA_DESCER) return densidade > minima + FOLGA ? descer(quadrosPorSegundo) : null
     janelasBoas = quadrosPorSegundo >= QUADROS_POR_SEGUNDO_PARA_SUBIR ? janelasBoas + 1 : 0
     if (janelasBoas < JANELAS_BOAS_PARA_SUBIR) return null
     janelasBoas = 0

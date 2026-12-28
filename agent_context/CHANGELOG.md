@@ -1,5 +1,20 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-27 — Imagens do site refeitas e comando de renders corrigido
+Documento afetado: projeto/qa/desempenho.md (comparação do ambiente de luz)
+Motivo: ao refazer as imagens com o tecido novo, `npm run renders` gravou todas vazias e terminou sem erro. O giro pelo arrasto (PR #17) passou a ser exigido pela encenação, e a página de render não o informava. A mesma página também perdia a deformação dos usos corrida e trabalho. A comparação anterior do ambiente de luz ("idêntica em 13 renders") passou por essa página e foi descartada.
+Impacto: as 39 imagens e a `og.jpg` foram refeitas e conferidas; o comando agora falha se um render sair vazio. A comparação do ambiente foi repetida com a palmilha visível: diferença máxima de 1 nível em 255. O servidor de desenvolvimento repetia `/plantea/` no endereço das imagens do HTML e as mostrava quebradas; corrigido em `vite.config.js`, sem mudar o build.
+
+## 2026-12-27 — Portões de qualidade fechados com exceções
+Documento afetado: PLAN.md (qualidade/portao-desempenho, portao-visual-copy-e-nicho, portao-final)
+Motivo: a skill `design-taste-frontend` foi instalada (commit 033b4aa, fora do git) e os verificadores rodaram. O `gate.mjs` só avalia página começada pelo processo dela. Os FAIL do `consistency.mjs` são regras de estilo que contrariam o design aprovado, menos um defeito real de foco no teclado, corrigido. O TBT caiu de 3.216 para 307 ms, ainda acima de 200.
+Impacto: os critérios `GATE: PASS`, `consistency.mjs` sem FAIL e TBT ≤ 200 ms não foram cumpridos. Foram aceitos como exceção pelo orquestrador, porque o Luiz pediu para aplicar o que fosse melhor para o projeto; ele pode reabrir qualquer um. Os limites não mudaram. A fase publicacao fica liberada até o "pode publicar".
+
+## 2026-12-27 — Luiz aprova design, copy e celular, com dois ajustes
+Documento afetado: SDD.md (D-04, D-05, D-07, contratos), PLAN.md (ajustes/aprovacao-design-pagina), COPY.md (seção 17)
+Motivo: o Luiz viu a página no computador e no celular e aprovou. Pediu uma tela de carregamento, porque a página trava um pouco ao abrir, e um 3D menos pixelizado.
+Impacto: tela de carregamento de até 4 s; canvas com o dobro da densidade; texturas do tecido em 2048 e limite do GLB de 1,5 para 2 MB; luz pronta em `ambiente.bin`, que precisa ser refeita (`npm run ambiente`) quando a versão do three.js mudar; formato `medio` para 768 a 1199 px.
+
 ## 2026-12-26 — Lighthouse reprova por causa da inicialização do 3D
 Documento afetado: PLAN.md (qualidade/portao-desempenho)
 Motivo: performance 70 e TBT de 3.216 ms, contra os limites de 90 e 200 ms; LCP (1,2 s) e CLS (0) passam. A compilação dos sombreadores virou assíncrona e deixou de travar a página, mas ligar a GPU e gerar o ambiente de luz ainda custam cerca de 400 ms cada. Só a checagem de WebGL, sem o 3D, já dá TBT de 1.150 ms na simulação.

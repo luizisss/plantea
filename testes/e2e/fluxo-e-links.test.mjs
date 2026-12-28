@@ -153,7 +153,8 @@ describe('portfólio', () => {
         assert.equal(await aviso.count(), 1, `aviso em ${lugar}`)
         assert.match(await aviso.innerText(), /portfólio/i, `aviso em ${lugar} fala de portfólio`)
       }
-      assert.equal(await pagina.evaluate(() => document.body.firstElementChild.className), 'aviso', 'o aviso é o primeiro bloco da página')
+      // a tela de carregamento é temporária e cobre a página; o primeiro bloco de conteúdo continua sendo o aviso
+      assert.equal(await pagina.evaluate(() => document.querySelector('body > :not(.carregamento)').className), 'aviso', 'o aviso é o primeiro bloco da página')
     } finally {
       await contexto.close()
     }

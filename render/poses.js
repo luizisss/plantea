@@ -3,13 +3,12 @@ import { pontoNaCamadaAberta } from '../src/3d/cena/explosao.js'
 
 /**
  * O que a página de render fotografa: a pose da palmilha (mesmos campos da experiência 3D) e, quando preciso,
- * quais camadas aparecem, o alvo de deformação do uso e se as zonas do mapa de apoio ficam acesas.
+ * quais camadas aparecem e se as zonas do mapa de apoio ficam acesas.
  * Puro (sem three.js). Fotografia estática: sem cursor, sem flutuação, sem sombra de contato.
  *
  * @typedef {object} Cena
  * @property {import('../src/3d/cena/coreografia.js').Pose} pose
  * @property {string[]} [camadas] só estas camadas ficam visíveis (padrão: as três)
- * @property {'uso_corrida'|'uso_trabalho'} [uso] alvo de deformação a 100% (padrão: dia a dia, sem alvo)
  * @property {boolean} [zonas] acende calcanhar, arco e antepé
  */
 
@@ -47,8 +46,8 @@ export const CENAS = Object.freeze({
   'vista-de-cima': { pose: pose(VISTA_DE_CIMA) },
   'mapa-de-apoio': { zonas: true, pose: pose(VISTA_DE_CIMA) },
   'uso-dia-a-dia': { pose: pose(VISTA_DO_USO) },
-  'uso-corrida': { uso: 'uso_corrida', pose: pose(VISTA_DO_USO) },
-  'uso-trabalho': { uso: 'uso_trabalho', pose: pose(VISTA_DO_USO) },
+  'uso-corrida': { pose: pose({ ...VISTA_DO_USO, usoCorrida: 1 }) },
+  'uso-trabalho': { pose: pose({ ...VISTA_DO_USO, usoTrabalho: 1 }) },
 })
 
 /** Palmilha da imagem de compartilhamento: à direita do quadro, o texto fica à esquerda. */
