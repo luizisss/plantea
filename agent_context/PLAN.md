@@ -415,7 +415,7 @@ Aberta: outras correções e pedidos do Luiz descobertos durante a construção 
 - Critério de "pronto": README dentro do teto fixo da skill `documentacao-tecnica` (objetivo, stack, como rodar, saiba mais), e todo comando documentado confirmado no projeto real (`npm ci && npm run build` a partir de um clone limpo).
 - Dependências: todas as tarefas de todas as outras fases
 - Execução: sequencial
-- Status: pendente
+- Status: concluída — README escrito em 2026-12-28, antes da última conferência do Luiz em ativar-pages-e-conferir, que não muda nada nele. Clone limpo: `npm ci`, `build`, `dev`, `preview` e 160/160 testes de unidade.
 
 ## Ordem de execução
 
