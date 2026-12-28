@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-28 — Proposta da segunda fase escrita em PRD, SDD e PLAN
+Documento afetado: PRD.md (Segunda fase), SDD.md (D-19 a D-24), PLAN.md (Fase: painel), projeto/FICHA.md
+Motivo: o Luiz pediu para preencher os documentos e vai abrir um chat novo só para o painel.
+Impacto: nenhum no site. As seções estão marcadas como proposta; a construção espera a aprovação dele.
+
 ## 2026-12-28 — Só o Cloudflare, custo zero e painel confirmado lá
 Documento afetado: PRD.md (Hospedagem, Custo, Portabilidade), SDD.md (D-15 e referências à hospedagem), README.md, projeto/FICHA.md, projeto/PROPOSTA-FASE-2-PAINEL.md
 Motivo: o Luiz, por voz, sobre o site do GitHub: "Pode derrubar." e "Mantém só o do Cloudflare."; sobre custos: "eu não quero que tenha nenhum custo pra mim"; e "é direto no Cloudflare também, que nem tem os outros projetos. É tudo lá."

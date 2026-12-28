@@ -417,6 +417,17 @@ Aberta: outras correções e pedidos do Luiz descobertos durante a construção 
 - Execução: sequencial
 - Status: concluída — README escrito em 2026-12-28, antes da última conferência do Luiz em ativar-pages-e-conferir, que não muda nada nele. Clone limpo: `npm ci`, `build`, `dev`, `preview` e 160/160 testes de unidade.
 
+### Fase: painel (PROPOSTA; só começa com PRD e SDD da segunda fase aprovados)
+
+Rastreável a: PRD § Segunda fase; SDD D-19 a D-24. As tarefas serão detalhadas no formato deste plano depois da aprovação.
+
+1. **aprovacao-painel** — Luiz aprova escopo, lugar do código (D-19) e custo. Pendente.
+2. **app-astro** — `apps/plantea` com a página atual em Astro e os textos originais, sem painel. Pronto: suíte de ponta a ponta, Lighthouse e quadros nas metas da primeira fase. Medir a CPU por acesso.
+3. **configuracao-do-painel** — `painel.config.ts` com seções, campos e limites; página lendo o conteúdo publicado com reserva. Pronto: editar e publicar muda a página; sem conteúdo publicado, ela fica igual à original.
+4. **seguranca-do-painel** — `/admin` sem indexação, segredos só no Worker, login com Turnstile. Pronto: verificação de área sensível e revisão feitas.
+5. **publicacao-de-teste** — Worker, banco e bucket próprios, em endereço de teste. Pronto: Luiz edita um texto e vê no ar.
+6. **troca-do-endereco** — com o "pode publicar" do Luiz, a versão nova assume o endereço atual. Pronto: testes no ar aprovados e caminho de volta conferido.
+
 ## Ordem de execução
 
 *(replanejada em 2026-12-17, depois do design e da estrutura de seções aprovados)*
