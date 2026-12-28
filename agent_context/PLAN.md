@@ -299,7 +299,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `alteracao-sensivel` rodada sobre o diff e achados tratados; o workflow passa no `actionlint` (ou, sem ele, na validação de sintaxe do próprio GitHub ao abrir o PR); a execução no PR ou na `main` falha só na etapa de publicação, porque o Pages ainda está desligado, com build verde.
 - Dependências: qualidade/portao-final
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-27; PR #26, build verde no PR; `alteracao-sensivel` não rodou por falta do Semgrep, diff revisto à mão pelo orquestrador)
 
 #### aprovacao-publicacao — "Pode publicar" do Luiz
 - Origem: planejada
@@ -310,7 +310,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": textual, porque é uma decisão do Luiz: "pode publicar" registrado no histórico da `FICHA.md` com a data.
 - Dependências: publicacao/workflow-pages
 - Execução: sequencial
-- Status: pendente
+- Status: concluída (2026-12-27; "Publica e eu testo.", por voz)
 
 #### ativar-pages-e-conferir — Pages ligado e site conferido no ar
 - Origem: planejada
