@@ -6,10 +6,10 @@
 - Etapa atual: 7. Publicação (em andamento)
 - Última etapa concluída: 6. Qualidade (2026-12-27, com exceções)
 - Fase do plano em andamento: publicacao (qualidade fechada em 2026-12-27, com exceções registradas em qa/RELATORIO.md)
-- Próximo passo: publicacao/workflow-pages (o Pages continua desligado) e depois o "pode publicar" do Luiz (publicacao/aprovacao-publicacao). Pendente dele, sem bloquear: abrir a página com `?quadros` no celular. O painel administrativo é a segunda fase (CHANGELOG, 2026-12-26).
+- Próximo passo: o Luiz testa o site no ar (https://luizisss.github.io/plantea/): imagem ao colar o link e página com `?quadros` no celular. Com isso fecha publicacao/ativar-pages-e-conferir; depois, Etapa 8 (README e docs, entrega). O painel administrativo é a segunda fase (CHANGELOG, 2026-12-26).
 - Ambiente: Blender 4.5.10 LTS portátil em D:/Dev/blender-4.5.10-windows-x64 (a variável BLENDER não está definida: aponte-a para o blender.exe dessa pasta antes de `npm run modelo`). Node em C:/Program Files/nodejs, fora do PATH desta sessão do editor. Meça desempenho com a máquina em repouso.
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
-- Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
+- Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. GitHub Pages ligado com a aprovação do Luiz ("Publica e eu testo."); cada merge na main publica
 
 ## O que ler em cada etapa (skill fabrica-de-projetos)
 

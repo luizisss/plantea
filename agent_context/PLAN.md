@@ -321,7 +321,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `https://luizisss.github.io/plantea/` abre com HTTPS; `npm test` com `BASE_URL=https://luizisss.github.io/plantea/` passa a varredura de links e o fluxo do formulário; `https://luizisss.github.io/plantea/nao-existe` mostra a 404 com estilos; a imagem do Open Graph aparece ao colar o link (conferência do Luiz).
 - Dependências: publicacao/aprovacao-publicacao
 - Execução: sequencial
-- Status: pendente
+- Status: em andamento — no ar e conferido em 2026-12-28: HTTPS, fluxo e links 8/8 e formulário 7/7 no Chromium com `BASE_URL`, 404 com estilos. Falta só a conferência do Luiz: a imagem ao colar o link.
 
 ### Fase: ajustes
 
