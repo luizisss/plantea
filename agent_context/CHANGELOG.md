@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-28 — Site também no Cloudflare
+Documento afetado: SDD.md (dependências externas), README.md, projeto/FICHA.md
+Motivo: o Luiz pediu, por voz: "Pode subir o projeto no ar, no Cloudflare também, aí depois a gente começa a trabalhar em cima do painel administrativo."
+Impacto: o mesmo build responde nos dois endereços; o GitHub Pages continua no ar e como endereço canônico. Conferido no Cloudflare: links e formulário 15/15 em Chromium, Firefox e WebKit, 404 e 3D em 1440 e 390 sem erro de console. A cópia é publicada por comando, não a cada merge.
+
 ## 2026-12-28 — Travada da abertura dentro da meta e verificação de segurança feita
 Documento afetado: projeto/qa/desempenho.md, projeto/qa/RELATORIO.md, PLAN.md (portao-desempenho, workflow-pages, ativar-pages-e-conferir)
 Motivo: o Luiz pediu para corrigir os pontos que ficaram em aberto. O Semgrep já estava instalado (D:/Dev/mise); o registro de que faltava estava errado.

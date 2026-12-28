@@ -6,7 +6,7 @@
 - Etapa atual: 8. Entrega (concluída em 2026-12-28); segunda fase aguarda decisão do Luiz
 - Última etapa concluída: 8. Entrega (2026-12-28)
 - Fase do plano em andamento: nenhuma; todas concluídas
-- Próximo passo: o Luiz responde às perguntas de PROPOSTA-FASE-2-PAINEL.md (painel administrativo). Só depois se revisam PRD e SDD.
+- Próximo passo: painel administrativo (segunda fase). O Luiz pediu o site também no Cloudflare e disse que o painel vem depois (2026-12-28); a cópia está no ar. Falta confirmar com ele a opção A, o formulário e o endereço final (PROPOSTA-FASE-2-PAINEL.md) e então revisar PRD e SDD.
 - Ambiente: Blender 4.5.10 LTS portátil em D:/Dev/blender-4.5.10-windows-x64 (a variável BLENDER não está definida: aponte-a para o blender.exe dessa pasta antes de `npm run modelo`). Node em C:/Program Files/nodejs, fora do PATH desta sessão do editor. Meça desempenho com a máquina em repouso.
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. GitHub Pages ligado com a aprovação do Luiz ("Publica e eu testo."); cada merge na main publica

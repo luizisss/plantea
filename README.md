@@ -46,6 +46,8 @@ Os testes de navegador usam o Google Chrome instalado (`CHROME_PATH` aponta para
 
 O link do portfólio, o endereço público e o caminho base (`/plantea/`) ficam em [site.config.js](site.config.js). Cada merge na `main` publica o site no GitHub Pages.
 
+Há uma cópia no Cloudflare, que não se atualiza sozinha: rode `npm run publicar:cloudflare` (na primeira vez, `npx wrangler login`).
+
 ## Saiba mais
 
 - Arquitetura e decisões técnicas: [agent_context/SDD.md](agent_context/SDD.md)
