@@ -9,14 +9,17 @@ import { pontoNaCamadaAberta } from './explosao.js'
  * de 0,5/h a (h − 0,5)/h. Alturas usadas aqui: escaneamento 2,5 telas; camadas 4,5 telas; mapa de apoio 3 telas.
  */
 
-export const FORMATOS = Object.freeze({ largo: 'largo', estreito: 'estreito' })
+export const FORMATOS = Object.freeze({ largo: 'largo', medio: 'medio', estreito: 'estreito' })
 
 /** Largura (px) a partir da qual a palmilha divide a tela com o texto em vez de ficar acima dele. */
-export const LARGURA_MINIMA_FORMATO_LARGO = 768
+export const LARGURA_MINIMA_FORMATO_MEDIO = 768
+/** A partir daqui a coluna de texto tem a largura cheia; antes, ela estreita (com-3d.css) e a palmilha vai mais para o lado. */
+export const LARGURA_MINIMA_FORMATO_LARGO = 1200
 
 /** @param {number} largura largura da janela em px */
 export function formatoDaTela(largura) {
-  return largura >= LARGURA_MINIMA_FORMATO_LARGO ? FORMATOS.largo : FORMATOS.estreito
+  if (largura >= LARGURA_MINIMA_FORMATO_LARGO) return FORMATOS.largo
+  return largura >= LARGURA_MINIMA_FORMATO_MEDIO ? FORMATOS.medio : FORMATOS.estreito
 }
 
 const VOLTA = Math.PI * 2
@@ -55,9 +58,11 @@ function focoNaCamada(camada, ponto, espaco) {
   return { focoX, focoY, focoZ }
 }
 
-/** Poses nomeadas; o formato estreito só muda enquadramento (x, y, tamanho). */
+/** Poses nomeadas; os formatos médio e estreito só mudam enquadramento (x, y, tamanho). */
 function posesDoFormato(formato) {
-  const largo = formato === FORMATOS.largo
+  const medio = formato === FORMATOS.medio
+  /** Palmilha ao lado do texto (computador e tablet), e não acima dele (celular). */
+  const largo = formato !== FORMATOS.estreito
   const topo = {
     x: largo ? 0.36 : 0.02,
     y: largo ? -0.04 : 0.36,
@@ -71,9 +76,9 @@ function posesDoFormato(formato) {
     gesto: 1,
   }
   const escaneamento = {
-    x: largo ? 0.4 : 0,
+    x: medio ? 0.48 : largo ? 0.4 : 0,
     y: largo ? 0 : 0.34,
-    tamanho: largo ? 0.46 : 0.9,
+    tamanho: medio ? 0.42 : largo ? 0.46 : 0.9,
     rotX: 1.05,
     rotY: -0.12,
     rotZ: -0.06,
@@ -82,9 +87,9 @@ function posesDoFormato(formato) {
     sombra: 0.6,
   }
   const visaoGeral = {
-    x: largo ? 0.26 : 0,
+    x: medio ? 0.48 : largo ? 0.26 : 0,
     y: largo ? 0.02 : 0.3,
-    tamanho: largo ? 0.44 : 0.95,
+    tamanho: medio ? 0.42 : largo ? 0.44 : 0.95,
     rotX: 0.38,
     rotY: -0.42,
     rotZ: 0.05,

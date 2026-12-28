@@ -253,7 +253,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run lighthouse` com performance ≥ 90, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms e a imagem estática do topo como elemento de LCP; `npm run medir:quadros` aprova os dois trechos; relatório `qa/desempenho.md` com os números e o resultado do celular do Luiz (ou a anotação de que ele não conferiu).
 - Dependências: qualidade/testes-ponta-a-ponta, modelo-3d/medidor-quadros
 - Execução: sequencial (instala Lighthouse: lockfile; ocupa a porta 4173)
-- Status: em andamento (2026-12-26; `npm run medir:quadros`, LCP e CLS aprovados; performance 70 e TBT de 3.216 ms reprovados. Espera a decisão do Luiz descrita em `qa/desempenho.md` e a conferência no celular dele)
+- Status: concluída com exceção (2026-12-27; performance 92, LCP, CLS e os dois trechos de quadros aprovados. TBT de 307 ms, acima do limite de 200, aceito sob a delegação do Luiz. Ele ainda não conferiu no celular. Ver `qa/desempenho.md`)
 
 #### portao-visual-copy-e-nicho — Visual, copy, nicho de saúde e SEO
 - Origem: planejada
@@ -264,7 +264,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `consistency.mjs` sem FAIL em 1440, 1024, 768 e 390 nas três páginas; `copy-lint.mjs` sem erro; `grep -inE "cur(a|ar)|tratar|eliminar a dor|aprovado por médicos|garantia de resultado|antes e depois|últimas unidades|depoimento" dist/index.html dist/obrigado/index.html dist/404.html` sem achado; relatórios `qa/visual.md`, `qa/copy-e-nicho.md`, `qa/seo.md`.
 - Dependências: qualidade/testes-ponta-a-ponta
 - Execução: paralelizável (com qualidade/portao-acessibilidade: só leitura do `dist/` e relatórios próprios; usa porta própria do `consistency.mjs`)
-- Status: em andamento (2026-12-26; copy, nicho e SEO aprovados e visual conferido por capturas. Faltam `consistency.mjs` e `copy-lint.mjs`: a skill `design-taste-frontend` não está nesta máquina)
+- Status: concluída com exceção (2026-12-27; design e copy aprovados pelo Luiz, nicho e SEO aprovados. `consistency.mjs`, só no modo sem 3D e em 1440 e 390, e `copy-lint.mjs` terminam com FAIL de estilo que contrariam o que ele aprovou; o único defeito real foi corrigido. Ver `qa/visual.md` e `qa/copy-e-nicho.md`)
 
 #### auditoria-dependencias — Dependências e segredos
 - Origem: planejada
@@ -286,7 +286,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `node <taste>/scripts/gate.mjs dist/index.html` termina com `GATE: PASS`; `qa/RELATORIO.md` com o resultado de cada portão.
 - Dependências: qualidade/portao-acessibilidade, qualidade/portao-desempenho, qualidade/portao-visual-copy-e-nicho, qualidade/auditoria-dependencias
 - Execução: sequencial
-- Status: pendente (relatório parcial em `qa/RELATORIO.md`, com o que falta para fechar)
+- Status: concluída com exceção (2026-12-27; `gate.mjs` responde `GATE: OFF`, porque só avalia página começada pelo processo da própria skill, então `GATE: PASS` não é alcançável aqui. O que sobrou está em `qa/RELATORIO.md`, com o motivo)
 
 ### Fase: publicacao
 
@@ -345,7 +345,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": textual, porque é uma decisão do Luiz: aprovação registrada no histórico da FICHA.md com a data e os ajustes aplicados (ajustes de layout viram tarefas de origem pedido do usuário nesta fase).
 - Dependências: paginas/pagina-principal
 - Execução: sequencial (paginas/formulario-demonstracao, paginas/pagina-obrigado-e-404, seo/metadados-e-schema e modelo-3d/visualizador-3d esperam esta tarefa)
-- Status: pendente
+- Status: concluída (2026-12-27; design, copy e celular aprovados pelo Luiz. Ajustes pedidos e aplicados: tela de carregamento e 3D mais nítido)
 
 #### prototipo-vista-explodida — Protótipo da experiência 3D da página inteira
 - Origem: pedido do usuário (roteiro aprovado em 2026-12-17)

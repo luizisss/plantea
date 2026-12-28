@@ -3,10 +3,11 @@
 - Projeto: LP Ortopedia (landing page da Plantea, palmilha sob medida fictícia; portfólio e estudo)
 - Família: Site (sufixo dos arquivos: a)
 - Partes de outras famílias (projeto misto): nenhuma
-- Etapa atual: 5. Construção (em andamento)
-- Última etapa concluída: 4. Plano (2026-12-16, aprovado sem ajustes)
-- Fase do plano em andamento (Etapa 5): modelo-3d (reordenado em 2026-12-16 pelas recomendações do desenvolvedor amigo do Luiz)
-- Próximo passo: espera o Luiz. Decidir a exceção de desempenho, aprovar o design e resolver a skill `design-taste-frontend` ausente (lista em qa/RELATORIO.md); depois, qualidade/portao-final e a fase publicacao (ajustes/desempenho-vista-explodida concluída em 2026-12-21, sem mudança de código: a causa era carga na máquina, então rode o medidor com a máquina em repouso; ajustes/aprovacao-design-pagina aberta para o Luiz, sem bloquear as seguintes, conforme o CHANGELOG) (estrutura de seções aprovada em 2026-12-17; ordem completa em PLAN.md). Blender 4.5.10 LTS portátil em C:/Users/luizh/Ferramentas/blender-4.5.10-windows-x64 (variável de usuário BLENDER configurada em 2026-12-19; npm run modelo reproduz o GLB versionado byte a byte). Node em C:/Program Files/nodejs (fora do PATH herdado por esta sessão do editor).
+- Etapa atual: 7. Publicação (em andamento)
+- Última etapa concluída: 6. Qualidade (2026-12-27, com exceções)
+- Fase do plano em andamento: publicacao (qualidade fechada em 2026-12-27, com exceções registradas em qa/RELATORIO.md)
+- Próximo passo: publicacao/workflow-pages (o Pages continua desligado) e depois o "pode publicar" do Luiz (publicacao/aprovacao-publicacao). Pendente dele, sem bloquear: abrir a página com `?quadros` no celular. O painel administrativo é a segunda fase (CHANGELOG, 2026-12-26).
+- Ambiente: Blender 4.5.10 LTS portátil em D:/Dev/blender-4.5.10-windows-x64 (a variável BLENDER não está definida: aponte-a para o blender.exe dessa pasta antes de `npm run modelo`). Node em C:/Program Files/nodejs, fora do PATH desta sessão do editor. Meça desempenho com a máquina em repouso.
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Ativar o GitHub Pages só na Etapa 7, com aprovação
 
@@ -32,3 +33,5 @@ Projeto misto: acrescente nas linhas os arquivos com o sufixo das outras partes.
 | 2. PRD | 2026-12-16 | Aprovado com ajustes (marca Plantea; ver agent_context/CHANGELOG.md) |
 | 3. SDD | 2026-12-16 | Aprovado sem ajustes ("ok") |
 | 4. Plano | 2026-12-16 | Aprovado sem ajustes ("Aprovado") |
+| 5. Construção | 2026-12-27 | Design, copy e celular aprovados ("o design tá bem aprovado"), com tela de carregamento e 3D mais nítido aplicados |
+| 6. Qualidade | 2026-12-27 | Fechada pelo orquestrador sob a delegação do Luiz ("faz ali o que tu achar que é o melhor para este projeto"); exceções em qa/RELATORIO.md |

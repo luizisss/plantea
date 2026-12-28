@@ -11,6 +11,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* No teclado a rolagem é imediata: num salto longo, a suave deixaria o foco fora da tela por mais de meio segundo. */
+html:has(:focus-visible) {
+  scroll-behavior: auto !important; /* o ScrollTrigger grava `smooth` no style do html */
+}
+
 body {
   margin: 0;
   color: var(--roxo);

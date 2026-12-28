@@ -11,6 +11,7 @@ import { motivoParaComecarLeve } from './suporte-3d.js'
 /** Atraso por volta do laço com `?lento`: leva a cena bem abaixo de 58 fps em qualquer máquina. */
 const ATRASO_DO_LENTO_MS = 40
 const URL_DO_MODELO = `${import.meta.env.BASE_URL}modelos/palmilha.glb`
+const URL_DO_AMBIENTE = `${import.meta.env.BASE_URL}modelos/ambiente.bin`
 
 /**
  * Cores da cena na direção E: pontos lilás que esquentam para coral junto da linha, com brilho aditivo sobre o
@@ -46,6 +47,7 @@ export async function iniciarPaginaPrincipal3d({ personalizacao }) {
   const experiencia = await iniciarExperiencia3d({
     ...partesDaCena(preferencias),
     urlModelo: URL_DO_MODELO,
+    urlAmbiente: URL_DO_AMBIENTE,
     aparencia: APARENCIA_DIRECAO_E,
     roteiro: ROTEIRO_DA_PAGINA,
     superficieDoGesto: document.querySelector('[data-gesto-de-giro]'),

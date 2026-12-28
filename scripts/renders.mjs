@@ -1,6 +1,6 @@
 // `npm run renders` (D-10): abre a página interna de render no Chrome (Playwright), fotografa a palmilha do mesmo
 // GLB do site e grava em public/renders/ os WebP nas larguras do srcset e a imagem de compartilhamento.
-// Falha com código ≠ 0 se algum arquivo esperado não existir ou se um WebP de 1200 px passar do orçamento.
+// Falha com código ≠ 0 se um render sair vazio, se algum arquivo esperado não existir ou se um WebP de 1200 px passar do orçamento.
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -38,6 +38,8 @@ async function escolherQualidade(imagem, nome) {
 
 async function gravarWebps(png, nome) {
   const imagem = sharp(png)
+  const { channels } = await imagem.stats()
+  if (channels.at(-1).max === 0) throw new Error(`${nome}: o render saiu vazio (a palmilha não apareceu)`)
   const qualidade = await escolherQualidade(imagem, nome)
   for (const largura of LARGURAS_WEBP) {
     await webp(imagem, largura, qualidade).toFile(caminhoDe(nomeDoWebp(nome, largura)))

@@ -17,6 +17,7 @@ import {
   Vector2,
   Vector3,
 } from 'three'
+import { cederAPagina } from './ceder.js'
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js'
 
 const PONTOS_POR_CAMADA = Object.freeze({ cobertura: 5000, amortecimento: 2500, base: 3500 })
@@ -290,7 +291,7 @@ export function criarEscaneamento({ grupo, camadas }, aparencia) {
     for (const material of [0, 0.5, 1]) {
       aplicar(material, 0)
       await compilar()
-      await new Promise((resolver) => setTimeout(resolver))
+      await cederAPagina()
       desenhar()
     }
   }

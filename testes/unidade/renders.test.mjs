@@ -56,11 +56,10 @@ test('cenas: cada render da lista tem uma cena, e só ele', () => {
 })
 
 test('cenas: os três usos diferem só pelo alvo de deformação', () => {
-  assert.equal(CENAS['uso-dia-a-dia'].uso, undefined)
-  assert.equal(CENAS['uso-corrida'].uso, 'uso_corrida')
-  assert.equal(CENAS['uso-trabalho'].uso, 'uso_trabalho')
-  assert.deepEqual(CENAS['uso-corrida'].pose, CENAS['uso-dia-a-dia'].pose)
-  assert.deepEqual(CENAS['uso-trabalho'].pose, CENAS['uso-dia-a-dia'].pose)
+  const diaADia = CENAS['uso-dia-a-dia'].pose
+  assert.deepEqual([diaADia.usoCorrida, diaADia.usoTrabalho], [0, 0])
+  assert.deepEqual(CENAS['uso-corrida'].pose, { ...diaADia, usoCorrida: 1 })
+  assert.deepEqual(CENAS['uso-trabalho'].pose, { ...diaADia, usoTrabalho: 1 })
 })
 
 test('cenas: o mapa de apoio é a vista de cima com as zonas acesas', () => {

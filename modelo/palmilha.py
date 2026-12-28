@@ -921,15 +921,15 @@ def textura_eva(pasta):
 
 # --- Tecido: textura de detalhe da cobertura -------------------------------
 
-TAMANHO_TEXTURA_TECIDO_PX = 1024
-MM_POR_PX_PLANTA = 0.275       # 8 px por fio de 2,2 mm
-ALTURA_REGIAO_PLANTA_PX = 384  # 105,6 mm: cobre a largura da palmilha com folga
+TAMANHO_TEXTURA_TECIDO_PX = 2048
+MM_POR_PX_PLANTA = 0.1375      # 16 px por fio de 2,2 mm
+ALTURA_REGIAO_PLANTA_PX = 768  # 105,6 mm: cobre a largura da palmilha com folga
 LARGURA_ILHA_LOGOTIPO_MM = 52.0
-ALTURA_REGIAO_LOGOTIPO_PX = 432
-LINHA_REGIAO_LOGOTIPO_PX = 400
-LINHA_REGIAO_LINHA_PX = 860
-LARGURA_REGIAO_LINHA_PX = 256
-MARGEM_ILHA_PX = 3             # a ilha usa só faces a essa folga da borda da região
+ALTURA_REGIAO_LOGOTIPO_PX = 864
+LINHA_REGIAO_LOGOTIPO_PX = 800
+LINHA_REGIAO_LINHA_PX = 1720
+LARGURA_REGIAO_LINHA_PX = 512
+MARGEM_ILHA_PX = 6             # a ilha usa só faces a essa folga da borda da região
 
 PASSO_FIO_MM = 2.2
 ALTURA_FIO_MM = 0.15

@@ -18,6 +18,18 @@ function injetarSiteConfig() {
   }
 }
 
+// Só no servidor de desenvolvimento: o Vite põe a base outra vez nos endereços do HTML que já a têm.
+function tirarBaseRepetida() {
+  return {
+    name: 'plantea:base-repetida',
+    apply: 'serve',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replaceAll(`${site.base}${site.base.slice(1)}`, site.base),
+    },
+  }
+}
+
 export default defineConfig({
   base: site.base,
   input: {
@@ -25,5 +37,5 @@ export default defineConfig({
     obrigado: resolve(raiz, 'obrigado/index.html'),
     naoEncontrada: resolve(raiz, '404.html'),
   },
-  plugins: [injetarSiteConfig()],
+  plugins: [injetarSiteConfig(), tirarBaseRepetida()],
 })

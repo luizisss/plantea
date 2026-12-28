@@ -1,3 +1,4 @@
+import { aquecerGpu } from './aquecer-gpu.js'
 import { motivoParaFicarSem3d } from './suporte-3d.js'
 
 /** Prazo para a tarefa ociosa rodar mesmo com o navegador ocupado, e folga do recuo para `setTimeout`. */
@@ -25,6 +26,7 @@ function aposOLoadEmTempoOcioso() {
  */
 export async function carregarExperiencia3d(partes) {
   await aposOLoadEmTempoOcioso()
+  await aquecerGpu()
   const raiz = document.documentElement
   const motivo = motivoParaFicarSem3d()
   if (motivo) {

@@ -12,7 +12,7 @@ import {
 import { DESLOCAMENTO_CAMADAS, pontoNaCamadaAberta, progressoDaCamada } from '../../src/3d/cena/explosao.js'
 import { DT_MAXIMO_S, fatorDeInercia, perseguir } from '../../src/3d/cena/inercia.js'
 import { criarPosesFixas, criarRoteiro, ETAPAS, FORMATOS, formatoDaTela } from '../../src/3d/cena/roteiro.js'
-import { criarDensidadeAdaptativa } from '../../src/3d/cena/densidade-adaptativa.js'
+import { criarDensidadeAdaptativa, densidadeIdeal } from '../../src/3d/cena/densidade-adaptativa.js'
 import { criarMonitorDeQuadros, QUADROS_POR_SEGUNDO_MINIMOS } from '../../src/3d/cena/quadros-baixos.js'
 
 /** Ordem das seções das amostras (a página real, com outras seções, é testada em roteiro-da-pagina.test.mjs). */
@@ -134,20 +134,37 @@ test('roteiro: etapas de texto cobrem a seção sem buracos', () => {
 
 test('formato da tela: estreito abaixo de 768 px', () => {
   assert.equal(formatoDaTela(390), FORMATOS.estreito)
-  assert.equal(formatoDaTela(768), FORMATOS.largo)
+  assert.equal(formatoDaTela(768), FORMATOS.medio)
+  assert.equal(formatoDaTela(1199), FORMATOS.medio)
+  assert.equal(formatoDaTela(1200), FORMATOS.largo)
 })
 
 test('densidade adaptativa: desce quando a taxa cai e para na mínima', () => {
   const densidade = criarDensidadeAdaptativa({ inicial: 2, minima: 1.2 })
   const quadrosLentos = (segundos) => {
     let ultima = null
-    for (let t = 0; t < segundos; t += 1 / 20) ultima = densidade.registrarQuadro(1 / 20) ?? ultima
+    for (let t = 0; t < segundos; t += 1 / 40) ultima = densidade.registrarQuadro(1 / 40) ?? ultima
     return ultima
   }
   quadrosLentos(2.05)
   assert.equal(densidade.densidade(), 1.6)
   quadrosLentos(5)
   assert.equal(densidade.densidade(), 1.2)
+})
+
+test('densidade ideal: superamostra a tela comum, acompanha o zoom e respeita os tetos', () => {
+  const ideal = (largura, altura, densidadeDaTela) => densidadeIdeal({ largura, altura, densidadeDaTela })
+  assert.equal(ideal(1440, 900, 1), 2)
+  assert.equal(ideal(1600, 1000, 0.9), 1.8, 'zoom de 90%')
+  assert.equal(ideal(390, 844, 3), 2, 'celular')
+  assert.equal(ideal(3840, 2160, 1), 1, 'monitor 4K sem escala: só a densidade da tela')
+  assert.equal(ideal(2560, 1440, 1), 1.5)
+})
+
+test('densidade adaptativa: placa muito lenta desce de uma vez o que falta', () => {
+  const densidade = criarDensidadeAdaptativa({ inicial: 2, minima: 0.6 })
+  registrarAPorSegundo(densidade, 14.5, 2.05)
+  assert.ok(Math.abs(densidade.densidade() - 1) < 0.05, `${densidade.densidade()}`)
 })
 
 test('densidade adaptativa: a 60 fps não muda', () => {
@@ -167,7 +184,7 @@ function registrarAPorSegundo(densidade, quadrosPorSegundo, segundos) {
 
 test('densidade adaptativa: com folga por cinco janelas, volta a subir sem passar da inicial', () => {
   const densidade = criarDensidadeAdaptativa({ inicial: 1, minima: 0.5 })
-  registrarAPorSegundo(densidade, 20, 2.05)
+  registrarAPorSegundo(densidade, 40, 2.05)
   assert.equal(densidade.densidade(), 0.8)
   registrarAPorSegundo(densidade, 60, 12)
   assert.equal(densidade.densidade(), 1, 'subiu de volta à inicial depois da quarentena')
@@ -177,14 +194,14 @@ test('densidade adaptativa: com folga por cinco janelas, volta a subir sem passa
 
 test('densidade adaptativa: a densidade que acabou de falhar fica em quarentena', () => {
   const densidade = criarDensidadeAdaptativa({ inicial: 1, minima: 0.5 })
-  registrarAPorSegundo(densidade, 20, 2.05)
+  registrarAPorSegundo(densidade, 40, 2.05)
   registrarAPorSegundo(densidade, 60, 6)
   assert.equal(densidade.densidade(), 0.8, 'cinco janelas boas não bastam logo depois da falha')
 })
 
 test('densidade adaptativa: entre 50 e 58 fps não sobe nem desce', () => {
   const densidade = criarDensidadeAdaptativa({ inicial: 1, minima: 0.5 })
-  registrarAPorSegundo(densidade, 20, 2.05)
+  registrarAPorSegundo(densidade, 40, 2.05)
   registrarAPorSegundo(densidade, 54, 20)
   assert.equal(densidade.densidade(), 0.8)
 })
