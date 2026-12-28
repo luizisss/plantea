@@ -221,7 +221,7 @@ function criarLinhaDeLuz(caixa, cor) {
  * @param {import('../modelo/carregar.js').Palmilha} palmilha
  * @param {AparenciaDoEscaneamento} aparencia
  */
-export function criarEscaneamento({ grupo, camadas }, aparencia) {
+export async function criarEscaneamento({ grupo, camadas }, aparencia) {
   const caixa = new Box3().setFromObject(grupo)
   const planoLocal = new Plane(new Vector3(-1, 0, 0), 0)
   const planoDoMaterial = new Plane()
@@ -229,15 +229,18 @@ export function criarEscaneamento({ grupo, camadas }, aparencia) {
 
   const materialDosPontos = criarMaterialDosPontos(aparencia)
   const materiaisDasCamadas = Object.values(camadas).map((malha) => malha.material)
-  const nuvens = Object.entries(camadas).map(([nome, malha]) => {
+  const nuvens = []
+  for (const [nome, malha] of Object.entries(camadas)) {
     const nuvem = new Points(amostrarPontos(malha, PONTOS_POR_CAMADA[nome]), materialDosPontos)
     nuvem.onBeforeRender = (renderizador, _cena, camera) => {
       renderizador.getDrawingBufferSize(tamanhoDoQuadro)
       materialDosPontos.uniforms.uEscalaPx.value = tamanhoDoQuadro.y / (2 * Math.tan(MathUtils.degToRad(camera.fov / 2)))
     }
     malha.add(nuvem)
-    return nuvem
-  })
+    nuvens.push(nuvem)
+    // Sortear os pontos das camadas de uma vez só travaria a página.
+    await cederAPagina()
+  }
 
   const { linha, nucleo, halo, materiais: materiaisDaLinha, opacidades } = criarLinhaDeLuz(caixa, aparencia.linha)
   grupo.add(linha)
@@ -293,6 +296,7 @@ export function criarEscaneamento({ grupo, camadas }, aparencia) {
       await compilar()
       await cederAPagina()
       desenhar()
+      await cederAPagina()
     }
   }
 

@@ -134,8 +134,7 @@ export async function iniciarExperiencia3d({
   palco.definirAmbiente(ambiente)
   await cederAPagina()
   const relevoDaEspuma = criarRealceDeRelevo(palmilha.camadas.amortecimento.material)
-  const escaneamento = criarEscaneamento(palmilha, aparencia.escaneamento)
-  await cederAPagina()
+  const escaneamento = await criarEscaneamento(palmilha, aparencia.escaneamento)
   const nomesDasSecoes = secoes.map((secao) => secao.dataset.cena)
   let formato = formatoDaTela(window.innerWidth)
   const novaDensidadeAdaptativa = () =>
@@ -353,12 +352,14 @@ export async function iniciarExperiencia3d({
   aoRedimensionar()
   window.addEventListener('resize', aoRedimensionar)
   encenar()
+  await cederAPagina()
   // Depois da compilação, e não antes: com a GPU ainda ocupada, a primeira textura espera por ela na thread principal.
   await palco.compilar()
   await palco.enviarTexturas()
   await escaneamento.prepararSombreadores(palco)
   document.addEventListener('visibilitychange', aoMudarVisibilidade)
   ScrollTrigger.refresh()
+  await cederAPagina()
   ligarLaco()
 
   return {

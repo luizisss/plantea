@@ -253,7 +253,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `npm run lighthouse` com performance ≥ 90, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms e a imagem estática do topo como elemento de LCP; `npm run medir:quadros` aprova os dois trechos; relatório `qa/desempenho.md` com os números e o resultado do celular do Luiz (ou a anotação de que ele não conferiu).
 - Dependências: qualidade/testes-ponta-a-ponta, modelo-3d/medidor-quadros
 - Execução: sequencial (instala Lighthouse: lockfile; ocupa a porta 4173)
-- Status: concluída com exceção (2026-12-27; performance 92, LCP, CLS e os dois trechos de quadros aprovados. TBT de 307 ms, acima do limite de 200, aceito sob a delegação do Luiz. Ele ainda não conferiu no celular. Ver `qa/desempenho.md`)
+- Status: concluída com exceção (2026-12-27; performance 92, LCP, CLS e os dois trechos de quadros aprovados. TBT de 307 ms, acima do limite de 200, aceito sob a delegação do Luiz. Em 2026-12-28 o TBT caiu para 136 ms, dentro do limite. Ver `qa/desempenho.md`)
 
 #### portao-visual-copy-e-nicho — Visual, copy, nicho de saúde e SEO
 - Origem: planejada
@@ -299,7 +299,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `alteracao-sensivel` rodada sobre o diff e achados tratados; o workflow passa no `actionlint` (ou, sem ele, na validação de sintaxe do próprio GitHub ao abrir o PR); a execução no PR ou na `main` falha só na etapa de publicação, porque o Pages ainda está desligado, com build verde.
 - Dependências: qualidade/portao-final
 - Execução: sequencial
-- Status: concluída (2026-12-27; PR #26, build verde no PR; `alteracao-sensivel` não rodou por falta do Semgrep, diff revisto à mão pelo orquestrador)
+- Status: concluída (2026-12-27; PR #26, build verde no PR; `alteracao-sensivel` rodou em 2026-12-28: só aponta o arquivo como pipeline, sem outro achado; diff revisto à mão pelo orquestrador)
 
 #### aprovacao-publicacao — "Pode publicar" do Luiz
 - Origem: planejada
@@ -321,7 +321,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `https://luizisss.github.io/plantea/` abre com HTTPS; `npm test` com `BASE_URL=https://luizisss.github.io/plantea/` passa a varredura de links e o fluxo do formulário; `https://luizisss.github.io/plantea/nao-existe` mostra a 404 com estilos; a imagem do Open Graph aparece ao colar o link (conferência do Luiz).
 - Dependências: publicacao/aprovacao-publicacao
 - Execução: sequencial
-- Status: em andamento — no ar e conferido em 2026-12-28: HTTPS, fluxo e links 8/8 e formulário 7/7 no Chromium com `BASE_URL`, 404 com estilos. Falta só a conferência do Luiz: a imagem ao colar o link.
+- Status: concluída (2026-12-28; HTTPS, fluxo e links 8/8 e formulário 7/7 com `BASE_URL`, 404 com estilos; o Luiz contou na ligação que a imagem apareceu ao colar o link no WhatsApp e que não achou erro no celular)
 
 ### Fase: ajustes
 
