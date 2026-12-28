@@ -3,10 +3,10 @@
 - Projeto: LP Ortopedia (landing page da Plantea, palmilha sob medida fictícia; portfólio e estudo)
 - Família: Site (sufixo dos arquivos: a)
 - Partes de outras famílias (projeto misto): nenhuma
-- Etapa atual: 7. Publicação (em andamento)
-- Última etapa concluída: 6. Qualidade (2026-12-27, com exceções)
-- Fase do plano em andamento: publicacao (qualidade fechada em 2026-12-27, com exceções registradas em qa/RELATORIO.md)
-- Próximo passo: o Luiz testa o site no ar (https://luizisss.github.io/plantea/): imagem ao colar o link e página com `?quadros` no celular. Com isso fecha publicacao/ativar-pages-e-conferir; depois, Etapa 8 (entrega; o README já está pronto). O painel administrativo é a segunda fase (CHANGELOG, 2026-12-26).
+- Etapa atual: 8. Entrega (concluída em 2026-12-28); segunda fase aguarda decisão do Luiz
+- Última etapa concluída: 8. Entrega (2026-12-28)
+- Fase do plano em andamento: nenhuma; todas concluídas
+- Próximo passo: o Luiz responde às perguntas de PROPOSTA-FASE-2-PAINEL.md (painel administrativo). Só depois se revisam PRD e SDD.
 - Ambiente: Blender 4.5.10 LTS portátil em D:/Dev/blender-4.5.10-windows-x64 (a variável BLENDER não está definida: aponte-a para o blender.exe dessa pasta antes de `npm run modelo`). Node em C:/Program Files/nodejs, fora do PATH desta sessão do editor. Meça desempenho com a máquina em repouso.
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. GitHub Pages ligado com a aprovação do Luiz ("Publica e eu testo."); cada merge na main publica
@@ -35,3 +35,5 @@ Projeto misto: acrescente nas linhas os arquivos com o sufixo das outras partes.
 | 4. Plano | 2026-12-16 | Aprovado sem ajustes ("Aprovado") |
 | 5. Construção | 2026-12-27 | Design, copy e celular aprovados ("o design tá bem aprovado"), com tela de carregamento e 3D mais nítido aplicados |
 | 6. Qualidade | 2026-12-27 | Fechada pelo orquestrador sob a delegação do Luiz ("faz ali o que tu achar que é o melhor para este projeto"); exceções em qa/RELATORIO.md |
+| 7. Publicação | 2026-12-28 | "Publica e eu testo."; depois do teste: "o celular está aprovado também, não identifiquei nenhum erro ali. Tudo certo." (por voz) |
+| 8. Entrega | 2026-12-28 | README pronto. Sem manual, acessos nem custos: projeto próprio de portfólio, só com a conta do GitHub |
