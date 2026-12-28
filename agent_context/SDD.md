@@ -333,3 +333,32 @@ Nenhum serviço em tempo de execução: sem fonte externa, sem CDN, sem rastream
 ## Nível de rigor da especificação
 
 **Spec-First, leve.** Porte Pequeno e projeto de portfólio sem evolução contínua prevista; a regra da fábrica para porte Pequeno é spec-first leve. O SDD guia a construção e a Etapa 6 (qualidade) mede contra os critérios de aceitação acima; mudança de comportamento durante a construção é registrada em `agent_context/CHANGELOG.md`, mas o SDD não é mantido depois da entrega.
+
+## Segunda fase: painel administrativo (PROPOSTA, depende da aprovação do PRD)
+Escrita em 2026-12-28, lendo o Painel Admin Universal (`D:/ClaudeCode/projetos/painel-admin-universal`, `docs/INSTALAR.md` e código). Nada foi construído nem testado.
+
+**D-19 — A Plantea vira um app do monorepo do painel.** Os pacotes `@painel/*` não estão no npm e só funcionam lá dentro, então o site entra como `apps/plantea` (Astro no Cloudflare Workers). Alternativa: publicar os pacotes; descartada por enquanto, por ser trabalho do painel e não deste site. Consequência: aquele repositório não tem remoto no GitHub, então o repositório público da Plantea ficaria com a versão da primeira fase. **O Luiz precisa confirmar isso.**
+
+**D-20 — O HTML atual é mantido.** A marcação de `index.html` vai para componentes Astro com as mesmas classes, ids e atributos `data-*`, porque os scripts e a cena 3D dependem deles. `src/js`, `src/3d` e `src/estilos` não mudam de comportamento. O Tailwind do painel não pode alcançar os estilos do site: conferir o `global.css` da demo antes de importá-lo.
+
+**D-21 — Textos originais como reserva.** Os textos aprovados ficam num arquivo do app. A página usa o conteúdo publicado (`retratoPublicado()`) e, campo a campo, cai no original quando ele falta. Sem isso, o site responde 404 até a primeira publicação.
+
+**D-22 — Módulos ligados:** `paginas` e `seo`. Desligados: `midias`, `cadastros`, `empresa` e `caixaEntrada`. As seções são `fixa` e `unica`; perguntas e especificações usam o campo `lista`.
+
+**D-23 — Endereços.** O site passa para a raiz do domínio e `/plantea/` redireciona para ela; o painel fica em `/admin`. A versão nova sobe primeiro como outro Worker, para teste. Só depois da aprovação do Luiz ela substitui o Worker `plantea` atual, que é o plano de volta.
+
+**D-24 — Custo zero.**
+
+| Serviço | Uso | O que acontece no limite |
+|---|---|---|
+| Cloudflare Workers, plano gratuito | site e painel; arquivos estáticos não contam | acima de 100 mil acessos por dia, responde erro e não cobra |
+| Neon, plano gratuito | usuários e rascunhos; o site publicado não consulta o banco | o banco é suspenso até o mês seguinte, sem cobrar (1 GB e 100 horas de computação por projeto; neon.com/docs, 2026-12-28) |
+| Cloudflare R2 | um arquivo JSON com o conteúdo publicado | **cobra** o que passar de 10 GB, 1 milhão de gravações ou 10 milhões de leituras por mês, somando todos os sites da conta |
+| Turnstile e Resend | proteção do login; e-mail de senha | confirmar os limites gratuitos |
+
+O R2 é o único que poderia cobrar. Cada visita lê o arquivo uma vez, e 100 mil acessos por dia dão cerca de 3,1 milhões de leituras por mês. O Worker gratuito para antes de a cota acabar, desde que a conta continue no plano gratuito. O limite de acessos e a cota são da conta inteira. Guardar o arquivo no próprio banco eliminaria o R2, mas exige mudar o painel.
+
+**Riscos**
+- A página passa a ser montada a cada acesso, com 10 ms de CPU no plano gratuito. Medir cedo; se passar, guardar o HTML pronto.
+- Trocar Vite por Astro pode alterar a ordem de carga do 3D e a tela de carregamento. Refazer Lighthouse e medição de quadros.
+- Texto maior que o original pode quebrar o layout. Cada campo ganha um máximo, testado em 360 px.

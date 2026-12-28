@@ -53,13 +53,13 @@ Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob me
 - **Regras do nicho (saúde e dispositivo médico):** sem promessa de cura ou de resultado; sem "aprovado por médicos"; sem antes e depois; nenhum depoimento, nota ou número inventado; sem escassez falsa; sem orientação médica inventada; nenhuma área do pé associada a doença. O aviso de portfólio aparece no topo, junto ao formulário e no rodapé.
 - **SEO básico:** título, meta descrição, Open Graph com imagem (um render) e dados estruturados `Organization`. Sem `Product`/`Offer`, porque não há preço.
 - **Idioma:** só português.
-- **Disponibilidade:** a do GitHub Pages. Não há meta de SLA.
+- **Disponibilidade:** a do Cloudflare. Não há meta de SLA.
 
 ## Premissas, restrições e dependências
 - **Natureza:** portfólio e estudo. Marca e produto fictícios. A palmilha ortopédica é dispositivo médico para a ANVISA, por isso nada sugere que exista um produto à venda de verdade.
 - **Nome da marca:** Plantea (escolha do Luiz). O domínio plantea.com.br está livre e nenhuma marca igual foi encontrada na busca de 2026-12-16; a busca no INPI não foi feita. Pisara foi descartada pela semelhança com a Pisato (pisato.com.br).
 - **Hospedagem:** Cloudflare Workers, plano gratuito, na conta do Luiz *(mudou em 2026-12-28; antes, GitHub Pages)*. O caminho base `/plantea/` vale para todos os links e arquivos. O repositório público já existe: https://github.com/luizisss/plantea (remoto `origin`, branch `main`).
-- **Custo:** R$ 0 por mês. Nenhum serviço pago, nem serviço que cobre o que passar da cota grátis *(reforçado pelo Luiz em 2026-12-28; vale também para o painel)*.
+- **Custo:** R$ 0 por mês. Nenhum serviço pago. Vale também para o painel *(reforçado pelo Luiz em 2026-12-28: "eu não quero que tenha nenhum custo pra mim")*.
 - **Prazo:** sem data fixa.
 - **Conteúdo:** textos escritos pelo Claude e aprovados pelo Luiz antes do visual. Especificações e garantia aprovadas pelo Luiz e marcadas como fictícias (feature 7). Imagens só de renders do modelo e ilustrações criadas no projeto.
 - **Repositório:** os arquivos de processo (`agent_context/`, `.agents/`) ficam visíveis no repositório público. Commit e push ao fim de cada etapa aprovada; nunca push forçado.
@@ -87,3 +87,30 @@ Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob me
 - **Confiabilidade:** sem WebGL, ou com falha ao carregar o 3D, a página continua completa com os renders; sem erros no console; nenhuma afirmação sem origem no briefing; aviso de portfólio visível no topo, junto ao formulário e no rodapé; checklist do nicho de saúde aprovado; nenhum `[[PREENCHER]]` visível sem a ciência do Luiz.
 - **Desempenho:** Lighthouse de performance 90 ou mais no celular; LCP até 2,5 s, INP até 200 ms e CLS até 0,1; o 3D a 60 fps pelo método de medição definido no SDD; renders em WebP ou AVIF no tamanho certo.
 - **Portabilidade & Manutenção:** site estático publicado no Cloudflare Workers pela conta do Luiz; build reproduzível com um comando documentado no README; nenhum segredo no repositório; dependências sem vulnerabilidade grave conhecida; link do portfólio num único lugar; mantido pelo próprio Luiz.
+
+## Segunda fase: painel administrativo (PROPOSTA, aguarda aprovação do Luiz)
+Escrita em 2026-12-28. O Luiz já decidiu: painel sim, no Cloudflare como os outros projetos, sem custo, sem o site do GitHub. O resto desta seção é proposta. Até a aprovação, vale o que está acima ("Fora de escopo" e "conteúdo fixo").
+
+**Objetivo:** o Luiz edita e publica os textos da Plantea em `/admin`, sem mexer em código. É também a primeira integração do Painel Admin Universal com um site que não é a demo dele.
+
+**O que se edita**
+
+| Seção | Campos |
+|---|---|
+| Topo, Como funciona, Personalização, Camadas, Apoio, Para quem, Chamada | título, parágrafos e textos das etapas ou opções que já existem |
+| Especificações e garantia | nome e valor de cada linha; texto da garantia |
+| Perguntas | pergunta e resposta; incluir, remover e reordenar |
+| Busca e compartilhamento | título e descrição da página |
+
+**O que fica fixo:** cena 3D, modelo, imagens, cores, fontes, animações, ordem das seções, número de etapas e de opções (a cena 3D depende deles), formulário e avisos de portfólio. O painel não pode apagar o aviso de que a marca é fictícia.
+
+**Formulário:** continua de demonstração, sem guardar nem enviar dados.
+
+**Usuários:** só o Luiz, como Administrador.
+
+**Critérios de aceite**
+- Editar um texto em `/admin` e publicar muda o site no ar sem nova publicação de código.
+- Antes da primeira edição, a página mostra os textos aprovados na primeira fase, palavra por palavra.
+- Se o conteúdo publicado não puder ser lido, a página mostra os textos originais em vez de erro.
+- Desempenho, acessibilidade, 3D, links e formulário passam nos mesmos testes e metas da primeira fase.
+- Nenhum serviço pago é contratado.

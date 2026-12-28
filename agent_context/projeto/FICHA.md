@@ -6,7 +6,7 @@
 - Etapa atual: 8. Entrega (concluída em 2026-12-28); segunda fase (painel) em preparação
 - Última etapa concluída: 8. Entrega (2026-12-28)
 - Fase do plano em andamento: nenhuma; todas concluídas
-- Próximo passo: revisar PRD e SDD para o painel (opção A de PROPOSTA-FASE-2-PAINEL.md, no Cloudflare, custo zero) e pedir a aprovação do Luiz antes de construir.
+- Próximo passo (novo chat, só para o painel): mostrar ao Luiz a proposta de PRD § Segunda fase, SDD D-19 a D-24 e PLAN § Fase: painel, e pedir a aprovação. Pergunta em aberto: o código pode ir para o repositório do painel (D-19)? Só depois, a tarefa app-astro. Decidido por ele: Cloudflare, custo zero, sem GitHub Pages.
 - Ambiente: Blender 4.5.10 LTS portátil em D:/Dev/blender-4.5.10-windows-x64 (a variável BLENDER não está definida: aponte-a para o blender.exe dessa pasta antes de `npm run modelo`). Node em C:/Program Files/nodejs, fora do PATH desta sessão do editor. Meça desempenho com a máquina em repouso.
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Site só no Cloudflare desde 2026-12-28 (GitHub Pages desligado a pedido do Luiz); publica-se com `npm run publicar:cloudflare`, e o endereço está no `.env` local
