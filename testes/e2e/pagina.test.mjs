@@ -80,7 +80,7 @@ describe('página principal (build servido em /plantea/)', () => {
     assert.equal(meta('property', 'og:title'), site.titulo)
     assert.equal(meta('property', 'og:description'), site.descricao)
     assert.equal(meta('property', 'og:image'), `${site.siteUrl}renders/og.jpg`)
-    assert.ok(meta('property', 'og:image').startsWith('https://luizisss.github.io/plantea/'))
+    assert.ok(meta('property', 'og:image').startsWith('https://'))
     assert.equal(meta('property', 'og:image:width'), '1200')
     assert.equal(meta('property', 'og:image:height'), '630')
     assert.equal(meta('property', 'og:image:alt'), 'Palmilha Plantea em 3D com as três camadas separadas.')

@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-28 — Só o Cloudflare, custo zero e painel confirmado lá
+Documento afetado: PRD.md (Hospedagem, Custo, Portabilidade), SDD.md (D-15 e referências à hospedagem), README.md, projeto/FICHA.md, projeto/PROPOSTA-FASE-2-PAINEL.md
+Motivo: o Luiz, por voz, sobre o site do GitHub: "Pode derrubar." e "Mantém só o do Cloudflare."; sobre custos: "eu não quero que tenha nenhum custo pra mim"; e "é direto no Cloudflare também, que nem tem os outros projetos. É tudo lá."
+Impacto: GitHub Pages desligado; o workflow virou só testes e build. O endereço público saiu do repositório, porque contém parte do e-mail do Luiz, e fica no `.env`. Registros anteriores que citam luizisss.github.io/plantea são históricos.
+
 ## 2026-12-28 — Site também no Cloudflare
 Documento afetado: SDD.md (dependências externas), README.md, projeto/FICHA.md
 Motivo: o Luiz pediu, por voz: "Pode subir o projeto no ar, no Cloudflare também, aí depois a gente começa a trabalhar em cima do painel administrativo."

@@ -22,7 +22,7 @@
 | Mapa de apoio | Desenho do pé visto de cima com as três zonas onde a palmilha dá apoio: **arco**, **calcanhar** e **antepé**. Nunca é mapa de dor. |
 | Pedido de demonstração | O envio do formulário: valida no navegador e leva à página de obrigado, sem enviar nem guardar dado. |
 | Aviso de portfólio | O texto que diz que marca e produto são fictícios. Aparece em três lugares: topo, junto ao formulário e rodapé. |
-| Caminho base | `/plantea/`, o prefixo de todos os links e arquivos no GitHub Pages. |
+| Caminho base | `/plantea/`, o prefixo de todos os links e arquivos do site. |
 
 ## Porte do projeto
 
@@ -40,7 +40,7 @@
 - Ferramentas de desenvolvimento (nunca vão para o site publicado): **Playwright** (testes de ponta a ponta, geração dos renders e medição de quadros), **sharp** (conversão dos renders para WebP), **Lighthouse** (medição de desempenho).
 - Node.js 22 ou mais (a máquina tem 24).
 
-**Padrão: MVC leve, em camadas lógicas (layers) num só processo, o navegador.** Justificativa: porte Pequeno e um só consumidor (o visitante), como manda a regra de proporcionalidade. Não há tiers: tudo é arquivo estático servido pelo GitHub Pages.
+**Padrão: MVC leve, em camadas lógicas (layers) num só processo, o navegador.** Justificativa: porte Pequeno e um só consumidor (o visitante), como manda a regra de proporcionalidade. Não há tiers: tudo é arquivo estático servido pelo Cloudflare.
 
 | Camada | O que faz | Pasta |
 |---|---|---|
@@ -69,14 +69,14 @@ public/fontes/             fonte local (woff2)
 scripts/renders.mjs        gera os renders a partir do modelo
 scripts/medir-quadros.mjs  medição dos 60 fps
 testes/                    testes Playwright de ponta a ponta
-.github/workflows/         publicação no GitHub Pages (só ativada na Etapa 7)
+.github/workflows/         testes e build em todo PR
 ```
 
 Um só ponto de entrada: o site é uma aplicação só, então a declaração de entrada única para várias aplicações não se aplica.
 
 ## Diagrama de arquitetura
 
-Dispensado: porte Pequeno, site sem painel e sem serviço externo em tempo de execução. A tabela de camadas acima já mostra tudo o que um diagrama de contexto mostraria (visitante → GitHub Pages → arquivos estáticos).
+Dispensado: porte Pequeno, site sem painel e sem serviço externo em tempo de execução. A tabela de camadas acima já mostra tudo o que um diagrama de contexto mostraria (visitante → Cloudflare → arquivos estáticos).
 
 ## Decisões técnicas e trade-offs
 
@@ -84,7 +84,7 @@ Dispensado: porte Pequeno, site sem painel e sem serviço externo em tempo de ex
 Escolhido: Vite com várias entradas HTML (`index.html`, `obrigado/index.html`, `404.html`). Alternativas: HTML puro sem build, a partir do `starter.html` da `design-taste-frontend` (o padrão da fábrica para página única); Astro. Por quê: o PRD exige "build reproduzível com um comando" e o three.js precisa ser empacotado e dividido (o 3D entra depois, num pedaço separado; Feature 1, Requerimento de desempenho). HTML puro obrigaria a carregar o three.js inteiro de uma CDN ou copiar arquivos à mão. Astro traria componentes que três páginas não justificam. Custo: uma dependência de build. O `starter.html` da `design-taste-frontend` continua sendo o ponto de partida do HTML e do CSS.
 
 **D-02 — Caminho base `/plantea/` em um ponto só.**
-`site.config.js` exporta `base: '/plantea/'`; o `vite.config.js` usa esse valor como `base`. Links internos no HTML usam caminho relativo ou `%BASE%` substituído no build. Exceção: a `404.html` é servida pelo GitHub Pages em qualquer endereço, então todos os links e arquivos dela são absolutos com `/plantea/`. Um teste percorre todos os links e arquivos das três páginas no build servido em `/plantea/` e falha em qualquer 404 (PRD, Critério de funcionalidade).
+`site.config.js` exporta `base: '/plantea/'`; o `vite.config.js` usa esse valor como `base`. Links internos no HTML usam caminho relativo ou `%BASE%` substituído no build. Exceção: a `404.html` é servida pela hospedagem em qualquer endereço, então todos os links e arquivos dela são absolutos com `/plantea/`. Um teste percorre todos os links e arquivos das três páginas no build servido em `/plantea/` e falha em qualquer 404 (PRD, Critério de funcionalidade).
 
 **D-03 — Link do portfólio em um ponto só.**
 `site.config.js` exporta `portfolioUrl: 'https://github.com/luizisss'`. Um plugin de poucas linhas no `vite.config.js` (gancho `transformIndexHtml`) troca `%PORTFOLIO_URL%`, `%BASE%`, `%TITULO%` e `%DESCRICAO%` no HTML. Alternativa: variáveis `.env`, descartada porque `.env*` está no `.gitignore` e o valor precisa estar no repositório. Trocar o link = editar uma linha.
@@ -172,11 +172,12 @@ Método: **simulação automatizada e repetível**, mais uma conferência em apa
 - Conferência em aparelho real: o Luiz abre a página com `?quadros` no próprio celular, que mostra um contador de fps no canto; registra o modelo do aparelho e os valores dos dois trechos. Serve para confirmar a simulação, não substitui o critério automático.
 - Limite conhecido: desacelerar a CPU não desacelera a GPU do computador. Por isso o orçamento de geometria e de pixels (D-04, densidade máxima 2, sem sombra em tempo real, uma luz direcional e uma luz de ambiente) é parte do critério, e o modo leve de D-08 protege o celular fraco sem tirar o 3D.
 
-**D-15 — Publicação pelo GitHub Actions.**
+**D-15 — Publicação no Cloudflare por comando.** *(revista em 2026-12-28)*
+`npm run publicar:cloudflare` constrói o site, monta `build/cloudflare/` e publica pelo Wrangler (`wrangler.jsonc`, só arquivos estáticos). O endereço público vem de `SITE_URL`, no `.env` local. O GitHub Actions só testa e constrói. Decisão anterior, substituída:
 Um workflow em `.github/workflows/` roda `npm ci` e `npm run build` e publica `dist/` no GitHub Pages pelas ações oficiais do Pages. `dist/` não vai para o repositório. O arquivo pode ser escrito antes, mas o Pages só é ativado na Etapa 7, com aprovação do Luiz (PRD, Hospedagem). Alternativa: branch `gh-pages` com `dist/` versionado; descartada porque mistura saída de build com código.
 
 **D-16 — Dados estruturados e metadados.**
-Em `index.html`: `<title>`, meta descrição, Open Graph (`og:title`, `og:description`, `og:image` com o render JPG em endereço absoluto `https://luizisss.github.io/plantea/...`, `og:type=website`) e JSON-LD `Organization` com nome Plantea, `url` e `logo`, e uma `description` que diz que é marca fictícia de portfólio. Sem `Product`, `Offer` nem `FAQPage` (PRD, SEO básico). `obrigado/` e `404.html` com `noindex`.
+Em `index.html`: `<title>`, meta descrição, Open Graph (`og:title`, `og:description`, `og:image` com o render JPG em endereço absoluto, a partir de `SITE_URL`, `og:type=website`) e JSON-LD `Organization` com nome Plantea, `url` e `logo`, e uma `description` que diz que é marca fictícia de portfólio. Sem `Product`, `Offer` nem `FAQPage` (PRD, SEO básico). `obrigado/` e `404.html` com `noindex`.
 
 **D-17 — Testes.**
 - Ponta a ponta com Playwright (`npm test`), contra o build servido em `/plantea/`: fluxo completo em 390 e 1440 px; todos os botões "Quero a minha" chegam ao formulário; erros de validação em texto; envio válido chega à página de obrigado sem dado na URL e sem requisição de rede além dos arquivos do próprio site; links e arquivos sem 404; console sem erro; sem rolagem lateral em 390, 768, 1024 e 1440; modo sem 3D (WebGL desligado) com a página completa; movimento reduzido com a vista aberta.
@@ -193,8 +194,8 @@ Recomendação do amigo, decidida pelo Luiz. `new Lenis({ autoRaf: false })` com
 
 ```js
 export default {
-  base: '/plantea/',                         // caminho base no GitHub Pages
-  siteUrl: 'https://luizisss.github.io/plantea/',
+  base: '/plantea/',                         // caminho base do site
+  siteUrl: process.env.SITE_URL ?? 'https://plantea.example/plantea/', // real no .env
   portfolioUrl: 'https://github.com/luizisss',
   titulo: 'Plantea — palmilha sob medida (projeto de portfólio)',
   descricao: '…',                            // escrita na etapa de copy
@@ -303,8 +304,7 @@ Nenhum (PRD, fora de escopo).
 
 | Dependência | Para quê | Se falhar ou mudar |
 |---|---|---|
-| GitHub Pages (conta luizisss) | Hospedagem do site estático | Site fora do ar; sem meta de SLA (PRD). O `dist/` serve em qualquer hospedagem estática que aceite o caminho base. |
-| Cloudflare Workers, só arquivos estáticos | Cópia do mesmo `dist/`, publicada à mão com `npm run publicar:cloudflare` (`wrangler.jsonc`) | Só a cópia sai do ar; o endereço canônico continua o do GitHub Pages. |
+| Cloudflare Workers, só arquivos estáticos (plano gratuito) | Hospedagem do site; acessos a arquivos estáticos são grátis e sem limite | Site fora do ar; sem meta de SLA (PRD). O `dist/` serve em qualquer hospedagem estática que aceite o caminho base. |
 | GitHub Actions | Build e publicação | Publicação manual do `dist/` como recurso. |
 | three.js (npm) | Modelo e visualizador | Versão fixada no lockfile; mudança de API só ao atualizar de propósito. |
 | GSAP 3 + ScrollTrigger (npm) | Linha do tempo da vista explodida ligada à rolagem | Licença padrão gratuita da GSAP; versão fixada no lockfile. Sem JavaScript do 3D, a página continua inteira (modo sem 3D). |

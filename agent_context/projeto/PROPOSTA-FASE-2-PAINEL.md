@@ -1,6 +1,6 @@
 # Proposta da segunda fase: painel administrativo
 
-Situação: aguarda a decisão do Luiz (2026-12-28). Nada foi construído, e PRD e SDD não mudaram.
+Situação: opção A escolhida pelo Luiz em 2026-12-28, com custo zero e sem o GitHub Pages. O R2 cobra o que passar da cota grátis, então a revisão do SDD precisa resolver o painel sem esse risco. Nada foi construído, e PRD e SDD não mudaram.
 
 ## O que muda
 

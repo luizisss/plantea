@@ -1,6 +1,6 @@
 # Plantea
 
-**No ar:** https://luizisss.github.io/plantea/
+**No ar:** no Cloudflare Workers.
 
 ## Objetivo do projeto
 
@@ -44,9 +44,9 @@ Os testes de navegador usam o Google Chrome instalado (`CHROME_PATH` aponta para
 | `npm run ambiente` | refaz a luz do 3D; rode ao mudar a versão do three.js |
 | `npm run modelo` | refaz o modelo 3D; `BLENDER` aponta para o executável do Blender |
 
-O link do portfólio, o endereço público e o caminho base (`/plantea/`) ficam em [site.config.js](site.config.js). Cada merge na `main` publica o site no GitHub Pages.
+O link do portfólio e o caminho base (`/plantea/`) ficam em [site.config.js](site.config.js).
 
-Há uma cópia no Cloudflare, que não se atualiza sozinha: rode `npm run publicar:cloudflare` (na primeira vez, `npx wrangler login`).
+O site fica no Cloudflare e não se atualiza sozinho. Para publicar: copie `.env.example` para `.env`, preencha `SITE_URL` e rode `npm run publicar:cloudflare` (na primeira vez, `npx wrangler login`).
 
 ## Saiba mais
 
