@@ -299,7 +299,7 @@ Cada tarefa grava o relatório em `agent_context/projeto/qa/`.
 - Critério de "pronto": `alteracao-sensivel` rodada sobre o diff e achados tratados; o workflow passa no `actionlint` (ou, sem ele, na validação de sintaxe do próprio GitHub ao abrir o PR); a execução no PR ou na `main` falha só na etapa de publicação, porque o Pages ainda está desligado, com build verde.
 - Dependências: qualidade/portao-final
 - Execução: sequencial
-- Status: pendente
+- Status: em andamento (2026-12-27; workflow escrito e PR aberto à espera da revisão do Luiz. `alteracao-sensivel` não rodou: o Semgrep não está instalado; a classificação de pipeline já era conhecida)
 
 #### aprovacao-publicacao — "Pode publicar" do Luiz
 - Origem: planejada
