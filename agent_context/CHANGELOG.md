@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-28 — Travada da abertura dentro da meta e verificação de segurança feita
+Documento afetado: projeto/qa/desempenho.md, projeto/qa/RELATORIO.md, PLAN.md (portao-desempenho, workflow-pages, ativar-pages-e-conferir)
+Motivo: o Luiz pediu para corrigir os pontos que ficaram em aberto. O Semgrep já estava instalado (D:/Dev/mise); o registro de que faltava estava errado.
+Impacto: a preparação do 3D cede a página entre os passos, sem mudar a cena; TBT mediano de 307 para 136 ms, e a exceção de TBT foi encerrada. `criarEscaneamento` passou a ser assíncrona. Rodadas isoladas acima de 1 s seguem sem causa provada.
+
 ## 2026-12-27 — Imagens do site refeitas e comando de renders corrigido
 Documento afetado: projeto/qa/desempenho.md (comparação do ambiente de luz)
 Motivo: ao refazer as imagens com o tecido novo, `npm run renders` gravou todas vazias e terminou sem erro. O giro pelo arrasto (PR #17) passou a ser exigido pela encenação, e a página de render não o informava. A mesma página também perdia a deformação dos usos corrida e trabalho. A comparação anterior do ambiente de luz ("idêntica em 13 renders") passou por essa página e foi descartada.

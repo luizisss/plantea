@@ -2,6 +2,7 @@
 // Carregado por `import()` depois do `load` (carregamento-do-3d.js); o CSS do modo com 3D vem junto.
 import '../estilos/com-3d.css'
 import { ROTEIRO_DA_PAGINA } from '../3d/cena/roteiro.js'
+import { cederAPagina } from '../3d/cena/ceder.js'
 import { USOS } from '../3d/cena/escolhas.js'
 import { ligarContadorDeQuadros } from './contador-de-quadros.js'
 import { iniciarExperiencia3d } from './experiencia-3d.js'
@@ -41,8 +42,10 @@ function soltarRotulosDasEtapas() {
 export async function iniciarPaginaPrincipal3d({ personalizacao }) {
   const parametros = new URLSearchParams(location.search)
   const emTeste = parametros.has('teste')
+  await cederAPagina()
   const preferencias = prepararPaginaDaHistoria()
   const mapaDeApoio = preferencias.etapas['mapa-de-apoio']
+  await cederAPagina()
 
   const experiencia = await iniciarExperiencia3d({
     ...partesDaCena(preferencias),
