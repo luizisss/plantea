@@ -1,0 +1,11 @@
+{
+  // Cópia do site no Cloudflare (Workers com arquivos estáticos). A pasta é montada por scripts/montar-cloudflare.mjs.
+  "name": "plantea",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./build/cloudflare",
+    "not_found_handling": "404-page"
+  }
+}

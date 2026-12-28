@@ -304,6 +304,7 @@ Nenhum (PRD, fora de escopo).
 | Dependência | Para quê | Se falhar ou mudar |
 |---|---|---|
 | GitHub Pages (conta luizisss) | Hospedagem do site estático | Site fora do ar; sem meta de SLA (PRD). O `dist/` serve em qualquer hospedagem estática que aceite o caminho base. |
+| Cloudflare Workers, só arquivos estáticos | Cópia do mesmo `dist/`, publicada à mão com `npm run publicar:cloudflare` (`wrangler.jsonc`) | Só a cópia sai do ar; o endereço canônico continua o do GitHub Pages. |
 | GitHub Actions | Build e publicação | Publicação manual do `dist/` como recurso. |
 | three.js (npm) | Modelo e visualizador | Versão fixada no lockfile; mudança de API só ao atualizar de propósito. |
 | GSAP 3 + ScrollTrigger (npm) | Linha do tempo da vista explodida ligada à rolagem | Licença padrão gratuita da GSAP; versão fixada no lockfile. Sem JavaScript do 3D, a página continua inteira (modo sem 3D). |
