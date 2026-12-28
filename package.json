@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "publicar:cloudflare": "npm run build && node scripts/montar-cloudflare.mjs && npx --yes wrangler@4.177.0 deploy",
+    "publicar:cloudflare": "node --env-file=.env node_modules/vite/bin/vite.js build && node --env-file=.env scripts/montar-cloudflare.mjs && npx --yes wrangler@4.177.0 deploy",
     "test": "node testes/e2e/rodar-suite.mjs",
     "test:unidade": "node --test \"testes/unidade/**/*.test.mjs\"",
     "modelo": "node scripts/blender.mjs modelo/palmilha.py public/modelos/palmilha.glb",
