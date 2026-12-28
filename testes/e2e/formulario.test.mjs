@@ -1,12 +1,9 @@
 // Formulário de demonstração (paginas/formulario-demonstracao): confere o build servido em /plantea/.
-// Constrói o site e o serve com `vite preview` numa porta própria; Chrome do sistema via playwright-core.
+// Constrói o site e o serve com `vite preview` numa porta própria (ou usa o já publicado, com `BASE_URL`); Chrome do sistema via playwright-core.
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import { preview } from 'vite'
-import { abrirNavegador, construirSeNecessario, portaDoNavegador } from './ambiente.mjs'
+import { abrirNavegador, abrirSite, portaDoNavegador } from './ambiente.mjs'
 
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const PORTA_DO_BUILD = portaDoNavegador(4175)
 const CAMINHO_DO_OBRIGADO = '/plantea/obrigado/'
 const COMPUTADOR = { viewport: { width: 1440, height: 900 } }
@@ -17,22 +14,21 @@ const MENSAGENS_DOS_QUATRO_ERROS = [
   'Escolha para que você vai usar a palmilha.',
 ]
 
-let servidor
+let servido
 let chrome
 let origem
 let enderecoDaPagina
 
 before(async () => {
-  await construirSeNecessario()
-  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: PORTA_DO_BUILD, strictPort: true } })
-  enderecoDaPagina = servidor.resolvedUrls.local[0]
+  servido = await abrirSite(PORTA_DO_BUILD)
+  enderecoDaPagina = servido.endereco
   origem = new URL(enderecoDaPagina).origin
   chrome = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {
   await chrome?.close()
-  await new Promise((resolver) => servidor?.httpServer.close(resolver))
+  await servido?.fechar()
 })
 
 async function abrir(opcoes = COMPUTADOR) {

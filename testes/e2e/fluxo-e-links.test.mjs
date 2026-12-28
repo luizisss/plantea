@@ -2,12 +2,9 @@
 // Os testes de cada requisito isolado (botões, formulário, rolagem lateral, modo sem 3D) ficam nos outros arquivos desta pasta.
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import { preview } from 'vite'
 import site from '../../site.config.js'
-import { abrirNavegador, construirSeNecessario, portaDoNavegador } from './ambiente.mjs'
+import { abrirNavegador, abrirSite, portaDoNavegador } from './ambiente.mjs'
 
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url))
 const PORTA_DO_BUILD = portaDoNavegador(4181)
 const CAMINHO_DO_OBRIGADO = '/plantea/obrigado/'
 const TELAS = { computador: { viewport: { width: 1440, height: 900 } }, celular: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } }
@@ -15,20 +12,19 @@ const PAGINAS_DO_SITE = ['', 'obrigado/', '404.html']
 const REFERENCIAS_DO_DOM = 'a[href], link[href], script[src], img[src], source[src], source[srcset], img[srcset]'
 const URL_EM_CSS = /url\(\s*(['"]?)(?!data:)([^'")]+)\1\s*\)/g
 
-let servidor
+let servido
 let navegador
 let origem
 
 before(async () => {
-  await construirSeNecessario()
-  servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: PORTA_DO_BUILD, strictPort: true } })
-  origem = new URL(servidor.resolvedUrls.local[0]).origin
+  servido = await abrirSite(PORTA_DO_BUILD)
+  origem = new URL(servido.endereco).origin
   navegador = await abrirNavegador({ semWebGL: true })
 })
 
 after(async () => {
   await navegador?.close()
-  await new Promise((resolver) => servidor?.httpServer.close(resolver))
+  await servido?.fechar()
 })
 
 const enderecoDe = (caminho = '') => `${origem}/plantea/${caminho}`

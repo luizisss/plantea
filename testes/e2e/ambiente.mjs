@@ -98,6 +98,18 @@ export async function construirSeNecessario() {
 }
 
 /**
+ * Endereço do site a testar: o build servido aqui ou, com `BASE_URL`, o site já publicado.
+ * @param {number} porta porta do servidor local
+ * @returns {Promise<{ endereco: string, fechar: () => Promise<void> }>} `endereco` termina em `/plantea/`
+ */
+export async function abrirSite(porta) {
+  if (process.env.BASE_URL) return { endereco: process.env.BASE_URL, fechar: async () => {} }
+  await construirSeNecessario()
+  const servidor = await preview({ root: fileURLToPath(RAIZ_DO_PROJETO), logLevel: 'error', preview: { host: '127.0.0.1', port: porta, strictPort: true } })
+  return { endereco: servidor.resolvedUrls.local[0], fechar: () => new Promise((resolver) => servidor.httpServer.close(resolver)) }
+}
+
+/**
  * Navegador escolhido por `NAVEGADOR` (chromium, firefox ou webkit). Chromium é o Chrome do sistema (`abrirChrome`);
  * Firefox e WebKit vêm do `npx playwright-core install firefox webkit`.
  * `semWebGL`: o visitante não tem WebGL (a página deve cair no modo sem 3D).
