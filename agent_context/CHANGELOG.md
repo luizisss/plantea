@@ -1,5 +1,10 @@
 # CHANGELOG dos documentos de processo
 
+## 2026-12-29 — Segunda fase aprovada, construída e publicada no endereço de teste
+Documento afetado: PRD.md, SDD.md (D-19 a D-24), PLAN.md (Fase: painel), projeto/FICHA.md
+Motivo: o Luiz aprovou por voz o escopo, o repositório privado do painel e os testes reais na web com backup e restauração.
+Impacto: a página nova vive em `apps/plantea` do repositório do painel; este repositório guarda a primeira fase. O site no ar não mudou. Faltam o teste do Luiz, a revisão de segurança e o "pode publicar" para trocar o endereço.
+
 ## 2026-12-28 — Proposta da segunda fase escrita em PRD, SDD e PLAN
 Documento afetado: PRD.md (Segunda fase), SDD.md (D-19 a D-24), PLAN.md (Fase: painel), projeto/FICHA.md
 Motivo: o Luiz pediu para preencher os documentos e vai abrir um chat novo só para o painel.
