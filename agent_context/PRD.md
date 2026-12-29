@@ -88,8 +88,8 @@ Uma landing page de uma página só que apresenta a Plantea, uma palmilha sob me
 - **Desempenho:** Lighthouse de performance 90 ou mais no celular; LCP até 2,5 s, INP até 200 ms e CLS até 0,1; o 3D a 60 fps pelo método de medição definido no SDD; renders em WebP ou AVIF no tamanho certo.
 - **Portabilidade & Manutenção:** site estático publicado no Cloudflare Workers pela conta do Luiz; build reproduzível com um comando documentado no README; nenhum segredo no repositório; dependências sem vulnerabilidade grave conhecida; link do portfólio num único lugar; mantido pelo próprio Luiz.
 
-## Segunda fase: painel administrativo (PROPOSTA, aguarda aprovação do Luiz)
-Escrita em 2026-12-28. O Luiz já decidiu: painel sim, no Cloudflare como os outros projetos, sem custo, sem o site do GitHub. O resto desta seção é proposta. Até a aprovação, vale o que está acima ("Fora de escopo" e "conteúdo fixo").
+## Segunda fase: painel administrativo (APROVADA pelo Luiz em 2026-12-29)
+Escrita em 2026-12-28 e aprovada por voz em 2026-12-29, com o repositório privado do painel no GitHub e testes reais na versão web, com backup antes e restauração depois. Vale para a versão nova; o site da primeira fase segue como está acima até a troca do endereço.
 
 **Objetivo:** o Luiz edita e publica os textos da Plantea em `/admin`, sem mexer em código. É também a primeira integração do Painel Admin Universal com um site que não é a demo dele.
 

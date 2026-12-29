@@ -3,10 +3,10 @@
 - Projeto: LP Ortopedia (landing page da Plantea, palmilha sob medida fictícia; portfólio e estudo)
 - Família: Site (sufixo dos arquivos: a)
 - Partes de outras famílias (projeto misto): nenhuma
-- Etapa atual: 8. Entrega (concluída em 2026-12-28); segunda fase (painel) em preparação
+- Etapa atual: 8. Entrega (primeira fase concluída em 2026-12-28); segunda fase (painel) no endereço de teste desde 2026-12-29
 - Última etapa concluída: 8. Entrega (2026-12-28)
-- Fase do plano em andamento: nenhuma; todas concluídas
-- Próximo passo (novo chat, só para o painel): mostrar ao Luiz a proposta de PRD § Segunda fase, SDD D-19 a D-24 e PLAN § Fase: painel, e pedir a aprovação. Pergunta em aberto: o código pode ir para o repositório do painel (D-19)? Só depois, a tarefa app-astro. Decidido por ele: Cloudflare, custo zero, sem GitHub Pages.
+- Fase do plano em andamento: painel (PLAN § Fase: painel)
+- Próximo passo: o Luiz testa o `/admin` do endereço de teste (endereço e acesso em `D:/ClaudeCode/projetos/painel-admin-universal/apps/plantea/.env.acesso-plantea`). Depois, revisão de segurança do app e, com o "pode publicar" dele, a tarefa troca-do-endereco. O código novo fica em `apps/plantea` do repositório do painel; como rodar e testar está no README de lá.
 - Ambiente: Blender 4.5.10 LTS portátil em D:/Dev/blender-4.5.10-windows-x64 (a variável BLENDER não está definida: aponte-a para o blender.exe dessa pasta antes de `npm run modelo`). Node em C:/Program Files/nodejs, fora do PATH desta sessão do editor. Meça desempenho com a máquina em repouso.
 - Observação: pasta do projeto é LP_ortopedia (já existia, aberta pelo Luiz), em vez de site-lp-ortopedia
 - Repositório: https://github.com/luizisss/plantea (público; origin da main). Regra do Luiz: commit e push ao fim de cada etapa aprovada, sem perguntar de novo; nunca push forçado. Site só no Cloudflare desde 2026-12-28 (GitHub Pages desligado a pedido do Luiz); publica-se com `npm run publicar:cloudflare`, e o endereço está no `.env` local

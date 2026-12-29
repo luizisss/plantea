@@ -334,10 +334,10 @@ Nenhum serviço em tempo de execução: sem fonte externa, sem CDN, sem rastream
 
 **Spec-First, leve.** Porte Pequeno e projeto de portfólio sem evolução contínua prevista; a regra da fábrica para porte Pequeno é spec-first leve. O SDD guia a construção e a Etapa 6 (qualidade) mede contra os critérios de aceitação acima; mudança de comportamento durante a construção é registrada em `agent_context/CHANGELOG.md`, mas o SDD não é mantido depois da entrega.
 
-## Segunda fase: painel administrativo (PROPOSTA, depende da aprovação do PRD)
-Escrita em 2026-12-28, lendo o Painel Admin Universal (`D:/ClaudeCode/projetos/painel-admin-universal`, `docs/INSTALAR.md` e código). Nada foi construído nem testado.
+## Segunda fase: painel administrativo (aprovada em 2026-12-29)
+Escrita em 2026-12-28, lendo o Painel Admin Universal (`D:/ClaudeCode/projetos/painel-admin-universal`, `docs/INSTALAR.md` e código). Construída e testada em 2026-12-29; o que mudou em relação à proposta está em "Como ficou".
 
-**D-19 — A Plantea vira um app do monorepo do painel.** Os pacotes `@painel/*` não estão no npm e só funcionam lá dentro, então o site entra como `apps/plantea` (Astro no Cloudflare Workers). Alternativa: publicar os pacotes; descartada por enquanto, por ser trabalho do painel e não deste site. Consequência: aquele repositório não tem remoto no GitHub, então o repositório público da Plantea ficaria com a versão da primeira fase. **O Luiz precisa confirmar isso.**
+**D-19 — A Plantea vira um app do monorepo do painel.** Os pacotes `@painel/*` não estão no npm e só funcionam lá dentro, então o site entra como `apps/plantea` (Astro no Cloudflare Workers). Alternativa: publicar os pacotes; descartada por enquanto, por ser trabalho do painel e não deste site. Consequência: aquele repositório não tem remoto no GitHub, então o repositório público da Plantea ficaria com a versão da primeira fase. Confirmado pelo Luiz em 2026-12-29; o repositório do painel passou a ter remoto privado (`luizisss/painel-admin-universal`).
 
 **D-20 — O HTML atual é mantido.** A marcação de `index.html` vai para componentes Astro com as mesmas classes, ids e atributos `data-*`, porque os scripts e a cena 3D dependem deles. `src/js`, `src/3d` e `src/estilos` não mudam de comportamento. O Tailwind do painel não pode alcançar os estilos do site: conferir o `global.css` da demo antes de importá-lo.
 
@@ -357,6 +357,16 @@ Escrita em 2026-12-28, lendo o Painel Admin Universal (`D:/ClaudeCode/projetos/p
 | Turnstile e Resend | proteção do login; e-mail de senha | confirmar os limites gratuitos |
 
 O R2 é o único que poderia cobrar. Cada visita lê o arquivo uma vez, e 100 mil acessos por dia dão cerca de 3,1 milhões de leituras por mês. O Worker gratuito para antes de a cota acabar, desde que a conta continue no plano gratuito. O limite de acessos e a cota são da conta inteira. Guardar o arquivo no próprio banco eliminaria o R2, mas exige mudar o painel.
+
+**Como ficou (2026-12-29)**
+- Uma página Astro só (`index.astro`) com a marcação original, em vez de um componente por seção: 14 capturas iguais às do site no ar, pixel a pixel.
+- Destaque dos títulos: `*entre asteriscos*`. O texto do painel é sempre escapado, nunca vira HTML.
+- Também editáveis: os três destaques ao lado da ficha técnica. Fixos: nomes dos usos (o formulário usa os mesmos), textos dos botões e avisos de portfólio.
+- O título original da busca (66 caracteres) passa do limite do painel (60): o campo nasce vazio e a página usa o original.
+- Sem Turnstile nem Resend: o painel só usa o Turnstile em formulário público, e o login tem limite de tentativas próprio.
+- Falha ao ler o R2 não derruba a página: o middleware do painel foi ajustado (testado com o conteúdo corrompido de propósito).
+- Limite conhecido: o editor mostra setas para reordenar seções, mas a página ignora a ordem.
+- CPU medida no ar: página 2 ms de mediana e 4 no p95 (73 acessos, um de 14); editor 8 a 11; salvar e importar 12 a 16. Nenhuma requisição cortada.
 
 **Riscos**
 - A página passa a ser montada a cada acesso, com 10 ms de CPU no plano gratuito. Medir cedo; se passar, guardar o HTML pronto.
